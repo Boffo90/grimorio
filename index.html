@@ -3016,7 +3016,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 </section>
 <section id="sc-trucos">
   <h2><span class="n">07</span>Trucos</h2>
-<ul><li><strong>Orochi Leafcaller convierte el maná de Shang-Chi en libre.</strong> Su habilidad ({G}: un maná de cualquier color) es de criatura, así que la paga Shang-Chi: 2 restringidos → 2 de cualquier color que pagan hechizos.</li><li><strong>Shang-Chi paga Magus of the Candelabra.</strong> X=1 endereza Gaea's Cradle: tu maná de habilidades se vuelve todo el maná de Cradle otra vez.</li><li><strong>Badgermole Cub hace earthbend a Gaea's Cradle.</strong> Cradle se vuelve criatura: cuenta para sí misma, Badgermole le suma {G} al girarla y Seeker o Wirewood Symbiote la pueden enderezar.</li><li><strong>Seeker of Skybreak y Wirewood Symbiote enderezan tu mejor dork</strong> (Circle, Priest, Cradle con earthbend): es sumar su maná otra vez.</li><li><strong>Tutores al campo para lo que cuesta más</strong> (Chord, GSZ, Natural Order); los de mano (Speaker, Fauna, Pact) para piezas baratas.</li><li><strong>Ecological Appreciation:</strong> pide 4 piezas que sirvan todas. Aunque el rival elija, te quedan dos.</li><li><strong>No busques la mejor criatura: busca la que falta.</strong> Mira el board y pregúntate qué carta sola lo vuelve infinito.</li><li><strong>Gana en el paso final del rival anterior a ti</strong> con Yeva, Emergence Zone o Chord: si te frenan, tienes tu propio turno como segunda oportunidad.</li><li><strong>No muestres el combo antes de tiempo:</strong> baja primero las criaturas de menos valor para que gasten remoción en ellas.</li><li><strong>Ofrece buscar Collector Ouphe</strong> contra el mazo de artefactos más peligroso: te ganas tiempo con la mesa.</li></ul>
+<ul><li><strong>Orochi Leafcaller convierte el maná de Shang-Chi en libre.</strong> Su habilidad ({G}: un maná de cualquier color) es de criatura, así que la paga Shang-Chi: 2 restringidos → 2 de cualquier color que pagan hechizos.</li><li><strong>Shang-Chi paga Magus of the Candelabra.</strong> X=1 endereza Gaea's Cradle: tu maná de habilidades se vuelve todo el maná de Cradle otra vez.</li><li><strong>Badgermole Cub hace earthbend a Gaea's Cradle.</strong> Cradle se vuelve criatura: cuenta para sí misma, Badgermole le suma {G} al girarla y Seeker o Wirewood Symbiote la pueden enderezar.</li><li><strong>Eladamri, Korvecdal:</strong> lanzas criaturas desde el tope de tu biblioteca. Además, {G}, {T} y girar dos criaturas tuyas: pone en el campo una criatura de tu mano o del tope (solo en tu turno). Con Shang-Chi, él paga el {G} y Eladamri se activa al entrar. En la Mesa, pon la carta del tope en la zona «Tope».</li><li><strong>Seeker of Skybreak y Wirewood Symbiote enderezan tu mejor dork</strong> (Circle, Priest, Cradle con earthbend): es sumar su maná otra vez.</li><li><strong>Tutores al campo para lo que cuesta más</strong> (Chord, GSZ, Natural Order); los de mano (Speaker, Fauna, Pact) para piezas baratas.</li><li><strong>Ecological Appreciation:</strong> pide 4 piezas que sirvan todas. Aunque el rival elija, te quedan dos.</li><li><strong>No busques la mejor criatura: busca la que falta.</strong> Mira el board y pregúntate qué carta sola lo vuelve infinito.</li><li><strong>Gana en el paso final del rival anterior a ti</strong> con Yeva, Emergence Zone o Chord: si te frenan, tienes tu propio turno como segunda oportunidad.</li><li><strong>No muestres el combo antes de tiempo:</strong> baja primero las criaturas de menos valor para que gasten remoción en ellas.</li><li><strong>Ofrece buscar Collector Ouphe</strong> contra el mazo de artefactos más peligroso: te ganas tiempo con la mesa.</li></ul>
 </section>
 <section id="sc-tutores">
   <h2><span class="n">08</span>Tutores: qué buscar</h2>
@@ -4401,7 +4401,9 @@ TRUCOS: Shang-Chi paga Orochi Leafcaller y sus 2 se vuelven libres. Shang-Chi pa
 NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Caverns.`,
   evaluate(st, h){
     const {inZ, inLib, line, P, cmdr} = h;
-    const hand = c => inZ("hand",c), fld = c => inZ("field",c), on = c => fld(c)||hand(c);
+    const elaOn = inZ("field","Eladamri, Korvecdal");
+    const topC = c => elaOn && (st.top||[])[0] === c && (SHC_DATA[c]||[])[0]==="c";
+    const hand = c => inZ("hand",c) || topC(c), fld = c => inZ("field",c), on = c => fld(c)||hand(c);
     const k = shcCounts({field:st.field, tokens:TK()});
     const shOn = fld(SHC), shC = shOn ? {} : cmdr.extra, shP = P(SHC, shOn || cmdr.ok, "en campo (o lánzalo: {1}{G})", 0);
     const hc = (c, cost) => hand(c) ? cost : {};
@@ -4464,6 +4466,12 @@ NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Cave
     if (shOn && on("Magus of the Candelabra") && fld("Gaea's Cradle")) flags.push(["okf",`Truco: Shang-Chi paga Magus of the Candelabra (X=1) para enderezar Gaea's Cradle: ${k.creatures} más.`]);
     if (hand("Badgermole Cub") && fld("Gaea's Cradle")) flags.push(["info","Badgermole Cub: al entrar, earthbend a Gaea's Cradle. Se vuelve criatura: cuenta para sí misma, Badgermole le suma {G} y Seeker o Wirewood Symbiote la pueden enderezar."]);
     if (on("Yisan, the Wanderer Bard")) flags.push(["info","Yisan: por Quirion (verso 1) necesitas 7 de maná normal y 3 Bosques para devolver; por Wirewood Symbiote, 8 de maná, 2 Bosques y otro elfo en mesa. Termina en Marvin (2) y Pili-Pala (2, con la copia de Yisan en Marvin)."]);
+    if ((st.top||[]).length) {
+      const t0 = st.top[0], isC = (SHC_DATA[t0]||[])[0]==="c";
+      if (elaOn && isC) flags.push(["okf",`Eladamri: puedes lanzar ${t0} desde el tope como si estuviera en tu mano (ya lo cuento en las líneas). O ponlo directo en el campo con su habilidad: {G}, {T} y girar dos criaturas tuyas enderezadas (solo en tu turno; el {G} lo paga Shang-Chi y las criaturas que giras pueden haber entrado este turno).`]);
+      else if (elaOn) flags.push(["info",`Eladamri: el tope es ${t0}, que no es criatura. Lánzalo sacando la carta de abajo con Sylvan Library, o róbalo.`]);
+      else flags.push(["info",`Tope de la biblioteca: ${st.top.join(", ")}. Lo robas en tu próximo robo${on("Eladamri, Korvecdal")?"; con Eladamri en campo podrías lanzarlo si es criatura":""}.`]);
+    }
     if (hand("Dosan the Falling Leaf")) flags.push(["info","Dosan: bájalo antes de ir y nadie lanza hechizos en tu turno (las habilidades sí)."]);
     if (fld("Mox Amber") && !srcs.find(([c]) => c==="Mox Amber")) flags.push(["info","Mox Amber necesita una criatura legendaria verde en mesa (Shang-Chi, Yisan, Eladamri, Dosan, Yeva, Ashaya)."]);
     return flags;
@@ -4544,7 +4552,7 @@ function tutorCost(t, onField, mv){
 }
 /* ===================== Estado ===================== */
 const KEY = "grimorio-partida-v2";
-const blankZones = () => ({hand:[],field:[],grave:[],exile:[],tapped:[]});
+const blankZones = () => ({hand:[],field:[],grave:[],exile:[],top:[],tapped:[]});
 const blankOpp = () => ({name:"",text:"",list:"",life:40,alive:true});
 const blank = () => ({listV:3,side:{},flex:"Grand Abolisher",deck:"crystal",seat:1,round:1,active:1,sick:false,tax:{hashaton:0,crystal:0},mana:"",life:40,zones:{hashaton:blankZones(),crystal:blankZones()},opps:[blankOpp(),blankOpp(),blankOpp()],log:[]});
 let S = blank();
@@ -4563,7 +4571,7 @@ const RECENT_KEY = "grimorio-rivales-recientes";
 function recentOpps(){ try { return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); } catch(e) { return []; } }
 function pushRecent(name){ const n = (name||"").trim(); if (!n || !cmdrLookup(n).length) return; const r = recentOpps().filter(x=>x!==n); r.unshift(n); try { localStorage.setItem(RECENT_KEY, JSON.stringify(r.slice(0,10))); } catch(e) {} }
 const D = () => DECKS[S.deck];
-const Z = () => (S.zones[S.deck] = S.zones[S.deck] || blankZones());
+const Z = () => { const z = (S.zones[S.deck] = S.zones[S.deck] || blankZones()); if (!z.top) z.top = []; return z; };
 const oppSeats = () => { const r=[]; for (let k=1;k<=3;k++) r.push(((S.seat-1+k)%4)+1); return r; };
 const seatOwner = seat => seat===S.seat ? -1 : oppSeats().indexOf(seat);
 const seatAlive = seat => { const i = seatOwner(seat); return i<0 ? true : S.opps[i].alive; };
@@ -4582,9 +4590,9 @@ function canon(raw){
 function fillCmdrList(){ const dl = document.getElementById("cmdrs"); if (dl) dl.innerHTML = CMDR_DB.map(e=>`<option value="${esc(e.n)}">`).join(""); }
 function fillDatalist(){ $("#cards").innerHTML = deckCards(S.deck).map(c => `<option value="${esc(c)}">`).join(""); }
 
-const ZONES = ["hand","field","grave","exile"];
-const ZLABEL = {hand:"Mano",field:"Campo",grave:"Cementerio",exile:"Exilio"};
-const ZSHORT = {hand:"M",field:"C",grave:"G",exile:"X"};
+const ZONES = ["hand","field","grave","exile","top"];
+const ZLABEL = {hand:"Mano",field:"Campo",grave:"Cementerio",exile:"Exilio",top:"Tope"};
+const ZSHORT = {hand:"M",field:"C",grave:"G",exile:"X",top:"T"};
 let selZone = "hand";
 const zoneOf = c => ZONES.find(z => Z()[z].includes(c));
 function moveCard(c, to){
@@ -5330,7 +5338,7 @@ function applyPreset(){
 /* ===================== Motor ===================== */
 function evaluate(){
   const d = D(), z = Z();
-  const st = {hand:z.hand, field:z.field, grave:z.grave, exile:z.exile, life:S.life, sick:S.sick, seat:S.seat, round:S.round,
+  const st = {hand:z.hand, field:z.field, grave:z.grave, exile:z.exile, top:z.top||[], life:S.life, sick:S.sick, seat:S.seat, round:S.round,
               mine:S.active===S.seat, nopp:S.opps.filter(o=>o.alive).length || 1};
   const inZ = (zn,c) => st[zn].includes(c);
   const inLib = c => deckCards(d.id).includes(c) && !ZONES.some(zn=>inZ(zn,c));
@@ -5535,7 +5543,7 @@ async function askClaude(input, opts={}){
 try { $("#api-pass").value = localStorage.getItem("grimorio-pass")||""; } catch(e) {}
 $("#api-pass").addEventListener("input", e => { try { localStorage.setItem("grimorio-pass", e.target.value); } catch(_) {} });
 function cmdLine(d, z){
-  const where = c => z.field.includes(c) ? "en el campo" : z.hand.includes(c) ? "en la mano" : z.grave.includes(c) ? "en el cementerio" : z.exile.includes(c) ? "en el exilio" : "en la zona de mando";
+  const where = c => z.field.includes(c) ? "en el campo" : (z.top||[]).includes(c) ? "en el tope de la biblioteca" : z.hand.includes(c) ? "en la mano" : z.grave.includes(c) ? "en el cementerio" : z.exile.includes(c) ? "en el exilio" : "en la zona de mando";
   const tax = ((S.tax||{})[S.deck])||0;
   let t = `MI COMANDANTE: ${d.commander} — ${where(d.commander)}${where(d.commander)==="en la zona de mando"?` (impuesto +${2*tax}, cuesta ${costStr(add(d.cmdCost||{}, {gen:2*tax}))}${d.id==="rocco"?" + X":""})`:""}`;
   if (d.partner) t += `\nMI OTRO COMANDANTE: ${d.partner.name} — ${where(d.partner.name)}`;
@@ -5556,7 +5564,7 @@ function stateText(){
   return [
     `MAZO: ${d.short}`, ...(podOn(d.id).length ? [`CAMBIOS DE POD EN MI LISTA: ${podOn(d.id).map(p=>p.in+" en vez de "+p.out).join("; ")}`] : []), `ASIENTOS (orden de turno): ${order}`, `MI ASIENTO: Seat ${S.seat}`, `RONDA: ${S.round}`,
     `TURNO ACTUAL: Seat ${S.active}${S.active===S.seat?" (mío)":""}`,
-    zl("MANO",z.hand), zl("CAMPO",z.field), zl("CEMENTERIO",z.grave), zl("EXILIO",z.exile),
+    zl("MANO",z.hand), zl("CAMPO",z.field), zl("CEMENTERIO",z.grave), zl("EXILIO",z.exile), ...((z.top||[]).length ? [`TOPE DE MI BIBLIOTECA (conocido, de arriba hacia abajo): ${z.top.join("; ")}`] : []),
     ...(S.escape && S.deck==="hashaton" ? ["SITUACIÓN: me contrarrestaron el trigger de Thassa's Oracle y Leveler ya exilió mi biblioteca. Necesito ganar antes de mi próximo paso de robo."] : []),
     cmdLine(d, z),
     ...(tokenText() ? [`FICHAS EN MI CAMPO: ${tokenText()} (cada Tesoro es un maná de cualquier color)`] : []),
