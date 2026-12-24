@@ -38,6 +38,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const stream = !!(req.body && req.body.stream);
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -45,13 +46,38 @@ export default async function handler(req, res) {
         "anthropic-version": "2023-06-01",
         "content-type": "application/json"
       },
-      body: JSON.stringify({ model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5", max_tokens: 1500, messages: msgs })
+      body: JSON.stringify({ model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5", max_tokens: 1500, messages: msgs, stream })
     });
-    const j = await r.json();
-    if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: j?.error?.message || "Error de la API" });
-    const text = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
-    return res.status(200).json({ text: text || "(sin respuesta)", truncated: j.stop_reason === "max_tokens" });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      return res.status(r.status === 429 ? 429 : 502).json({ error: j?.error?.message || "Error de la API" });
+    }
+    if (!stream) {
+      const j = await r.json();
+      const text = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+      return res.status(200).json({ text: text || "(sin respuesta)", truncated: j.stop_reason === "max_tokens" });
+    }
+    // Streaming: reenvía el texto a medida que llega (texto plano).
+    res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" });
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", stop = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let k;
+      while ((k = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+        if (!line.startsWith("data:")) continue;
+        let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta") res.write(ev.delta.text);
+        else if (ev.type === "message_delta" && ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+      }
+    }
+    if (stop === "max_tokens") res.write("\u0000TRUNCATED");
+    return res.end();
   } catch (e) {
+    if (res.headersSent) return res.end();
     return res.status(502).json({ error: "No se pudo contactar la API" });
   }
 }

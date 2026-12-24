@@ -336,6 +336,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ohd .stag{font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--gold);background:var(--gold-soft);padding:3px 8px;border-radius:4px;cursor:pointer;border:0}
 .ohd .stag.act{background:var(--gold);color:var(--paper)}
 .ohd .oname{flex:1 1 150px;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.prow{margin-top:6px;display:flex}.prow .oname{flex:1 1 auto;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .ohd .step button{min-width:38px;min-height:36px;font-size:13px}
 .ohd .step output{font-size:15px;min-width:32px}
 .ostop{font-size:13px;margin:8px 0 0;padding:6px 9px;border-radius:6px;background:var(--lapis-soft)}
@@ -4401,7 +4402,8 @@ TRUCOS: Shang-Chi paga Orochi Leafcaller y sus 2 se vuelven libres. Shang-Chi pa
 NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Caverns.`,
   evaluate(st, h){
     const {inZ, inLib, line, P, cmdr} = h;
-    const elaOn = inZ("field","Eladamri, Korvecdal");
+    const isT = c => tappedL().includes(c) && inZ("field",c);
+    const elaOn = inZ("field","Eladamri, Korvecdal") && !isT("Eladamri, Korvecdal");
     const topC = c => elaOn && (st.top||[])[0] === c && (SHC_DATA[c]||[])[0]==="c";
     const hand = c => inZ("hand",c) || topC(c), fld = c => inZ("field",c), on = c => fld(c)||hand(c);
     const k = shcCounts({field:st.field, tokens:TK()});
@@ -4430,7 +4432,7 @@ NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Cave
     if (on("Arbor Elf") && on("Yavimaya, Cradle of Growth") && on("Gaea's Cradle")) line("5g","Sabertooth + Arbor Elf + Yavimaya + Cradle",[shP,P(SAB,on(SAB),"en campo o mano"),P("4 criaturas",k.creatures>=4,`tienes ${k.creatures}`),P("Yavimaya en campo",fld("Yavimaya, Cradle of Growth"),"Cradle tiene que ser Bosque")], add(shC, sabC), "Gira Cradle; Sabertooth devuelve a Arbor Elf, lo recasteas ({G}) y endereza Cradle (Yavimaya la hace Bosque). Cada vuelta cuesta 3: con 4 criaturas ya deja maná.");
     if (on("Seeker of Skybreak") && on("Legolas's Quick Reflexes")) line("W","Seeker of Skybreak + Legolas: limpiar la mesa",[shP,P("Seeker of Skybreak",fld("Seeker of Skybreak"),"en campo"),P("Legolas's Quick Reflexes",hand("Legolas's Quick Reflexes"),"en mano")], {G:1}, "Legolas sobre Seeker: cada vez que se gira hace 2 de daño a una criatura. Seeker se endereza a sí misma gratis ({T}: endereza una criatura), así que haces daño infinito y matas todas las criaturas rivales sin gastar maná. Después Shaman of Forgotten Ways las deja en 0 vidas.");
     // 6. Yisan
-    line("6","Yisan: 1 Quirion → 2 Marvin → 3 Formidable Speaker → 4 Sabertooth",[shP,P("Yisan, the Wanderer Bard",on("Yisan, the Wanderer Bard"),"en campo o mano"),P("2 Bosques en mesa",st.field.filter(c=>c==="Forest"||c==="Dryad Arbor").length>=2 || fld("Yavimaya, Cradle of Growth"),"Quirion y Marvin devuelven uno cada uno"),P("Quirion, Marvin, Speaker, Circle y Sabertooth",[ "Quirion Ranger","Marvin, Murderous Mimic","Formidable Speaker","Circle of Dreams Druid","Temur Sabertooth"].every(inLib),"en la biblioteca",0)], add(shC, hc("Yisan, the Wanderer Bard",{gen:2,G:1}), {gen:3,G:2}), "Shang-Chi paga la primera activación. Contador 1: Quirion (devuelve un Bosque, flota su maná, endereza Yisan). 2: Marvin (su copia de Quirion endereza Yisan; su copia de Shang-Chi da 2). 3: Formidable Speaker, descartas y buscas Circle of Dreams Druid. Speaker endereza a Marvin, Marvin-Yisan busca Wirewood Symbiote… 4: Temur Sabertooth → Sabertooth + Circle infinito. Son habilidades: Silence y Rule of Law no la frenan.");
+    line("6","Yisan: 1 Quirion → 2 Marvin → 3 Formidable Speaker → 4 Sabertooth",[shP,P("Yisan, the Wanderer Bard",on("Yisan, the Wanderer Bard") && !isT("Yisan, the Wanderer Bard"),isT("Yisan, the Wanderer Bard")?"está girado: enderézalo con Quirion, Scryb, Seeker o Symbiote":"en campo o mano"),P("2 Bosques en mesa",st.field.filter(c=>c==="Forest"||c==="Dryad Arbor").length>=2 || fld("Yavimaya, Cradle of Growth"),"Quirion y Marvin devuelven uno cada uno"),P("Quirion, Marvin, Speaker, Circle y Sabertooth",[ "Quirion Ranger","Marvin, Murderous Mimic","Formidable Speaker","Circle of Dreams Druid","Temur Sabertooth"].every(inLib),"en la biblioteca",0)], add(shC, hc("Yisan, the Wanderer Bard",{gen:2,G:1}), {gen:3,G:2}), "Shang-Chi paga la primera activación. Contador 1: Quirion (devuelve un Bosque, flota su maná, endereza Yisan). 2: Marvin (su copia de Quirion endereza Yisan; su copia de Shang-Chi da 2). 3: Formidable Speaker, descartas y buscas Circle of Dreams Druid. Speaker endereza a Marvin, Marvin-Yisan busca Wirewood Symbiote… 4: Temur Sabertooth → Sabertooth + Circle infinito. Son habilidades: Silence y Rule of Law no la frenan.");
     // 7. Fauna Shaman → Marvin → Pili-Pala
     const disc = st.hand.filter(c => (SHC_DATA[c]||[])[0]==="c" && !["Fauna Shaman","Marvin, Murderous Mimic","Pili-Pala"].includes(c)).length;
     const fau = anyOn(["Fauna Shaman","Survival of the Fittest"]) || "Fauna Shaman";
@@ -4446,7 +4448,10 @@ NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Cave
     flags.push(["info", `Criaturas: ${k.creatures} · Elfos: ${k.elves} · Devoción verde: ${k.devotion}${k.bonus?` · +${k.bonus} {G} por cada criatura que giras por maná (${["Badgermole Cub","Leyline of Abundance"].filter(fld).join(" + ")})`:""}.`]);
     const big2 = srcs.filter(([c,s]) => s[1] >= 2).map(([c,s]) => `${c.split(",")[0]} ${s[1]}`);
     if (big2.length) flags.push(["okf", "Este turno: "+big2.join(" · ")+(shOn?" · Shang-Chi 2 (solo habilidades)":"")+"."]);
-    if (shOn) flags.push(["okf","Shang-Chi en mesa: lo que bajes este turno ya se puede girar. Su maná de 2 paga Yisan, Fauna, Sabertooth, Speaker, Magus of the Candelabra, Tracker, Duskwatch, Pili-Pala o el level up de Joraga; no paga hechizos."]);
+    if (shOn && isT(SHC)) flags.push(["info","Shang-Chi está girado: la prisa para tus criaturas sigue funcionando, pero sus 2 manás no están hasta que se enderece. Las líneas de abajo que usan su maná necesitan 2 más."]);
+    const tapKey = ["Yisan, the Wanderer Bard","Fauna Shaman","Marvin, Murderous Mimic","Magus of the Candelabra","Seeker of Skybreak","Formidable Speaker","Skyshroud Poacher","Eladamri, Korvecdal","Shaman of Forgotten Ways","Magus of the Order","Circle of Dreams Druid","Priest of Titania","Elvish Archdruid","Wirewood Channeler","Karametra's Acolyte"].filter(isT);
+    if (tapKey.length) flags.push(["info","Girados (sin {T} hasta que se enderecen o los enderece Seeker, Quirion, Scryb o Symbiote): "+tapKey.map(c=>c.split(",")[0]).join(", ")+"."]);
+    if (shOn && !isT(SHC)) flags.push(["okf","Shang-Chi en mesa: lo que bajes este turno ya se puede girar. Su maná de 2 paga Yisan, Fauna, Sabertooth, Speaker, Magus of the Candelabra, Tracker, Duskwatch, Pili-Pala o el level up de Joraga; no paga hechizos."]);
     else flags.push(["info","Sin Shang-Chi: las criaturas que entraron este turno no se pueden girar (mareo). Prioriza bajarlo: {1}{G}."+(hand("Delighted Halfling")||fld("Delighted Halfling")?" Delighted Halfling lo hace incontrarrestable.":"")]);
     if (on("Temur Sabertooth") && fld("Circle of Dreams Druid") && k.creatures < 6) flags.push(["info",`Sabertooth + Circle: te faltan ${6-k.creatures} criatura${6-k.creatures===1?"":"s"} para el infinito.`]);
     if (on("Temur Sabertooth") && fld("Priest of Titania") && k.elves < 5) flags.push(["info",`Sabertooth + Priest: te faltan ${5-k.elves} elfo${5-k.elves===1?"":"s"}.`]);
@@ -4666,7 +4671,7 @@ $("#zones").addEventListener("click", e => {
   e.stopPropagation(); closeMenu();
   const c = chip.dataset.c, from = zoneOf(c), d = D(), isCmd = c === d.commander || (d.partner && c === d.partner.name);
   menu = document.createElement("div"); menu.className = "chipmenu";
-  const tapOpt = from==="field" && sourceOf(S.deck,c) ? `<button type="button" data-tap="1">${tappedL().includes(c)?"Enderezar":"Girar (ya la usé)"}</button>` : "";
+  const tapOpt = from==="field" ? `<button type="button" data-tap="1">${tappedL().includes(c)?"Enderezar":"Girar (ya la usé)"}</button>` : "";
   const luckOpt = from==="field" && c==="Gemstone Caverns" ? `<button type="button" data-luck="1">${Z().luck?"Quitar luck counter (solo incoloro)":"🍀 Ponerle luck counter (cualquier color)"}</button>` : "";
   menu.innerHTML = `<div class="cm-t">${esc(c)}</div>` + tapOpt + luckOpt + ZONES.filter(z=>z!==from).map(z => `<button type="button" data-to="${z}">→ ${ZLABEL[z]}</button>`).join("")
     + (isCmd ? `<button type="button" data-to="cmd">→ Zona de mando (+1 impuesto)</button>` : "")
@@ -4847,6 +4852,7 @@ function quickOppNames(){
   const top = CMDR_DB.slice().sort((a,b)=>(a.top||99)-(b.top||99)).slice(0,8).map(e=>e.n);
   return [...new Set(recentOpps().concat(top))].filter(n=>!used.includes(n)).slice(0,10);
 }
+const partnerOpen = {};
 function renderOpps(){
   const wrap = $("#opps"); wrap.innerHTML = "";
   const seats = oppSeats(), d = D();
@@ -4858,11 +4864,13 @@ function renderOpps(){
     el.innerHTML = `
       <div class="ohd">
         <button type="button" class="stag${S.active===seats[i]?" act":""}" data-act="${seats[i]}" title="Darle el turno">S${seats[i]}</button>
-        <input class="oname" id="on${i}" list="cmdrs" placeholder="Comandante (kinnan, tivit…)" value="${esc(o.name)}" autocomplete="off" aria-label="Comandante del Seat ${seats[i]}">
+        <input class="oname" id="on${i}" list="cmdrs" placeholder="Comandante (kinnan, tivit…)" value="${esc(o.name.split(" + ")[0])}" autocomplete="off" aria-label="Comandante del Seat ${seats[i]}">
+        <button type="button" class="tg pbtn" id="opb${i}" title="Agregar partner o compañero"${o.name.includes(" + ")||partnerOpen[i]?" hidden":""}>+ partner</button>
         <div class="step" id="ols${i}" aria-label="Vida"></div>
         <button type="button" class="out" id="oa${i}">${o.alive?"Fuera":"Volvió"}</button>
       </div>
       ${o.name.trim() ? "" : `<div class="otags qpick"><span class="ol">Rápido</span>${quickOppNames().map(n=>`<button type="button" class="tg" data-pick="${esc(n)}">${esc(n.split(",")[0])}</button>`).join("")}</div>`}
+      <div class="prow"${o.name.includes(" + ")||partnerOpen[i]?"":" hidden"} id="opr${i}"><input class="oname op2" id="on2${i}" list="cmdrs" placeholder="Partner o compañero (tymna, thrasios…)" value="${esc(o.name.split(" + ").slice(1).join(" + "))}" autocomplete="off" aria-label="Partner del Seat ${seats[i]}"></div>
       <div class="ostopw" id="oi${i}"></div>
       <div class="otags"><span class="ol">Abierto</span>${[0,1,2,3].map(v=>`<button type="button" class="tg mo" data-open="${v}" aria-pressed="${o.open===v}">${v===3?"3+":v}</button>`).join("")}</div>
       <div class="otags"><span class="ol">En mesa</span>${keys.filter(k => tagsOpen[i] || o.tags.includes(k) || lst.includes(k) || (o._kit||[]).includes(k) || (!(o._kit||[]).length && QUICK_HATE[d.id].indexOf(k) > -1 && QUICK_HATE[d.id].indexOf(k) < 4)).map(k=>`<button type="button" class="tg${lst.includes(k)?" inl":""}" data-tag="${esc(k)}" aria-pressed="${o.tags.includes(k)}" title="${lst.includes(k)?"Está en su lista":""}">${esc(hateLabel(d,k))}</button>`).join("")}<button type="button" class="tg more" data-more="${i}">${tagsOpen[i]?"Menos":"+ más"}</button></div>
@@ -4875,8 +4883,12 @@ function renderOpps(){
     wrap.appendChild(el);
     stepper(el.querySelector(`#ols${i}`), () => o.life, v => { o.life = v; }, [-5,-1,1]);
     el.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { o.name = b.dataset.pick; pushRecent(o.name); renderOpps(); renderSeatline(); fillWho(); update(); }));
-    el.querySelector(`#on${i}`).addEventListener("change", e => { pushRecent(e.target.value); if (e.target.value.trim()) renderOpps(); });
-    el.querySelector(`#on${i}`).addEventListener("input", e => { o.name = e.target.value; renderOppInfo(i); renderSeatline(); fillWho(); update(); });
+    el.querySelector(`#on${i}`).addEventListener("change", e => { pushRecent(e.target.value); if (e.target.value.trim()) { const q = el.querySelector(".qpick"); if (q) q.remove(); } });
+    const setName = () => { const a = el.querySelector(`#on${i}`).value.trim(), b = el.querySelector(`#on2${i}`).value.trim(); o.name = b ? (a ? a+" + "+b : b) : a; o.sf = null; renderOppInfo(i); renderSeatline(); fillWho(); update(); };
+    el.querySelector(`#on${i}`).addEventListener("input", setName);
+    el.querySelector(`#on2${i}`).addEventListener("input", setName);
+    el.querySelector(`#on2${i}`).addEventListener("change", e => { if (e.target.value.trim()) pushRecent(e.target.value.trim()); });
+    el.querySelector(`#opb${i}`).addEventListener("click", () => { partnerOpen[i] = true; el.querySelector(`#opr${i}`).hidden = false; el.querySelector(`#opb${i}`).hidden = true; el.querySelector(`#on2${i}`).focus(); });
     el.querySelector(`#oa${i}`).addEventListener("click", () => { o.alive = !o.alive; renderOpps(); renderSeatline(); update(); });
     el.querySelector(".stag").addEventListener("click", ev => { setActive(+ev.currentTarget.dataset.act); });
     el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { const v = +b.dataset.open; o.open = o.open===v ? null : v; el.querySelectorAll("[data-open]").forEach(x => x.setAttribute("aria-pressed", String(o.open===+x.dataset.open))); update(); }));
@@ -4889,11 +4901,26 @@ function renderOpps(){
     showShot(i); renderOppInfo(i);
   });
 }
+const sfTimers = {};
+async function scryOpp(i){
+  const o = S.opps[i], q = o.name; if (!q.trim()) return;
+  const parts = q.split(" + ").map(x=>x.trim()).filter(Boolean), cards = [];
+  for (const p of parts) {
+    try { const r = await fetch("https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(p)); if (!r.ok) continue; const j = await r.json(); const f = j.card_faces ? j.card_faces[0] : j;
+      cards.push({n:j.name, mc:(f.mana_cost||j.mana_cost||""), tl:j.type_line||"", ot:(j.oracle_text || (j.card_faces||[]).map(x=>x.oracle_text).join(" // ") || "").replace(/\n/g," ")}); } catch(e) {}
+  }
+  if (S.opps[i].name !== q) return;
+  o.sf = {q, cards}; save(); renderOppInfo(i);
+}
 function renderOppInfo(i){
   const box = document.getElementById("oi"+i), full = document.getElementById("oif"+i); if (!box) return;
   const o = S.opps[i]; const hits = cmdrLookup(o.name);
   if (!o.name.trim()) { box.innerHTML = ""; if (full) full.innerHTML = ""; return; }
-  if (!hits.length) { box.innerHTML = `<p class="ostop">No lo tengo en la base: anota su plan en Notas.</p>`; if (full) full.innerHTML = ""; return; }
+  if (!hits.length) {
+    if (o.sf && o.sf.q === o.name) { box.innerHTML = o.sf.cards.length ? o.sf.cards.map(c => `<p class="ostop"><b>${esc(c.n)}</b> ${esc(c.mc)} · ${esc(c.tl)}<br>${esc(c.ot)}</p>`).join("") + `<p class="small">No tengo su ficha de cEDH, pero Claude recibe este texto (de Scryfall).</p>` : `<p class="ostop">No lo encontré. Anota su plan en Notas.</p>`; if (full) full.innerHTML = ""; return; }
+    box.innerHTML = `<p class="ostop">No lo tengo en la base. Buscando en Scryfall…</p>`; if (full) full.innerHTML = "";
+    clearTimeout(sfTimers[i]); sfTimers[i] = setTimeout(() => scryOpp(i), 700); return;
+  }
   box.innerHTML = hits.map(h => `<p class="ostop"><b>${esc(h.n.split(",")[0])}</b> · ${esc(h.t)} · <b>Frénalo:</b> ${esc(h.stop)}</p>`).join("");
   const cols = [...new Set(hits.flatMap(h=>h.c.split("")))];
   if (full) full.innerHTML = hits.map(h => `<div class="oi"><div class="oi-h"><b>${esc(h.n)}</b><span class="oi-t t-${esc(h.t)}">${esc(h.t)}</span><span class="oi-c">${esc(h.c)}</span></div>
@@ -5341,7 +5368,7 @@ function evaluate(){
   const st = {hand:z.hand, field:z.field, grave:z.grave, exile:z.exile, top:z.top||[], life:S.life, sick:S.sick, seat:S.seat, round:S.round,
               mine:S.active===S.seat, nopp:S.opps.filter(o=>o.alive).length || 1};
   const inZ = (zn,c) => st[zn].includes(c);
-  const inLib = c => deckCards(d.id).includes(c) && !ZONES.some(zn=>inZ(zn,c));
+  const inLib = c => deckCards(d.id).includes(c) && c !== d.commander && !(d.partner && c === d.partner.name) && !ZONES.some(zn=>inZ(zn,c));
   const units = manaUnits();
   const dh = {type:c=>(d.cards[c]||[])[0], mv:c=>(d.cards[c]||[])[1], aura:c=>!!(d.cards[c]||[])[2]};
   // Devuelve [{label, cost}] ordenados: primero los que puedes pagar ahora
@@ -5521,9 +5548,18 @@ async function askClaude(input, opts={}){
   for (const b of [].concat(opts.images||[]).slice(0,3)) { const x = await shrink(b); if (x) images.push(x); }
   let pass = ""; try { pass = localStorage.getItem("grimorio-pass")||""; } catch(e) {}
   let r;
-  try { r = await fetch("/api/claude", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({messages, images, pass}), signal:opts.signal}); }
+  const stream = !!opts.onText;
+  try { r = await fetch("/api/claude", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({messages, images, pass, stream}), signal:opts.signal}); }
   catch(e) { if (e && e.name==="AbortError") throw {code:"cancelled"}; throw {code:"upstream_error"}; }
   if (r.status===401) throw {code:"bad_pass"};
+  if (r.ok && /text\/plain/.test(r.headers.get("content-type")||"") && r.body) {
+    const rd = r.body.getReader(), dec = new TextDecoder(); let text = "";
+    try {
+      for (;;) { const {done, value} = await rd.read(); if (done) break; const delta = dec.decode(value, {stream:true}); text += delta; opts.onText({text:text.split("\u0000")[0], delta}); }
+    } catch(e) { if (e && e.name==="AbortError") throw {code:"cancelled", text}; throw {code:"upstream_error", text}; }
+    const trunc = text.includes("\u0000TRUNCATED");
+    return {text: text.split("\u0000")[0].trim() || "(sin respuesta)", truncated: trunc};
+  }
   const j = await r.json().catch(()=>({}));
   if (!r.ok) throw {code: r.status===429 ? "rate_limited" : "upstream_error", message:j.error};
   if (opts.onText) opts.onText({text:j.text, delta:j.text});
@@ -5557,6 +5593,7 @@ function stateText(){
     const tg = (o.tags||[]).map(k => hateLabel(d,k));
     let s = `Seat ${seats[i]}${o.name?" ("+o.name+")":""}${o.alive?"":" [ELIMINADO]"} · vida ${o.life}${o.open!=null?` · maná abierto: ${o.open===3?"3 o más":o.open}`:""}${tg.length?` · en mesa: ${tg.join(", ")}`:""}: ${o.text||"(sin datos)"}${shots[i]?" [captura adjunta]":""}`;
     cmdrLookup(o.name).forEach(h => { s += `\n  Ficha ${h.n} (${h.c}, ${h.t}): ${h.plan} Stax: ${h.s||"?"} Cómo frenarlo: ${h.stop}`; });
+    if (!cmdrLookup(o.name).length && o.sf && o.sf.q === o.name) o.sf.cards.forEach(c => { s += `\n  Texto de ${c.n} (${c.mc}, ${c.tl}): ${c.ot}`; });
     if (o.list) s += `\n  Lista pegada (puede estar recortada):\n  ${o.list.replace(/\n+/g," | ").slice(0,3500)}`;
     return s;
   }).join("\n");
@@ -5568,7 +5605,7 @@ function stateText(){
     ...(S.escape && S.deck==="hashaton" ? ["SITUACIÓN: me contrarrestaron el trigger de Thassa's Oracle y Leveler ya exilió mi biblioteca. Necesito ganar antes de mi próximo paso de robo."] : []),
     cmdLine(d, z),
     ...(tokenText() ? [`FICHAS EN MI CAMPO: ${tokenText()} (cada Tesoro es un maná de cualquier color)`] : []),
-    `MANÁ DISPONIBLE (sin LED): ${manaUnits().length} — ${fieldSources().filter(x=>!x.tapped).map(x=>x.c+" ("+srcLabel(x.src)+")").join(", ")||"nada en el campo"}${S.mana?"; extra: "+S.mana:""}${fieldSources().some(x=>x.tapped)?"; giradas: "+fieldSources().filter(x=>x.tapped).map(x=>x.c).join(", "):""}`, `MI VIDA: ${S.life}`, `MI COMANDANTE ENTRÓ ESTE TURNO: ${S.sick?"sí":"no"}`,
+    `MANÁ DISPONIBLE (sin LED): ${manaUnits().length} — ${fieldSources().filter(x=>!x.tapped).map(x=>x.c+" ("+srcLabel(x.src)+")").join(", ")||"nada en el campo"}${S.mana?"; extra: "+S.mana:""}${fieldSources().some(x=>x.tapped)?"; giradas: "+fieldSources().filter(x=>x.tapped).map(x=>x.c).join(", "):""}`, `GIRADAS EN MI CAMPO (ya usadas: no pueden pagar {T} ni dar maná hasta enderezarse): ${tappedL().filter(c=>z.field.includes(c)).join("; ")||"ninguna"}`, `MI VIDA: ${S.life}`, `MI COMANDANTE ENTRÓ ESTE TURNO: ${S.sick?"sí":"no"}`,
     "RIVALES:\n"+opp, "BITÁCORA:\n"+(log||"(vacía)"),
     "CHEQUEO AUTOMÁTICO (lo que falta NO está en mano ni campo; está en la biblioteca salvo que diga otra zona):\n"+evaluate().lines.map(l=>`${l.id} ${l.name}: ${l.n===0?"lista (piezas y maná)":(l.missing.length?`faltan ${l.missing.length} carta${l.missing.length>1?"s":""}`:"piezas listas")+(l.short>0?` y ${l.short} maná`:"")}${l.missing&&l.missing.length?" — falta: "+l.missing.map(m=>m.card+(m.tutorsAll&&m.tutorsAll.length?` (tutores disponibles: ${m.tutorsAll.map(t=>t.label+(t.ok?"":" sin maná")).join(", ")})`:" (sin tutor disponible ahora)")).join("; "):""}`).join("\n"),
     "FUERA DE MANO Y CAMPO (no las tengo; solo accesibles tutoreando o robando): todo lo demás de la lista",
@@ -5591,7 +5628,7 @@ function md(s){
 async function ask(question){
   if (!aiReady()) return;
   const d = D();
-  const rules = `Eres un coach experto de cEDH ayudando a Seba en una partida online en vivo. Responde en español de Chile, directo y concreto, máximo ~200 palabras salvo que la jugada exija más. Nombres de cartas en inglés. Reglas a respetar: usa siempre el nombre Oracle de las cartas. Chrome Mox solo puede imprintar una carta que no sea tierra ni artefacto (y da maná de sus colores); Mox Diamond pide descartar una carta de tierra; Mox Opal necesita metalcraft; Gemstone Caverns solo empieza en mesa si no eres el primer jugador; Lotus Petal y LED son de un solo uso; LED solo se activa a velocidad de instantáneo (nunca para pagar un hechizo mientras se lanza) y descarta toda la mano. No propongas jugadas ilegales. REGLA CLAVE: solo tiene disponibles las cartas listadas en MANO y CAMPO (y las de CEMENTERIO/EXILIO solo si algo permite usarlas). Todo lo demás de su lista está en la BIBLIOTECA: nunca digas ni supongas que lo tiene en mano o en mesa. Si una jugada necesita una carta de la biblioteca, di con qué tutor de su mano/campo (o comandante) la busca y cuánto cuesta, o que necesita robarla. Las descripciones del mazo de abajo son el plan general, no lo que tiene ahora. Antes de responder, revisa que cada carta que nombres como "en mano" o "en mesa" aparezca en esas listas. Ten en cuenta el orden de asientos: quién juega después de él (más maná abierto al responder), quién antes, y qué anotó en la bitácora. Si hay listas de rivales, úsalas para estimar sus respuestas y win cons.
+  const rules = `Eres un coach experto de cEDH ayudando a Seba en una partida online en vivo. Responde en español de Chile, directo y concreto, máximo ~200 palabras salvo que la jugada exija más. Nombres de cartas en inglés. Reglas a respetar: usa siempre el nombre Oracle de las cartas. Chrome Mox solo puede imprintar una carta que no sea tierra ni artefacto (y da maná de sus colores); Mox Diamond pide descartar una carta de tierra; Mox Opal necesita metalcraft; Gemstone Caverns solo empieza en mesa si no eres el primer jugador; Lotus Petal y LED son de un solo uso; LED solo se activa a velocidad de instantáneo (nunca para pagar un hechizo mientras se lanza) y descarta toda la mano. No propongas jugadas ilegales. REGLA CLAVE: solo tiene disponibles las cartas listadas en MANO y CAMPO (y las de CEMENTERIO/EXILIO solo si algo permite usarlas). Todo lo demás de su lista está en la BIBLIOTECA: nunca digas ni supongas que lo tiene en mano o en mesa. Si una jugada necesita una carta de la biblioteca, di con qué tutor de su mano/campo (o comandante) la busca y cuánto cuesta, o que necesita robarla. Las descripciones del mazo de abajo son el plan general, no lo que tiene ahora. EL COMANDANTE (${d.commander}${d.partner?" y "+d.partner.name:""}) NO está en la biblioteca: está donde diga MI COMANDANTE (si dice zona de mando, se lanza desde ahí pagando su coste más el impuesto). Nunca sugieras tutorearlo, robarlo ni buscarlo. Las cartas en GIRADAS ya se usaron: no pueden activar habilidades con {T} ni dar maná hasta que se enderecen (normalmente en su próximo paso de enderezar); no propongas girarlas. Antes de responder, revisa que cada carta que nombres como "en mano" o "en mesa" aparezca en esas listas. Ten en cuenta el orden de asientos: quién juega después de él (más maná abierto al responder), quién antes, y qué anotó en la bitácora. Si hay listas de rivales, úsalas para estimar sus respuestas y win cons.
 Formato: **Jugada:** pasos numerados. **Riesgos:** qué puede hacer cada rival (por seat) y cómo cubrirlo. **Si no ganas ahora:** qué tutorear, qué guardar y a quién frenar. Si no hay victoria segura, dilo y propone la mejor jugada.
 
 ${d.summary}${flexOf(d.id)?`\nSLOT FLEX QUE JUEGA: ${FLEX[flexOf(d.id)]}`:""}
@@ -5989,6 +6026,10 @@ const CMDR_DB = [
    plan:"Gana lanzando a Dack: sus triggers sacan las pocas criaturas del mazo y combinan (loops de flicker o Leveler + Thassa). Mucho stax blanco.",
    stop:"Counter a Dack o Stifle/Tidebinder a su trigger. Hushbringer o Torpor Orb lo apagan.",
    s:"Sí: Rule of Law, Blind Obedience, Deafening Silence, Trinisphere."},
+  {k:["yawgmoth","yawg"], n:"Yawgmoth, Thran Physician", c:"B", t:"midrange",
+   plan:"Paga 1 vida y sacrifica otra criatura: pone un contador -1/-1 y roba. Con criaturas con undying o persist (Young Wolf, Geralf's Messenger, Nether Traitor) y Blood Artist o Zulaport Cutthroat hace loops que drenan a la mesa. También juega Thassa's Oracle + Demonic Consultation/Tainted Pact.",
+   stop:"Mata a Yawgmoth o exilia su cementerio. Sus contadores -1/-1 matan dorks de 1 de resistencia. Grafdigger's Cage o Rest in Peace frenan el regreso de las criaturas.",
+   s:"Poco; a veces Cursed Totem o Opposition Agent."},
   {k:["hashaton"], n:"Hashaton, Scarab's Fist", c:"WUB", t:"turbo",
    plan:"Descarta criaturas para copiarlas; la versión con Dack gana descartando a Dack (token) con Leveler + Thassa.",
    stop:"Stifle al trigger de Hashaton o de Dack; exilio de cementerio contra Entomb + Reanimate.",
