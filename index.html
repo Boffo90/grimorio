@@ -336,6 +336,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ohd .stag{font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--gold);background:var(--gold-soft);padding:3px 8px;border-radius:4px;cursor:pointer;border:0}
 .ohd .stag.act{background:var(--gold);color:var(--paper)}
 .ohd .oname{flex:1 1 150px;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.deepl{display:inline-flex;align-items:center;gap:6px;margin-left:6px}.deepl input{width:18px;height:18px;accent-color:var(--lapis)}
 .prow{margin-top:6px;display:flex}.prow .oname{flex:1 1 auto;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .ohd .step button{min-width:38px;min-height:36px;font-size:13px}
 .ohd .step output{font-size:15px;min-width:32px}
@@ -3274,6 +3275,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <div class="ai-actions">
             <button class="btn primary" id="btn-ai" type="button">¿Qué hago ahora?</button>
             <button class="btn" id="btn-stop" type="button" hidden>Detener</button>
+            <label class="small deepl"><input type="checkbox" id="ai-deep"> Análisis profundo (más lento)</label>
           </div>
           <div class="ai-out" id="ai-out"></div>
           <div class="ai-meta" id="ai-meta"></div>
@@ -5640,7 +5642,8 @@ SU LISTA (99 + comandante): ${deckCards(d.id).join("; ")}${flexOf(d.id)?`\nSLOT 
   out.innerHTML = "<p class='small'>Pensando…</p>"; meta.textContent = "";
   $("#btn-ai").disabled = true; $("#btn-stop").hidden = false;
   aborter = new AbortController();
-  const opts = { modelTier:"complex", cache:false, signal:aborter.signal, onText:({text}) => { out.innerHTML = md(text); } };
+  let deep = false; try { deep = localStorage.getItem("grimorio-deep")==="1"; } catch(e) {}
+  const opts = { modelTier: deep ? "complex" : "default", cache:false, signal:aborter.signal, onText:({text}) => { out.innerHTML = md(text); } };
   try {
     const imgs = shots.filter(Boolean);
     if (imgs.length) {
@@ -5664,6 +5667,8 @@ SU LISTA (99 + comandante): ${deckCards(d.id).join("; ")}${flexOf(d.id)?`\nSLOT 
   } finally { $("#btn-ai").disabled = false; $("#btn-stop").hidden = true; aborter = null; }
 }
 $("#btn-ai").addEventListener("click", () => ask());
+try { $("#ai-deep").checked = localStorage.getItem("grimorio-deep")==="1"; } catch(e) {}
+$("#ai-deep").addEventListener("change", e => { try { localStorage.setItem("grimorio-deep", e.target.checked?"1":"0"); } catch(_) {} });
 $("#btn-stop").addEventListener("click", () => aborter && aborter.abort());
 $("#qa-form").addEventListener("submit", e => { e.preventDefault(); const q = $("#qa-in").value.trim(); if(!q) return; $("#qa-in").value=""; ask(q); });
 
