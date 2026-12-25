@@ -345,6 +345,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ttc{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;background:var(--bg)}.ttc.tut{border-color:var(--gold);background:var(--gold-soft)}.ttc.tp{opacity:.55}
 #tt-play .z{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}#tt-play .btn{min-height:44px}#tt-play .btn[aria-pressed="true"]{background:var(--lapis);color:var(--paper);border-color:var(--lapis)}
 #tt-log ol{margin:6px 0;padding-left:22px}#tt-log li{margin:3px 0;font-size:14px}#tt-play p,#tt-log p{font-size:14px}
+.obar{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:8px 0;font-size:14px}.obar .tr{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.obar .tr i{display:block;height:100%;background:var(--lapis)}.obar .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}.obar .v small{font-weight:400;color:var(--muted)}
+#odds .tbl table{min-width:0;width:100%}#odds .tbl th,#odds .tbl td{padding:7px 6px;font-size:13px;white-space:normal}#odds .tbl th{letter-spacing:0;text-transform:none}#odds .tbl td .small{font-size:11px}
+#odds h4,#odds-int h4{margin:16px 0 4px}#odds p,#odds-int p{font-size:14px;margin:6px 0}.oint{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px auto;gap:6px 8px;align-items:center;font-size:14px;margin:8px 0}.oint input{width:100%;min-height:40px;font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.oint .h{font-size:12px;color:var(--muted);line-height:1.2}.oint b{font-variant-numeric:tabular-nums;text-align:right}
 #tut .ln{display:block}#tut .ln .pill{display:inline-block;margin:0 8px 4px 0}#tut .ln .t{display:inline}#tut .ln .d{display:block;margin-top:4px}#tut .d details{margin-top:6px}#tut summary{cursor:pointer;color:var(--lapis);font-weight:600}#tut ol,#tut ul{margin:6px 0;padding-left:20px}#tut li{margin:3px 0}
 .seqbox .row{margin-top:8px;align-items:center}
 .tb-row{display:flex;align-items:center;gap:10px}#btn-undo{min-width:44px;min-height:36px;padding:2px 10px;font-size:18px;line-height:1}
@@ -3058,7 +3061,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 </section>
 <section id="sc-lista">
   <h2><span class="n">14</span>La lista por función</h2>
-<div class="decklist"><div class="grp"><h4>Comandante (1)</h4><ul><li>Shang-Chi, Master of Kung Fu</li></ul></div><div class="grp"><h4>Combos de maná (15)</h4><ul><li>Pili-Pala</li><li>Marvin, Murderous Mimic</li><li>Ashaya, Soul of the Wild</li><li>Quirion Ranger</li><li>Scryb Ranger</li><li>Temur Sabertooth</li><li>Magus of the Candelabra</li><li>Circle of Dreams Druid</li><li>Priest of Titania</li><li>Elvish Archdruid</li><li>Wirewood Channeler</li><li>Karametra&#x27;s Acolyte</li><li>Badgermole Cub</li><li>Leyline of Abundance</li><li>Yisan, the Wanderer Bard</li></ul></div><div class="grp"><h4>Dorks (15)</h4><ul><li>Arbor Elf</li><li>Birds of Paradise</li><li>Boreal Druid</li><li>Delighted Halfling</li><li>Elvish Mystic</li><li>Fyndhorn Elves</li><li>Llanowar Elves</li><li>Joraga Treespeaker</li><li>Llanowar Mentor</li><li>Elvish Harbinger</li><li>Orochi Leafcaller</li><li>Fanatic of Rhonas</li><li>Shaman of Forgotten Ways</li><li>Seeker of Skybreak</li><li>Wirewood Symbiote</li></ul></div><div class="grp"><h4>Tutores de criatura (19)</h4><ul><li>Fauna Shaman</li><li>Formidable Speaker</li><li>Survival of the Fittest</li><li>Green Sun&#x27;s Zenith</li><li>Chord of Calling</li><li>Summoner&#x27;s Pact</li><li>Worldly Tutor</li><li>Natural Order</li><li>Magus of the Order</li><li>Eldritch Evolution</li><li>Nature&#x27;s Rhythm</li><li>Invasion of Ikoria</li><li>Shared Summons</li><li>Celestial Reunion</li><li>Ecological Appreciation</li><li>Skyshroud Poacher</li><li>Woodland Bellower</li><li>Archdruid&#x27;s Charm</li><li>Once Upon a Time</li></ul></div><div class="grp"><h4>Tutores de tierra (4)</h4><ul><li>Crop Rotation</li><li>Sylvan Scrying</li><li>Elvish Reclaimer</li><li>Sowing Mycospawn</li></ul></div><div class="grp"><h4>Remate y valor (9)</h4><ul><li>Finale of Devastation</li><li>Duskwatch Recruiter</li><li>Eladamri, Korvecdal</li><li>Regal Force</li><li>Generous Patron</li><li>Eternal Witness</li><li>Sylvan Library</li><li>Disciple of Freyalise</li><li>Turntimber Symbiosis</li></ul></div><div class="grp"><h4>Protección e interacción (7)</h4><ul><li>Dosan the Falling Leaf</li><li>Allosaurus Shepherd</li><li>Legolas&#x27;s Quick Reflexes</li><li>Collector Ouphe</li><li>Chomping Changeling</li><li>Ulvenwald Tracker</li><li>Yeva, Nature&#x27;s Herald</li></ul></div><div class="grp"><h4>Aceleración (7)</h4><ul><li>Sol Ring</li><li>Mana Vault</li><li>Chrome Mox</li><li>Lotus Petal</li><li>Mox Amber</li><li>Elvish Spirit Guide</li><li>Chancellor of the Tangle</li></ul></div><div class="grp"><h4>Tierras (23)</h4><ul><li>Gaea&#x27;s Cradle</li><li>Ancient Tomb</li><li>City of Traitors</li><li>Gemstone Caverns</li><li>Yavimaya, Cradle of Growth</li><li>Boseiju, Who Endures</li><li>Dryad Arbor</li><li>Emergence Zone</li><li>Hickory Woodlot</li><li>Talon Gates of Madara</li><li>Misty Rainforest</li><li>Prismatic Vista</li><li>Windswept Heath</li><li>Wooded Foothills</li><li>Verdant Catacombs</li><li>8 Forest</li></ul></div></div><div class="note"><p>Banca: Crumbling Vestige, Dionus, Elvish Archdruid, Magus of the Vineyard, Seedtime, Veil of Summer, Vexing Bauble, Voice of Many (sale por Pili-Pala).</p></div>
+<div class="decklist"><div class="grp"><h4>Comandante (1)</h4><ul><li>Shang-Chi, Master of Kung Fu</li></ul></div><div class="grp"><h4>Combos de maná (15)</h4><ul><li>Pili-Pala</li><li>Marvin, Murderous Mimic</li><li>Ashaya, Soul of the Wild</li><li>Quirion Ranger</li><li>Scryb Ranger</li><li>Temur Sabertooth</li><li>Magus of the Candelabra</li><li>Circle of Dreams Druid</li><li>Priest of Titania</li><li>Elvish Archdruid</li><li>Wirewood Channeler</li><li>Karametra&#x27;s Acolyte</li><li>Badgermole Cub</li><li>Leyline of Abundance</li><li>Yisan, the Wanderer Bard</li></ul></div><div class="grp"><h4>Dorks (15)</h4><ul><li>Arbor Elf</li><li>Birds of Paradise</li><li>Boreal Druid</li><li>Delighted Halfling</li><li>Elvish Mystic</li><li>Fyndhorn Elves</li><li>Llanowar Elves</li><li>Joraga Treespeaker</li><li>Llanowar Mentor</li><li>Elvish Harbinger</li><li>Orochi Leafcaller</li><li>Fanatic of Rhonas</li><li>Shaman of Forgotten Ways</li><li>Seeker of Skybreak</li><li>Wirewood Symbiote</li></ul></div><div class="grp"><h4>Tutores de criatura (19)</h4><ul><li>Fauna Shaman</li><li>Formidable Speaker</li><li>Survival of the Fittest</li><li>Green Sun&#x27;s Zenith</li><li>Chord of Calling</li><li>Summoner&#x27;s Pact</li><li>Worldly Tutor</li><li>Natural Order</li><li>Magus of the Order</li><li>Eldritch Evolution</li><li>Nature&#x27;s Rhythm</li><li>Invasion of Ikoria</li><li>Shared Summons</li><li>Celestial Reunion</li><li>Ecological Appreciation</li><li>Skyshroud Poacher</li><li>Woodland Bellower</li><li>Archdruid&#x27;s Charm</li><li>Once Upon a Time</li></ul></div><div class="grp"><h4>Tutores de tierra (4)</h4><ul><li>Crop Rotation</li><li>Sylvan Scrying</li><li>Elvish Reclaimer</li><li>Sowing Mycospawn</li></ul></div><div class="grp"><h4>Remate y valor (9)</h4><ul><li>Finale of Devastation</li><li>Duskwatch Recruiter</li><li>Eladamri, Korvecdal</li><li>Regal Force</li><li>Generous Patron</li><li>Eternal Witness</li><li>Sylvan Library</li><li>Disciple of Freyalise</li><li>Turntimber Symbiosis</li></ul></div><div class="grp"><h4>Protección e interacción (7)</h4><ul><li>Dosan the Falling Leaf</li><li>Allosaurus Shepherd</li><li>Legolas&#x27;s Quick Reflexes</li><li>Collector Ouphe</li><li>Chomping Changeling</li><li>Ulvenwald Tracker</li><li>Yeva, Nature&#x27;s Herald</li></ul></div><div class="grp"><h4>Aceleración (7)</h4><ul><li>Sol Ring</li><li>Mana Vault</li><li>Chrome Mox</li><li>Lotus Petal</li><li>Mox Amber</li><li>Elvish Spirit Guide</li><li>Chancellor of the Tangle</li></ul></div><div class="grp"><h4>Tierras (23)</h4><ul><li>Gaea&#x27;s Cradle</li><li>Ancient Tomb</li><li>City of Traitors</li><li>Gemstone Caverns</li><li>Yavimaya, Cradle of Growth</li><li>Boseiju, Who Endures</li><li>Dryad Arbor</li><li>Emergence Zone</li><li>Hickory Woodlot</li><li>Talon Gates of Madara</li><li>Misty Rainforest</li><li>Prismatic Vista</li><li>Windswept Heath</li><li>Wooded Foothills</li><li>Verdant Catacombs</li><li>8 Forest</li></ul></div></div><div class="note"><p>Banca: Crumbling Vestige; Dionus, Elvish Archdruid; Magus of the Vineyard; Seedtime; Veil of Summer; Vexing Bauble; Voice of Many (sale por Pili-Pala).</p></div>
 </section>
 </main>
 </div>
@@ -3277,6 +3280,11 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <h3 style="margin:16px 0 8px">Líneas</h3>
           <div class="status" id="lines"></div>
         </div>
+        <details class="panel" id="p-odds" hidden>
+          <summary><h3>Probabilidades</h3></summary>
+          <div id="odds"></div>
+          <div id="odds-int"></div>
+        </details>
         <details class="panel" id="p-tut" hidden>
           <summary><h3>Ayuda de tutores</h3></summary>
           <div id="tut"></div>
@@ -5512,6 +5520,7 @@ function evaluate(){
   return {lines, flags};
 }
 /* ===================== Buscador de secuencias de Shang-Chi ===================== */
+const SHC_SIDE = ["Crumbling Vestige","Dionus, Elvish Archdruid","Magus of the Vineyard","Seedtime","Veil of Summer","Vexing Bauble","Voice of Many"];
 const SHCSIM = (() => {
   const MV="Marvin, Murderous Mimic", PP="Pili-Pala", ASH="Ashaya, Soul of the Wild", QR="Quirion Ranger", SR="Scryb Ranger", SAB="Temur Sabertooth", MC="Magus of the Candelabra",
     CD="Circle of Dreams Druid", PT="Priest of Titania", EA="Elvish Archdruid", WC="Wirewood Channeler", KA="Karametra's Acolyte", FR="Fanatic of Rhonas", BC="Badgermole Cub", LA="Leyline of Abundance",
@@ -5821,7 +5830,7 @@ const SHCSIM = (() => {
     }
     return {win, ends:[...ends.values()].sort((a,b)=>b.e-a.e)};
   }
-  const DECK = () => deckCards("shangchi").filter(c=>c!==SHC && c!=="Forest").concat(Array(8).fill("Forest"));
+  const DECK = () => deckCards("shangchi").filter(c=>c!==SHC && c!=="Forest" && !SHC_SIDE.includes(c)).concat(Array(8).fill("Forest"));
   const blank = () => ({h:[],f:[],gy:[],ex:[],top:null,g:0,c:0,r:0,cr:0,land:0,sp:0,cmd:1,tax:0,eb:0,log:null,n:0});
   const shuf = (a,rnd) => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   function untap(s){ const x = clone(s); x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.land=0; x.sp=0; x.pact=0; x.log=null; x.n=0; return x; }
@@ -5853,7 +5862,18 @@ const SHCSIM = (() => {
   }
   // Estado justo después del primer tutor de una solución, con los pasos hasta ahí
   function afterTutor(w){ const ch = []; let x = w; while (x) { ch.unshift(x); x = x.par; } const i = ch.findIndex(y=>y.ft); return i<0 ? null : {s:{...ch[i], log:null, par:null, ft:null, mu:0, n:0}, steps:steps(ch[i]), u:ch[i].ft}; }
-  return {puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, goldfish, blank, untap, draw, steps, setHate:h=>{H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
+  // Cartas distintas que puedes robar, con cuántas copias quedan
+  function lib(s){ if (s.top) return [[s.top,1]]; const m = new Map(); remaining(s).filter(c=>!(s.not||[]).includes(c)).forEach(c=>m.set(c,(m.get(c)||0)+1)); return [...m]; }
+  const withCard = (s,c) => { const x = clone(s); if (x.top===c) x.top = null; x.h.push(c); return x; };
+  // Escenarios: matan a Shang-Chi, matan tu mejor pieza, barren las criaturas
+  function hurt(s, how){ const x = clone(s); x.f = x.f.slice(); let nm = "";
+    const die = p => { x.f.splice(x.f.indexOf(p),1); if (p.c===SHC) { x.cmd = 1; x.tax = (x.tax||0)+1; } else if (p.c!==TOK) x.gy.push(p.c); };
+    const cs = x.f.filter(p=>isC(p.c));
+    if (how==="shang") { const p = has(x,SHC); if (!p) return null; die(p); }
+    else if (how==="best") { const p = cs.filter(p=>p.c!==SHC&&p.c!==TOK).sort((a,b)=>val(b.c)-val(a.c))[0]; if (!p) return null; nm = sh(p.c); die(p); }
+    else { if (!cs.length) return null; cs.forEach(die); x.eb = 0; }
+    x.log = null; x.n = 0; return {s:x, nm}; }
+  return {lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, goldfish, blank, untap, draw, steps, setHate:h=>{H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
 })();
 
 /* ---- Secuencia del turno y mulligan simulados (Shang-Chi) ---- */
@@ -5876,7 +5896,7 @@ function shcState(){
 }
 function seqSchedule(){
   const box = $("#seq"); if (!box) return;
-  $("#p-tut").hidden = S.deck!=="shangchi";
+  $("#p-tut").hidden = $("#p-odds").hidden = S.deck!=="shangchi"; if (S.deck!=="shangchi") oddsRun++; else if ($("#p-odds").open) oddsInt();
   if (S.deck!=="shangchi") { box.hidden = true; SEQ = null; seqKey = ""; clearTimeout(seqTimer); seqRun++; tutRun++; return; }
   const key = JSON.stringify([shcState(), shcHate(), S.active===S.seat]);
   if (key === seqKey && SEQ && SEQ.done) { seqRender(); return; }
@@ -5892,21 +5912,20 @@ function seqCompute(run){
   SHCSIM.setHate(hate);
   const r = SHCSIM.turn(s0, {width:260, depth:28, ms:1200});
   SEQ = {mine, hate, win:r.win, pick:null, pct:null};
+  SEQ.alt = r.ends[0].s;
   if (r.win) { SEQ.pick = r.win.s; SEQ.done = 1; seqRender(); tutStart(); return; }
   if (hate.totem) { SEQ.pick = r.ends[0].s; SEQ.done = 1; seqRender(); tutStart(); return; }
-  // Sin infinito este turno: prueba los mejores cierres robando cartas al azar para el turno siguiente
-  const cand = r.ends.slice(0,5).map(e => ({s:e.s, e:e.e, n:0, w:0})), N = 24; let k = 0;
+  // Sin infinito este turno: prueba los mejores cierres con cada carta que podrías robar
+  const cand = r.ends.slice(0,5).map(e => ({s:e.s, e:e.e, n:0, w:0, outs:[], L:SHCSIM.lib(e.s)}));
+  const jobs = []; cand.forEach(c => { c.u = SHCSIM.untap(c.s); c.L.forEach(([card,n]) => jobs.push([c,card,n])); });
   SEQ.pick = cand[0].s; seqRender(true);
   (function chunk(){
     if (run !== seqRun) return;
     const t0 = Date.now(); SHCSIM.setHate(hate);
-    while (k < N*cand.length && Date.now()-t0 < 25) {
-      const c = cand[k % cand.length], x = SHCSIM.untap(c.s); SHCSIM.draw(x, Math.random);
-      if (SHCSIM.turn(x, {width:14, depth:16}).win) c.w++; c.n++; k++;
-    }
-    if (k < N*cand.length) { setTimeout(chunk, 0); return; }
+    while (jobs.length && Date.now()-t0 < 25) { const [c,card,n] = jobs.shift(); if (SHCSIM.turn(SHCSIM.withCard(c.u,card), {width:16, depth:20}).win) { c.w += n; c.outs.push([card,n]); } c.n += n; }
+    if (jobs.length) { setTimeout(chunk, 0); return; }
     cand.sort((a,b) => (b.w/b.n - a.w/a.n) || (b.e-a.e));
-    SEQ.pick = cand[0].s; SEQ.pct = Math.round(100*cand[0].w/cand[0].n); SEQ.done = 1; seqRender(); tutStart();
+    const c = cand[0]; SEQ.pick = c.s; SEQ.pct = Math.round(100*c.w/c.n); SEQ.odds = {w:c.w, n:c.n, outs:c.outs}; SEQ.done = 1; seqRender(); tutStart();
   })();
 }
 const seqHateTxt = h => [["totem","Cursed Totem/Linvala"],["nullrod","Null Rod/Collector Ouphe"],["nobf","Grafdigger's Cage/Containment Priest"],["torpor","Torpor Orb"],["rol","Rule of Law"],["drannith","Drannith Magistrate"],["agent","Opposition Agent"],["thalia","Thalia"],["damping","Damping Sphere"],["blind","Blind Obedience"]].filter(([k])=>h[k]).map(([,n])=>n).join(", ");
@@ -5915,7 +5934,7 @@ function seqRender(pending){
   const q = SEQ, st = SHCSIM.steps(q.pick), li = st.map(x=>`<li>${esc(x)}</li>`).join(""), ht = seqHateTxt(q.hate), when = q.mine ? "este turno" : "en tu próximo turno";
   let h = "";
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b><ol>${li}<li><b>${esc(q.win.inf.t)}.</b></li></ol><p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):"no encontré uno con estas cartas. Con maná infinito y sin remate quedas expuesto: vale la pena solo si nadie puede castigarlo, o si buscas antes Finale of Devastation o Duskwatch Recruiter."}</p>`;
-  else h = `<div class="seqbox"><b class="st">${st.length?`Mejor desarrollo ${when}`:`Nada mejor que hacer ${when}`}</b>${st.length?`<ol>${li}</ol>`:""}<p>${pending?"Probando qué cierre te deja mejor…":q.pct!==null?`Jugando así, llegas a maná infinito ${q.mine?"en tu turno siguiente":"un turno después"} en <b>≈${q.pct}%</b> de los robos simulados, sin contar interacción rival.`:q.hate.totem?"Con Cursed Totem o Linvala en mesa no hay combo: sácalo primero.":""}</p>`;
+  else h = `<div class="seqbox"><b class="st">${st.length?`Mejor desarrollo ${when}`:`Nada mejor que hacer ${when}`}</b>${st.length?`<ol>${li}</ol>`:""}<p>${pending?"Probando qué cierre te deja mejor…":q.pct!==null?`Jugando así, llegas a maná infinito ${q.mine?"en tu turno siguiente":"un turno después"} con <b>${q.odds.n===1?(q.odds.w?"la carta que tienes en el tope":"ninguna carta: la del tope no alcanza"):`${q.odds.w} de las ${q.odds.n} cartas que puedes robar (${q.pct}%)`}</b>, sin contar interacción rival.`:q.hate.totem?"Con Cursed Totem o Linvala en mesa no hay combo: sácalo primero.":""}</p>`;
   if (!q.mine) h += `<p class="small">No es tu turno: cuento tu mesa enderezada${(Z().top||[]).length?` y que robas ${esc(Z().top[0].split(",")[0])}`:", sin tu próximo robo"}.</p>`;
   if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
   if (q.pick.pact) h += `<p class="small">Usa Summoner's Pact: si no ganas, pagas {2}{G}{G} en tu próximo upkeep o pierdes.</p>`;
@@ -5925,6 +5944,79 @@ function seqRender(pending){
   const a = $("#seq-apply"); if (a) a.addEventListener("click", seqApply);
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${st.length+1} pasos`; }
 }
+/* ---- Probabilidades (Shang-Chi) ---- */
+let ODDS = null, oddsRun = 0;
+const pct = x => x>0 && x<.01 ? "<1%" : x<1 && x>.99 ? ">99%" : Math.round(100*x)+"%";
+// margen de error del 95% (Wilson, medio intervalo)
+const errPt = (p,n) => Math.round(100*1.96*Math.sqrt(p*(1-p)/n + .9604/(n*n))/(1+3.8416/n));
+function oddsBars(rows){ return `<div class="obar">${rows.map(([l,p,n]) => `<span>${esc(l)}</span><span class="tr"><i style="width:${Math.round(100*p)}%"></i></span><span class="v">${pct(p)}${n?` <small>±${errPt(p,n)}</small>`:""}</span>`).join("")}</div>`; }
+// probabilidad de tener al menos una de K copias en n cartas de un mazo de N
+function atLeast(K, n, N){ let q = 1; for (let i=0;i<n;i++) q *= Math.max(0,(N-K-i))/Math.max(1,(N-i)); return 1-q; }
+$("#p-odds").addEventListener("toggle", e => { if (e.target.open) { oddsInt(); if (!ODDS && SEQ && SEQ.done) oddsStart(); } });
+function oddsStart(){
+  if (S.deck!=="shangchi" || !$("#p-odds").open || ODDS || !SEQ || !SEQ.done) return;
+  const run = ++oddsRun, sm = SHCSIM, hate = shcHate(), mine = SEQ.mine, s0 = shcState();
+  if (hate.totem) { ODDS = {}; $("#odds").innerHTML = `<p class="small">Con Cursed Totem o Linvala en mesa tus chances de combo son 0% hasta sacarla.</p>`; return; }
+  // estado con el que empiezas tu próximo turno
+  const end = SEQ.win ? SEQ.alt : SEQ.pick, next = mine ? sm.untap(end) : s0, known = !mine && (Z().top||[]).length;
+  const L = known ? [] : sm.lib(mine ? end : s0), tot = L.reduce((a,x)=>a+x[1],0);
+  ODDS = {mine, win:!!SEQ.win, L, tot, outs:null, w:0, tested:0, sc:[], N:200, done:false, known};
+  const jobs = [];
+  if (mine && SEQ.odds) { ODDS.outs = SEQ.odds.outs; ODDS.w = SEQ.odds.w; ODDS.tested = ODDS.tot; }
+  else if (!known && !(SEQ.win && !mine)) { ODDS.outs = []; L.forEach(([c,n]) => jobs.push(() => { if (sm.turn(sm.withCard(next,c),{width:16,depth:20}).win) { ODDS.w += n; ODDS.outs.push([c,n]); } ODDS.tested += n; })); }
+  const add = (l, st) => st && ODDS.sc.push({l, s:st, n:0, t:[0,0,0], sh:0});
+  const base = mine ? end : s0, h = k => sm.hurt(base,k), a = h("shang"), b = h("best"), w = h("wipe");
+  add("Si no te tocan nada", base); if (a) add("Si matan a Shang-Chi", a.s); if (b) add(`Si matan a ${b.nm}`, b.s); if (w) add("Si barren las criaturas", w.s);
+  for (let i=0;i<ODDS.N;i++) ODDS.sc.forEach(c => jobs.push(() => {
+    let x = c.s, won = 9; for (let t=0;t<3;t++) { x = sm.untap(x); if (!(t===0 && known)) sm.draw(x, Math.random); const r = sm.turn(x,{width:12,depth:16}); if (r.win) { won = t; break; } x = r.ends[0].s; }
+    c.n++; for (let t=won;t<3;t++) c.t[t]++; }));
+  let last = 0;
+  (function go(){
+    if (run !== oddsRun) return; sm.setHate(hate); const t0 = Date.now(); while (jobs.length && Date.now()-t0 < 30) jobs.shift()();
+    if (!jobs.length) ODDS.done = true;
+    if (ODDS.done || Date.now()-last > 500) { last = Date.now(); oddsRender(); }
+    if (!ODDS.done) setTimeout(go, 0);
+  })();
+}
+function oddsRender(){
+  const o = ODDS, box = $("#odds"); if (!o || !o.sc) return; const sm = SHCSIM; let h = "";
+  const nxt = o.mine ? "tu próximo turno" : "este próximo turno tuyo";
+  if (o.outs) {
+    const ok = o.tested >= o.tot;
+    h += `<h4>Tu próximo robo</h4>` + (ok ? `<p><b>${o.w} de ${o.tot} cartas</b> te dan maná infinito en ${nxt}: <b>${(100*o.w/Math.max(1,o.tot)).toFixed(1).replace(".",",")}%</b>.</p>` + (o.outs.length ? `<details><summary class="small" style="cursor:pointer;color:var(--lapis);font-weight:600">Ver cuáles (${o.outs.length})</summary><p>${esc(o.outs.map(([c,n])=>sm.sh(c)+(n>1?` ×${n}`:"")).sort().join(", "))}.</p></details>` : "") : `<p class="small">Probando carta por carta: ${o.tested} de ${o.tot}…</p>`);
+  } else if (o.known) h += `<h4>Tu próximo robo</h4><p>Ya lo sabes: ${esc(Z().top[0])}.</p>`;
+  if (o.tot) {
+    const cnt = f => o.L.filter(([c])=>f(c)).reduce((a,x)=>a+x[1],0), D = c => (SHC_DATA[c]||["x",9]);
+    const cat = [["Tierra",cnt(sm.isL)],["Tutor",cnt(sm.TUTSET)],["Criatura de maná de 1",cnt(c=>["Llanowar Elves","Elvish Mystic","Fyndhorn Elves","Birds of Paradise","Boreal Druid","Arbor Elf","Delighted Halfling","Joraga Treespeaker"].includes(c))]];
+    h += `<h4>Robar al menos una</h4><div class="tbl"><table><thead><tr><th></th><th>1 robo</th><th>2 robos</th><th>3 robos</th></tr></thead><tbody>${cat.map(([l,k])=>`<tr><td>${l} <span class="small">(${k})</span></td>${[1,2,3].map(n=>`<td>${pct(atLeast(k,n,o.tot))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  const n = o.sc[0].n;
+  if (n >= 20) {
+    h += `<h4>Maná infinito a más tardar en…</h4>${o.win?`<p class="small">${o.mine?"Ya puedes este turno. Esto es si esperas:":"Ya lo tienes para tu próximo turno. Esto cuenta desde ahí:"}</p>`:""}<div class="tbl"><table><thead><tr><th></th><th>1 turno</th><th>2 turnos</th><th>3 turnos</th></tr></thead><tbody>${o.sc.map(c=>`<tr><td>${esc(c.l)}</td>${c.t.map(x=>`<td><b>${pct(x/c.n)}</b> <span class="small">±${errPt(x/c.n,c.n)}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const b = o.sc[0].t[1]/n, wp = o.sc.find(c=>/barren/.test(c.l)); if (o.done && wp) { const d = Math.round(100*(b - wp.t[1]/wp.n)); if (d >= 40) h += `<p>Una barrida te cuesta ${d} puntos a dos turnos: si sospechas de una, guarda en la mano un tutor o un motor.</p>`; }
+    h += `<p class="small">${n} partidas por escenario${o.done?".":", calculando más…"} El ± es el margen de error. En solitario, sin más interacción que la del escenario.</p>`;
+  } else h += `<p class="small">Simulando los próximos turnos…</p>`;
+  const op = !!box.querySelector("details[open]"); box.innerHTML = h; if (op) { const d = box.querySelector("details"); if (d) d.open = true; }
+}
+// Interacción rival: hipergeométrica con supuestos que él ajusta
+const intDef = o => { const c = cmdrLookup(o.name).map(x=>x.c).join(""); return !o.name.trim() ? 10 : /U/.test(c) ? 14 : 7; };
+function oddsInt(){
+  const box = $("#odds-int"), al = S.opps.map((o,i)=>({o,i})).filter(x=>x.o.alive); if (box.contains(document.activeElement)) { oddsIntCalc(); return; }
+  if (!al.length) { box.innerHTML = ""; return; }
+  const others = [1,2,3,4].filter(x=>x!==S.seat);
+  box.innerHTML = `<h4>¿Alguien te lo puede frenar?</h4><p class="small">Pon cuántas cartas tiene cada uno en la mano. La interacción por mazo es un supuesto mío (14 con azul, 7 sin azul, 10 si no sé qué juega): cámbiala si conoces la lista.</p><div class="oint"><span class="h">Rival</span><span class="h">Cartas en mano</span><span class="h">Interacción en el mazo</span><span class="h">Tiene</span>${al.map(({o,i})=>`<span>${esc(o.name.trim()||`Seat ${others[i]}`)}</span><input type="number" inputmode="numeric" min="0" max="20" data-i="${i}" data-k="nh" value="${o.nh??5}" aria-label="Cartas en mano"><input type="number" inputmode="numeric" min="0" max="40" data-i="${i}" data-k="ni" value="${o.ni??intDef(o)}" aria-label="Interacción en el mazo"><b data-p="${i}"></b>`).join("")}</div><div id="oint-r"></div>`;
+  oddsIntCalc();
+}
+function oddsIntVals(){ let q0 = 1, q1 = 1; const per = {}; S.opps.forEach((o,i) => { if (!o.alive) return; const n = +(o.nh??5), k = +(o.ni??intDef(o)), p = atLeast(k,n,99); per[i] = p; q0 *= 1-p; q1 *= 1-atLeast(k,n+1,99); }); return {per, now:q0, wait:q1}; }
+function oddsIntCalc(){
+  const v = oddsIntVals(), r = $("#oint-r"); if (!r) return; Object.entries(v.per).forEach(([i,p]) => { const e = document.querySelector(`#odds-int b[data-p="${i}"]`); if (e) e.textContent = pct(p); });
+  r.innerHTML = `<p><b>Nadie tiene respuesta: ${pct(v.now)}</b> si vas ahora, ${pct(v.wait)} si esperas una vuelta y cada uno roba una carta.</p><p class="small">Es el peor caso: supone que siempre tienen maná para usarla y que toda interacción te sirve de freno. En la práctica es menos, porque un counterspell normal no frena habilidades como las de Yisan, Marvin o Sabertooth.</p>`;
+}
+$("#odds-int").addEventListener("input", e => { const t = e.target; if (!t.dataset.k) return; const v = parseInt(t.value,10); S.opps[+t.dataset.i][t.dataset.k] = Number.isFinite(v) ? Math.max(0,Math.min(+t.max,v)) : 0; save(); oddsIntCalc(); });
+function oddsText(){
+  if (S.deck!=="shangchi" || !ODDS || !ODDS.done) return ""; const v = oddsIntVals(), f = c => c.t.map(x=>Math.round(100*x/c.n)+"%").join("/");
+  return "PROBABILIDADES CALCULADAS (maná infinito a 1/2/3 turnos): " + ODDS.sc.map(c=>`${c.l}: ${f(c)}`).join("; ") + `. Nadie tiene interacción (supuesto): ${pct(v.now)} ahora, ${pct(v.wait)} si espero una vuelta.`;
+}
 /* ---- Ayuda de tutores (Shang-Chi) ---- */
 const TUT_WHY = {"Quirion Ranger":"endereza a Yisan o a tu mejor dork; infinito con Ashaya","Wirewood Symbiote":"endereza y recicla un elfo","Magus of the Candelabra":"endereza Gaea's Cradle; infinito con Ashaya","Arbor Elf":"endereza Cradle con Yavimaya",
   "Marvin, Murderous Mimic":"copia a Yisan, Fauna y Shang-Chi; infinito con Pili-Pala","Pili-Pala":"infinito con Marvin","Priest of Titania":"maná por elfos; infinito con Sabertooth y 5 elfos","Fauna Shaman":"busca criaturas desde ya","Seeker of Skybreak":"endereza a Yisan o a un dork","Badgermole Cub":"+{G} por cada criatura que giras","Scryb Ranger":"endereza otra vez","Duskwatch Recruiter":"remate con maná infinito","Fanatic of Rhonas":"4 de maná con fuerza 4",
@@ -5932,9 +6024,10 @@ const TUT_WHY = {"Quirion Ranger":"endereza a Yisan o a tu mejor dork; infinito 
   "Temur Sabertooth":"infinito con Circle, Priest o Archdruid","Karametra's Acolyte":"maná por devoción","Wirewood Channeler":"maná por elfos","Magus of the Order":"busca una criatura verde al campo","Skyshroud Poacher":"busca elfos al campo","Sowing Mycospawn":"solo el cuerpo: busca tierra únicamente si la lanzas",
   "Ashaya, Soul of the Wild":"infinito con Quirion o Magus of the Candelabra","Woodland Bellower":"trae una criatura verde de 3 o menos","Yisan, the Wanderer Bard":"cadena de versos"};
 let tutRun = 0, TUT = null;
-function tutStale(){ tutRun++; TUT = null; const b = $("#tut"); if (b) b.innerHTML = `<p class="small">Se calcula cuando termine la secuencia del turno…</p>`; }
+function tutStale(){ oddsRun++; ODDS = null; tutRun++; TUT = null; $("#odds").innerHTML = `<p class="small">Se calcula cuando termine la secuencia del turno…</p>`; const b = $("#tut"); if (b) b.innerHTML = `<p class="small">Se calcula cuando termine la secuencia del turno…</p>`; }
 $("#p-tut").addEventListener("toggle", e => { if (e.target.open && !TUT && SEQ && SEQ.done) tutStart(); });
 function tutStart(){
+  oddsStart();
   if (S.deck!=="shangchi" || !$("#p-tut").open || TUT) return;
   const run = ++tutRun, hate = shcHate(), s0 = shcState(), Y = "Yisan, the Wanderer Bard", sm = SHCSIM;
   if (hate.totem) { TUT = {}; $("#tut").innerHTML = `<p class="small">Con Cursed Totem o Linvala en mesa las cadenas no funcionan. Usa los tutores para sacarla: Chomping Changeling (Cursed Totem) o Archdruid's Charm.</p>`; return; }
@@ -5947,11 +6040,11 @@ function tutStart(){
     const a = sm.turn(st(r), {width:300, depth:30, must:r.t, ms:1500});
     if (a.win) { r.need = 0; r.win = a.win; }
     const by = {}; a.ends.forEach(e => { const u = sm.uses(e.s, r.t)[0]; if (!u || !u.c) return; if (!by[u.c] || e.e > by[u.c].e) by[u.c] = {c:u.c, e:e.e, s:e.s, w:0, n:0}; });
-    r.tg = Object.values(by).sort((x,y)=>y.e-x.e).slice(0,4);
+    r.tg = Object.values(by).sort((x,y)=>y.e-x.e).slice(0,3);
     if (a.win) return;
     // cuánto maná falta para cerrar usando este tutor
     const probe = (lo,hi) => jobs.unshift(() => { if (lo>hi) return; const m = (lo+hi)>>1, b = sm.turn(st(r,m), {width:300, depth:30, must:r.t, ms:1500}); if (b.win) { r.need = m; r.win = b.win; probe(lo,m-1); } else probe(m+1,hi); });
-    if (!r.hyp && r.tg.length) jobs.unshift(() => { for (const g of r.tg) for (let i=0;i<18;i++) { const x = sm.untap(g.s); sm.draw(x, Math.random); if (sm.turn(x,{width:14,depth:16}).win) g.w++; g.n++; } r.tg.sort((x,y)=>y.w-x.w||y.e-x.e); });
+    if (!r.hyp && r.tg.length) jobs.unshift(() => { for (const g of r.tg) { const u = sm.untap(g.s); for (const [c,n] of sm.lib(g.s)) { if (sm.turn(sm.withCard(u,c),{width:14,depth:18}).win) g.w += n; g.n += n; } } r.tg.sort((x,y)=>y.w-x.w||y.e-x.e); });
     jobs.unshift(() => { const b = sm.turn(st(r,8), {width:300, depth:30, must:r.t, ms:1500}); if (b.win) { r.need = 8; r.win = b.win; probe(1,7); } });
   }));
   if (!(SEQ && SEQ.win && SEQ.win.ou)) [...new Set(sm.K.concat(sm.TUTS))].filter(c => sm.inLib(s0,c)).forEach(c => jobs.push(() => { const x = st(); x.h.push(c); const w = sm.turn(x, {width:80, depth:26, ms:500}).win; if (w) TUT.one.push({c, ou:!!w.ou}); }));
@@ -5972,7 +6065,7 @@ function tutRender(){
     let d = r.hyp ? "No lo tienes: así quedarías si lo consigues. " : "";
     if (r.win) { d += `<b>Cadena:</b> ${esc(tutChain(r.win.s))}.` + (r.win.ou?"":" Sin remate a mano: guarda una forma de encontrarlo.") + `<details${op(r.t+"c")}><summary class="small">Ver paso a paso${r.need?` (con ${r.need} de maná verde más)`:""}</summary><ol>${sm.steps(r.win.s).map(x=>`<li>${esc(x)}</li>`).join("")}<li>${esc(r.win.inf.t)}.</li>${r.win.ou?`<li>${esc(r.win.ou)}</li>`:""}</ol></details>`; }
     else if (r.tg) d += `No encontré cómo llegar al infinito ${when} con este tutor, ni con 8 de maná más.`;
-    if (!ready && !r.hyp && r.tg && r.tg.length && r.tg[0].n) d += `<div><b>Si lo usas igual, busca:</b> ${r.tg.slice(0,3).map(g=>`${esc(g.c)} (≈${Math.round(100*g.w/g.n)}%)`).join(", ")}</div>`;
+    if (!ready && !r.hyp && r.tg && r.tg.length && r.tg[0].n) d += `<div><b>Si lo usas igual, busca:</b> ${r.tg.slice(0,3).map(g=>`${esc(g.c)} (${Math.round(100*g.w/g.n)}%)`).join(", ")}</div>`;
     if (r.t==="Yisan, the Wanderer Bard") { const v = Z().verse||0; d += `<details${op("versos")}><summary class="small">Qué hay en cada verso${v?` (tiene ${v})`:""}</summary><ul>${[1,2,3,4,5,6].filter(n=>n>v).map(n => { const cs = sm.K.filter(c => (SHC_DATA[c]||[])[1]===n && (SHC_DATA[c]||[])[0]==="c" && sm.inLib(shcState(),c)); return cs.length ? `<li><b>Verso ${n}:</b><ul>${cs.map(c=>`<li>${esc(sm.sh(c))}${TUT_WHY[c]?`: ${esc(TUT_WHY[c])}`:""}</li>`).join("")}</ul></li>` : ""; }).join("")}</ul></details>`; }
     return `<div class="ln ${cls}"><span class="pill">${pill}</span><span class="t">${esc(nm)}</span><span class="d">${d}</span></div>`;
   };
@@ -5983,7 +6076,7 @@ function tutRender(){
     if (b.length) h += `<p><b>Dan maná infinito, sin remate:</b> ${esc(b.join(", "))}.</p>`;
     if (!a.length && !b.length && !(SEQ && SEQ.win)) h += `<p class="small">Ninguna carta suelta te hace ganar ${when}.</p>`; }
   h += TUT.rows.length ? `<div class="status">${rows.map(row).join("")}</div>` : `<p class="small">No tienes tutores en mano ni en campo.</p>`;
-  h += `<p class="small">${TUT.oneDone?"":"Calculando… "}El % es la probabilidad de llegar a maná infinito el turno después de usarlo, sin interacción rival (18 pruebas por carta: es aproximado).</p>`;
+  h += `<p class="small">${TUT.oneDone?"":"Calculando… "}El % cuenta con cuántas de las cartas que puedes robar llegas a maná infinito el turno después de usarlo, sin interacción rival.</p>`;
   box.innerHTML = h;
 }
 function tutText(){
@@ -6000,7 +6093,7 @@ function seqApply(){
 function seqText(){
   if (S.deck!=="shangchi" || !SEQ) return "";
   const st = SHCSIM.steps(SEQ.pick).map((x,i)=>`${i+1}) ${x}`).join(" ");
-  return `SECUENCIA CALCULADA (${SEQ.mine?"este turno":"mi próximo turno, sin contar el robo"}): ` + (SEQ.win ? `${st} FINAL: ${SEQ.win.inf.t}. REMATE: ${SEQ.win.ou||"no hay remate con estas cartas"}` : `no encontré maná infinito. Mejor desarrollo: ${st||"(nada)"}${SEQ.pct!==null?` (≈${SEQ.pct}% de maná infinito al turno siguiente, sin interacción)`:""}`);
+  return `SECUENCIA CALCULADA (${SEQ.mine?"este turno":"mi próximo turno, sin contar el robo"}): ` + (SEQ.win ? `${st} FINAL: ${SEQ.win.inf.t}. REMATE: ${SEQ.win.ou||"no hay remate con estas cartas"}` : `no encontré maná infinito. Mejor desarrollo: ${st||"(nada)"}${SEQ.pct!==null?` (${SEQ.pct}% de los robos posibles dan maná infinito al turno siguiente, sin interacción)`:""}`);
 }
 // Umbrales: valor medio de la siguiente mano (420 manos de 7, 260 de 6 y 180 de 5, 60 partidas cada una)
 const SIM_CUT = [.42,.27,.12,.05,0];
@@ -6017,12 +6110,12 @@ function simMull(cards, seat, n, id){
   if (S.round > 1) { el.innerHTML = ""; return; }
   const k = cards.slice().sort().join("|")+"#"+seat+"#"+n, run = ++simRun;
   const show = (o, fin) => { const el = document.getElementById(id); if (!el) return; const v = simVerdict(o.a/o.n,o.b/o.n,o.c/o.n,n), L = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[v.v];
-    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span><p style="margin:0 0 6px"><b>${esc(v.why)}</b></p><p class="small" style="margin:0 0 6px">${esc(v.cmp)} ${o.n} partidas simuladas en solitario: mide velocidad, no interacción rival.</p>`; };
+    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span><p style="margin:0 0 6px"><b>${esc(v.why)}</b></p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}<p class="small" style="margin:0 0 6px">${esc(v.cmp)} ${o.n} partidas simuladas en solitario: mide velocidad, no interacción rival.</p>`; };
   if (simCache[k]) { show(simCache[k], true); return; }
-  const h = simCut(cards,n), o = {n:0,a:0,b:0,c:0}, N = 160; el.innerHTML = `<p class="small">Simulando esta mano…</p>`;
+  const h = simCut(cards,n), o = {n:0,a:0,b:0,c:0,z:0}, N = 300; el.innerHTML = `<p class="small">Simulando esta mano…</p>`;
   setTimeout(function chunk(){
     if (run !== simRun) return; const t0 = Date.now();
-    while (o.n < N && Date.now()-t0 < 40) { const r = SHCSIM.goldfish(h, seat); o.n++; if (r.t<=3) o.a++; if (r.t<=4) o.b++; if (r.sc<=2) o.c++; }
+    while (o.n < N && Date.now()-t0 < 40) { const r = SHCSIM.goldfish(h, seat); o.n++; if (r.t<=2) o.z++; if (r.t<=3) o.a++; if (r.t<=4) o.b++; if (r.sc<=2) o.c++; }
     if (o.n >= N) { simCache[k] = o; show(o, true); return; }
     if (o.n >= 30) show(o, false); setTimeout(chunk, 0);
   }, 200);
@@ -6179,7 +6272,7 @@ function stateText(){
     cmdLine(d, z),
     ...(tokenText() ? [`FICHAS EN MI CAMPO: ${tokenText()} (cada Tesoro es un maná de cualquier color)`] : []),
     `MANÁ DISPONIBLE (sin LED): ${manaUnits().length} — ${fieldSources().filter(x=>!x.tapped).map(x=>x.c+" ("+srcLabel(x.src)+")").join(", ")||"nada en el campo"}${S.mana?"; extra: "+S.mana:""}${fieldSources().some(x=>x.tapped)?"; giradas: "+fieldSources().filter(x=>x.tapped).map(x=>x.c).join(", "):""}`, `GIRADAS EN MI CAMPO (ya usadas: no pueden pagar {T} ni dar maná hasta enderezarse): ${tappedL().filter(c=>z.field.includes(c)).join("; ")||"ninguna"}`, `MI VIDA: ${S.life}`, `MI COMANDANTE ENTRÓ ESTE TURNO: ${S.sick?"sí":"no"}`,
-    ...(seqText() ? [seqText()] : []), ...(tutText() ? [tutText()] : []),
+    ...(seqText() ? [seqText()] : []), ...(tutText() ? [tutText()] : []), ...(oddsText() ? [oddsText()] : []),
     "RIVALES:\n"+opp, "BITÁCORA:\n"+(log||"(vacía)"),
     "CHEQUEO AUTOMÁTICO (lo que falta NO está en mano ni campo; está en la biblioteca salvo que diga otra zona):\n"+evaluate().lines.map(l=>`${l.id} ${l.name}: ${l.n===0?"lista (piezas y maná)":(l.missing.length?`faltan ${l.missing.length} carta${l.missing.length>1?"s":""}`:"piezas listas")+(l.short>0?` y ${l.short} maná`:"")}${l.missing&&l.missing.length?" — falta: "+l.missing.map(m=>m.card+(m.tutorsAll&&m.tutorsAll.length?` (tutores disponibles: ${m.tutorsAll.map(t=>t.label+(t.ok?"":" sin maná")).join(", ")})`:" (sin tutor disponible ahora)")).join("; "):""}`).join("\n"),
     "FUERA DE MANO Y CAMPO (no las tengo; solo accesibles tutoreando o robando): todo lo demás de la lista",
@@ -6742,11 +6835,11 @@ let TT = null, ttRun = 0, ttSt = {ok:0, n:0, streak:0};
 try { ttSt = Object.assign(ttSt, JSON.parse(localStorage.getItem("grimorio-tutorium")||"{}")); } catch(e) {}
 const TT_FOCUS = ["Yisan, the Wanderer Bard","Fauna Shaman","Survival of the Fittest","Formidable Speaker","Chord of Calling","Green Sun's Zenith","Natural Order","Eldritch Evolution","Shared Summons"];
 $("#tt-focus").insertAdjacentHTML("beforeend", TT_FOCUS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(""));
-function ttStats(){ $("#tt-stats").innerHTML = ttSt.n ? `<span>Aciertos: <b>${ttSt.ok}/${ttSt.n}</b></span> <span>Racha: <b>${ttSt.streak}</b></span>` : ""; }
+function ttStats(){ $("#tt-stats").innerHTML = ttSt.n ? `<span>Aciertos: <b>${ttSt.ok}/${ttSt.n} (${Math.round(100*ttSt.ok/ttSt.n)}%)</b></span> <span>Racha: <b>${ttSt.streak}</b></span>${Object.keys(ttSt.by||{}).length?`<details class="small"><summary style="cursor:pointer">Por tutor</summary>${Object.entries(ttSt.by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([k,[a,b]])=>`<div>${esc(k.split(",")[0])}: ${Math.round(100*a/b)}% (${a}/${b})</div>`).join("")}</details>`:""}` : ""; }
 ttStats();
 const ttFull = n => Object.keys(SHC_DATA).find(c => SHCSIM.sh(c)===n) || n;
 const ttWhy = n => n.split(" y ").map(x => { const f = ttFull(x), w = TUT_WHY[f]; return w ? `${x}: ${w}` : ""; }).filter(Boolean).join(". ");
-const ttRec = ok => { if (TT.rec) return; TT.rec = true; ttSt.n++; if (ok) { ttSt.ok++; ttSt.streak++; } else ttSt.streak = 0; try { localStorage.setItem("grimorio-tutorium", JSON.stringify(ttSt)); } catch(e) {} ttStats(); };
+const ttRec = ok => { if (TT.rec) return; TT.rec = true; { const k = TT.first, m = (ttSt.by = ttSt.by || {}); if (k) { m[k] = m[k] || [0,0]; m[k][1]++; if (ok) m[k][0]++; } } ttSt.n++; if (ok) { ttSt.ok++; ttSt.streak++; } else ttSt.streak = 0; try { localStorage.setItem("grimorio-tutorium", JSON.stringify(ttSt)); } catch(e) {} ttStats(); };
 function ttNew(){
   const run = ++ttRun, level = +$("#tt-level").value, focus = $("#tt-focus").value, t0 = Date.now(); let best = null;
   $("#tt-board").innerHTML = `<p class="small">Buscando una mesa que se pueda ganar…</p>`; $("#tt-play").innerHTML = ""; $("#tt-log").innerHTML = ""; $("#tt-q").textContent = "¿Qué tutoreas?"; TT = null;
@@ -6766,6 +6859,7 @@ function ttSolve(){
   TT.win = SHCSIM.turn(TT.s, o).win; if (!TT.win && o.must) { o.must = null; TT.win = SHCSIM.turn(TT.s, o).win; } TT.opts = o.opts; TT.tut = null; TT.msg = "";
   if (TT.win) TT.next = SHCSIM.afterTutor(TT.win.s);
   if (!TT.win || !TT.next) { ttFinish(!!TT.win); return; }
+  if (!TT.first) TT.first = TT.next.u.t;
   (TT.opts[TT.next.u.t] = TT.opts[TT.next.u.t] || new Set()).add(TT.next.u.c);
   ttBoard(); ttPlay();
 }
@@ -6929,7 +7023,7 @@ try { const s = JSON.parse(localStorage.getItem(MKEY)||"null"); if (s) M = Objec
 const msave = () => { try { localStorage.setItem(MKEY, JSON.stringify({deck:M.deck,seatMode:M.seatMode,free:M.free,stats:M.stats})); } catch(e) {} };
 let H = null; // {seat, mulls, cards:[...7], bottom:Set, phase:"decide"|"bottom"|"done", choice}
 
-function libraryOf(deckId){ const d = DECKS[deckId]; return deckCards(deckId).filter(c => c !== d.commander && !(d.partner && c === d.partner.name)).flatMap(c => Array(((COPIES[deckId]||{})[c])||1).fill(c)); }
+function libraryOf(deckId){ const d = DECKS[deckId]; return deckCards(deckId).filter(c => !(deckId==="shangchi" && SHC_SIDE.includes(c)) && c !== d.commander && !(d.partner && c === d.partner.name)).flatMap(c => Array(((COPIES[deckId]||{})[c])||1).fill(c)); }
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function roleOf(deckId, c){
   const R = ROLES[deckId], d = DECKS[deckId];
