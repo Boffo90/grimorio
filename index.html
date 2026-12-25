@@ -341,6 +341,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .seqbox.win{border-left-color:var(--gold);background:var(--gold-soft)}
 .seqbox b.st{display:block;font-family:var(--f-display);font-weight:400;font-size:19px;line-height:1.25}
 .seqbox ol{margin:8px 0;padding-left:22px}.seqbox li{margin:3px 0;font-size:14px}.seqbox p{margin:6px 0 0;font-size:14px}
+.ttz{margin:0 0 12px}.ttz h4{margin:0 0 6px}.ttz .z{display:flex;flex-wrap:wrap;gap:6px}
+.ttc{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;background:var(--bg)}.ttc.tut{border-color:var(--gold);background:var(--gold-soft)}.ttc.tp{opacity:.55}
+#tt-play .z{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}#tt-play .btn{min-height:44px}#tt-play .btn[aria-pressed="true"]{background:var(--lapis);color:var(--paper);border-color:var(--lapis)}
+#tt-log ol{margin:6px 0;padding-left:22px}#tt-log li{margin:3px 0;font-size:14px}#tt-play p,#tt-log p{font-size:14px}
 #tut .ln{display:block}#tut .ln .pill{display:inline-block;margin:0 8px 4px 0}#tut .ln .t{display:inline}#tut .ln .d{display:block;margin-top:4px}#tut .d details{margin-top:6px}#tut summary{cursor:pointer;color:var(--lapis);font-weight:600}#tut ol,#tut ul{margin:6px 0;padding-left:20px}#tut li{margin:3px 0}
 .seqbox .row{margin-top:8px;align-items:center}
 .tb-row{display:flex;align-items:center;gap:10px}#btn-undo{min-width:44px;min-height:36px;padding:2px 10px;font-size:18px;line-height:1}
@@ -675,6 +679,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
       <a href="#reglas" data-tab="reglas">Reglas</a>
       <span class="navh">Herramientas</span>
       <a href="#mulligan" data-tab="mulligan">Mulligan</a>
+      <a href="#tutorium" data-tab="tutorium">Tutorium</a>
       <a href="#mesa" data-tab="mesa" class="owner-only" hidden>Mesa</a>
       <a href="#ajuste" data-tab="ajuste" class="owner-only" hidden>Ajustar lista</a>
     </nav>
@@ -3317,6 +3322,24 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
   </div>
 </div>
 
+<div class="view" id="view-tutorium" hidden>
+  <div class="mesa">
+    <div class="mesa-head">
+      <div><div class="eyebrow">Entrenamiento · Shang-Chi</div><h2>Tutorium</h2></div>
+      <div class="mstats" id="tt-stats"></div>
+    </div>
+    <div class="gamebar">
+      <div class="fld"><label for="tt-level">Nivel</label><select id="tt-level"><option value="1">Fácil: 1 tutor</option><option value="2">Medio: 2 tutores</option><option value="3">Difícil: 3 o más</option></select></div>
+      <div class="fld"><label for="tt-focus">Practicar</label><select id="tt-focus"><option value="">Cualquier tutor</option></select></div>
+      <button class="btn primary" id="tt-new" type="button">Nueva mesa</button>
+    </div>
+    <div class="mesa-grid">
+      <div><div class="panel"><h3>Tu mesa</h3><div id="tt-board"><p class="small">Pulsa «Nueva mesa». Te doy una situación donde se puede llegar a maná infinito este turno usando tutores: tú eliges con qué tutor partir y qué buscar.</p></div></div></div>
+      <div><div class="panel"><h3 id="tt-q">¿Qué tutoreas?</h3><div id="tt-play"></div><div id="tt-log"></div></div></div>
+    </div>
+  </div>
+</div>
+
 <div class="view" id="view-mulligan" hidden>
   <div class="mesa">
     <div class="mesa-head">
@@ -5772,7 +5795,7 @@ const SHCSIM = (() => {
   // ¿Qué tutor usa un paso y qué carta trae?
   const TUTS = [YI,FS,SUR,SP,"Chord of Calling","Green Sun's Zenith","Worldly Tutor","Summoner's Pact","Natural Order","Eldritch Evolution","Nature's Rhythm","Celestial Reunion","Shared Summons","Archdruid's Charm","Invasion of Ikoria",FIN,MO,SKP,BEL,"Crop Rotation","Sylvan Scrying",MYC];
   function tutorOf(t){
-    if (!t || !/(pone|busca|a la mano|al tope|Gaea's Cradle)/.test(t)) return null;
+    if (!t || / endereza | devuelve |: devuelve /.test(t) || !/(pone|busca|a la mano|al tope|Gaea's Cradle)/.test(t)) return null;
     const x = t.startsWith("Lanza ") ? t.slice(6) : t, m = /^Marvin \(copia a ([^)]+)\)/.exec(x), nm = m ? m[1] : x;
     const T = TUTS.find(c => nm.startsWith(sh(c))); if (!T || (t.startsWith("Lanza ") && ![SP,BEL,MYC].includes(T))) return null;
     const g = /(?:pone|busca) ([^:]+?)$/.exec(x) || /: ([^:]+?)(?: a la mano| al tope| al campo girada)?$/.exec(x);
@@ -5782,17 +5805,17 @@ const SHCSIM = (() => {
   // Búsqueda en haz de un turno. Devuelve {win, ends}
   function turn(s0, o={}){
     const W = o.width||60, depth = o.depth||22, t0 = Date.now(), lim = o.ms||1e9;
-    let beam = [norm_({...clone(s0), log:null, n:0})], win = null;
+    let beam = [norm_({...clone(s0), log:null, n:0, mu:0, ft:null, par:null})], win = null;
     const seen = new Set(), ends = new Map();
     const note = s => { if (s.pact) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")).sort().join(); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
-    const chk = s => { if (o.must && !s.mu) return false; const inf = infinite(s); if (!inf) return false; const ou = outlet(s,inf); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
+    const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = infinite(s); if (!inf) return false; const ou = outlet(s,inf); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
       if (win && (win.ou || d > win.d0+3)) break;
       const next = [];
       for (const s of beam) {
         if (Date.now()-t0 > lim) { d = depth; break; }
-        for (const x of expand(s)) { const k = key(x) + (o.must?(x.mu||s.mu?1:0):""); if (seen.has(k)) continue; seen.add(k); if (o.must && !x.mu) { let l = x.log; for (let i=0;i<3&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u && u.t===o.must) x.mu = 1; } } if (chk(x)) { if (win.d0===undefined) win.d0 = d; if (win.ou) continue; } x.sc = score(x,false) + (x.mu?4:0); next.push(x); note(x); }
+        for (const x of expand(s)) { if (o.track) { x.par = s; if (!s.ft) { let l = x.log; for (let i=0;i<3&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u) { x.ft = u; break; } } if (x.ft) { if (o.opts) (o.opts[x.ft.t] = o.opts[x.ft.t] || new Set()).add(x.ft.c); if (o.first && (x.ft.t!==o.first.t || x.ft.c!==o.first.c)) continue; } } } const k = key(x) + (o.must?(x.mu||s.mu?1:0):"") + (o.track&&x.ft?x.ft.t+x.ft.c:""); if (seen.has(k)) continue; seen.add(k); if (o.must && !x.mu) { let l = x.log; for (let i=0;i<3&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u && u.t===o.must) x.mu = 1; } } if (chk(x)) { if (win.d0===undefined) win.d0 = d; if (win.ou) continue; } x.sc = score(x,false) + (x.mu?4:0); next.push(x); note(x); }
       }
       next.sort((a,b)=>b.sc-a.sc); beam = next.slice(0,W);
     }
@@ -5814,7 +5837,23 @@ const SHCSIM = (() => {
     return {t:9, sc};
   }
   const dropWorst = h => { const w = worst({...blank(),h},()=>true) || h[0]; h.splice(h.indexOf(w),1); return w; };
-  return {TUTS, tutorOf, uses, K, FIN, dropWorst, turn, goldfish, blank, untap, draw, steps, setHate:h=>{H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
+  // Problema de práctica: juega en solitario hasta un turno ganable con tutores
+  function puzzle(o={}){
+    H = {}; const rnd = Math.random, F = o.focus||null; let d = shuf(DECK(),rnd);
+    if (F) { d.splice(d.indexOf(F),1); d.unshift(F); }
+    let s = blank(); s.h = d.slice(0,7);
+    for (let t=1;t<=5;t++) {
+      s = untap(s); draw(s,rnd); const r = turn(s,{width:14,depth:20});
+      if (has(s,SHC)||t>1) { const w = r.win || F ? turn(s,{width:120,depth:28,must:F,ms:900}).win : null;
+        if (w) { const n = uses(w.s).length, w0 = F ? turn(s,{width:120,depth:28,ms:900}).win : w; return n && w0 && uses(w0.s).length ? {s:{...s, log:null}, n, t} : null; } }
+      if (r.win && !F) return null;
+      s = r.win ? (r.ends[0]||{s}).s : r.ends[0].s;
+    }
+    return null;
+  }
+  // Estado justo después del primer tutor de una solución, con los pasos hasta ahí
+  function afterTutor(w){ const ch = []; let x = w; while (x) { ch.unshift(x); x = x.par; } const i = ch.findIndex(y=>y.ft); return i<0 ? null : {s:{...ch[i], log:null, par:null, ft:null, mu:0, n:0}, steps:steps(ch[i]), u:ch[i].ft}; }
+  return {puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, goldfish, blank, untap, draw, steps, setHate:h=>{H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
 })();
 
 /* ---- Secuencia del turno y mulligan simulados (Shang-Chi) ---- */
@@ -6696,7 +6735,93 @@ ${opp}`;
 });
 
 /* ===================== Router ===================== */
-const VIEWS = ["inicio","elegir","mazos","mazo","meta","combos","politica","glosario","reglas","mesa","ajuste","mulligan","lock"].concat(DECK_VIEWS.map(x=>x[0]));
+const VIEWS = ["inicio","elegir","mazos","mazo","meta","combos","politica","glosario","reglas","mesa","ajuste","mulligan","tutorium","lock"].concat(DECK_VIEWS.map(x=>x[0]));
+
+/* ===================== Tutorium: práctica de tutores (Shang-Chi) ===================== */
+let TT = null, ttRun = 0, ttSt = {ok:0, n:0, streak:0};
+try { ttSt = Object.assign(ttSt, JSON.parse(localStorage.getItem("grimorio-tutorium")||"{}")); } catch(e) {}
+const TT_FOCUS = ["Yisan, the Wanderer Bard","Fauna Shaman","Survival of the Fittest","Formidable Speaker","Chord of Calling","Green Sun's Zenith","Natural Order","Eldritch Evolution","Shared Summons"];
+$("#tt-focus").insertAdjacentHTML("beforeend", TT_FOCUS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(""));
+function ttStats(){ $("#tt-stats").innerHTML = ttSt.n ? `<span>Aciertos: <b>${ttSt.ok}/${ttSt.n}</b></span> <span>Racha: <b>${ttSt.streak}</b></span>` : ""; }
+ttStats();
+const ttFull = n => Object.keys(SHC_DATA).find(c => SHCSIM.sh(c)===n) || n;
+const ttWhy = n => n.split(" y ").map(x => { const f = ttFull(x), w = TUT_WHY[f]; return w ? `${x}: ${w}` : ""; }).filter(Boolean).join(". ");
+const ttRec = ok => { if (TT.rec) return; TT.rec = true; ttSt.n++; if (ok) { ttSt.ok++; ttSt.streak++; } else ttSt.streak = 0; try { localStorage.setItem("grimorio-tutorium", JSON.stringify(ttSt)); } catch(e) {} ttStats(); };
+function ttNew(){
+  const run = ++ttRun, level = +$("#tt-level").value, focus = $("#tt-focus").value, t0 = Date.now(); let best = null;
+  $("#tt-board").innerHTML = `<p class="small">Buscando una mesa que se pueda ganar…</p>`; $("#tt-play").innerHTML = ""; $("#tt-log").innerHTML = ""; $("#tt-q").textContent = "¿Qué tutoreas?"; TT = null;
+  const fit = n => level===3 ? n>=3 : n===level, dist = n => fit(n) ? 0 : Math.abs(Math.min(n,3)-level);
+  setTimeout(function find(){
+    if (run !== ttRun) return; const p = SHCSIM.puzzle({focus});
+    if (p && (!best || dist(p.n) < dist(best.n))) best = p;
+    if (best && (fit(best.n) || Date.now()-t0 > 7000)) {
+      TT = {s:best.s, t:best.t, level, focus, done:[], rec:false, tries:0, asked:fit(best.n), n:best.n}; ttSolve(); return; }
+    if (Date.now()-t0 > 25000) { $("#tt-board").innerHTML = `<p>No encontré una mesa así esta vez. Prueba de nuevo o cambia el nivel.</p>`; return; }
+    setTimeout(find, 0);
+  }, 30);
+}
+// Resuelve la posición actual y prepara las opciones
+function ttSolve(){
+  const o = {width:260, depth:28, track:1, opts:{}, ms:2500, must:(!TT.done.length && TT.focus) || null}; SHCSIM.setHate({});
+  TT.win = SHCSIM.turn(TT.s, o).win; if (!TT.win && o.must) { o.must = null; TT.win = SHCSIM.turn(TT.s, o).win; } TT.opts = o.opts; TT.tut = null; TT.msg = "";
+  if (TT.win) TT.next = SHCSIM.afterTutor(TT.win.s);
+  if (!TT.win || !TT.next) { ttFinish(!!TT.win); return; }
+  (TT.opts[TT.next.u.t] = TT.opts[TT.next.u.t] || new Set()).add(TT.next.u.c);
+  ttBoard(); ttPlay();
+}
+function ttBoard(){
+  const s = TT.s, sm = SHCSIM, grp = (a, f) => { const m = new Map(); a.forEach(x => { const k = f(x); m.set(k, (m.get(k)||0)+1); }); return [...m]; };
+  const isT = c => sm.TUTS.includes(c), chip = (c, n, tp, x) => `<span class="ttc${isT(c)?" tut":""}${tp?" tp":""}">${tp?"↷ ":""}${esc(c)}${n>1?` ×${n}`:""}${x||""}</span>`;
+  const f = grp(s.f, p => p.c+"|"+(p.t?1:0)+"|"+(p.c==="Yisan, the Wanderer Bard"||p.c==="Marvin, Murderous Mimic"?p.v||0:0));
+  const mana = [s.g?`${s.g} verde`:"", s.c?`${s.c} incoloro`:"", s.r?`${s.r} solo para habilidades de criaturas`:"", s.cr?`${s.cr} solo para criaturas`:""].filter(Boolean).join(", ");
+  $("#tt-board").innerHTML = `<p class="small">${TT.done.length?"Así queda después del paso anterior.":`Tu turno ${TT.t}, ya robaste. ${s.land?"Ya bajaste tierra.":"Puedes bajar tierra."}`}${s.cmd?" Shang-Chi está en la zona de mando.":""}${!TT.asked&&!TT.done.length?` No encontré una del nivel que pediste: esta usa ${TT.n} tutor${TT.n>1?"es":""}.`:""}</p>
+    ${mana?`<p><b>Maná disponible:</b> ${esc(mana)}.</p>`:""}
+    <div class="ttz"><h4>Mano</h4><div class="z">${grp(s.h,c=>c).map(([c,n])=>chip(c,n)).join("")||`<span class="small">Vacía</span>`}</div></div>
+    <div class="ttz"><h4>Campo</h4><div class="z">${f.map(([k,n]) => { const [c,t,v] = k.split("|"); return chip(c,n,t==="1",+v?` · verso ${v}`:""); }).join("")||`<span class="small">Vacío</span>`}</div></div>
+    ${s.top?`<div class="ttz"><h4>Tope de la biblioteca</h4><div class="z">${chip(s.top,1)}</div></div>`:""}
+    ${s.gy.length?`<p class="small"><b>Cementerio:</b> ${esc(s.gy.join(", "))}</p>`:""}`;
+}
+function ttPlay(){
+  const k = TT.done.length, tuts = Object.keys(TT.opts); $("#tt-q").textContent = k ? "¿Y ahora qué tutoreas?" : "¿Qué tutoreas?";
+  let h = `<p>${k?"Vas bien: sigue la cadena.":"Se puede llegar a <b>maná infinito este turno</b>."} ${TT.tut?"":"¿Con qué tutor "+(k?"sigues":"partes")+"?"}</p><div class="z">${tuts.map(t=>`<button type="button" class="btn" data-tt="${esc(t)}" aria-pressed="${TT.tut===t}">${esc(SHCSIM.sh(t))}</button>`).join("")}</div>`;
+  if (TT.tut) h += `<p>¿Qué buscas con ${esc(SHCSIM.sh(TT.tut))}?</p><div class="z">${ttChoices(TT.tut).map(c=>`<button type="button" class="btn" data-tc="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+  if (TT.msg) h += `<div class="hand mull"><p>${TT.msg}</p></div>`;
+  h += `<div class="ai-actions">${TT.tries && !TT.hint?`<button type="button" class="btn" id="tt-hint">Pista</button>`:""}<button type="button" class="btn" id="tt-show">Ver solución</button></div>`;
+  $("#tt-play").innerHTML = h;
+}
+function ttChoices(t){
+  TT.ch = TT.ch || {}; const id = TT.done.length+t; if (TT.ch[id]) return TT.ch[id];
+  let a = [...TT.opts[t]].sort();
+  if (TT.level===1 && a.length > 5) { const ans = TT.next.u.t===t ? [TT.next.u.c] : []; a = ans.concat(shuffle(a.filter(c=>!ans.includes(c))).slice(0,5-ans.length)).sort(); }
+  return TT.ch[id] = a;
+}
+$("#tt-play").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !TT) return;
+  if (b.dataset.tt) { TT.tut = b.dataset.tt; TT.msg = ""; ttPlay(); }
+  else if (b.dataset.tc) ttTry(TT.tut, b.dataset.tc);
+  else if (b.id==="tt-hint") { TT.hint = true; const c = TT.next.u; TT.msg = `Parte con <b>${esc(SHCSIM.sh(c.t))}</b>. ${esc(ttWhy(c.c).replace(/^[^:]+: /,"La carta que buscas: "))}.`; ttPlay(); }
+  else if (b.id==="tt-show") { ttRec(false); ttLog(SHCSIM.steps(TT.win.s), "Solución"); ttEnd(false); }
+  else if (b.id==="tt-again") ttNew();
+});
+function ttTry(t, c){
+  const r = (TT.next.u.t===t && TT.next.u.c===c) ? TT.win : SHCSIM.turn(TT.s, {width:260, depth:28, track:1, first:{t,c}, ms:2500}).win;
+  if (!r) { ttRec(false); TT.tries++; TT.msg = `Con <b>${esc(SHCSIM.sh(t))} → ${esc(c)}</b> no encontré cómo llegar a maná infinito este turno. Prueba otra.`; ttPlay(); return; }
+  const n = SHCSIM.afterTutor(r.s), w = ttWhy(c); TT.last = r;
+  TT.done.push({t,c}); TT.hint = false;
+  ttLog(n.steps, `✓ ${SHCSIM.sh(t)} → ${c}`, w);
+  const rest = SHCSIM.steps(r.s).slice(n.steps.length);
+  // si la línea ya no necesita más tutores, termina
+  if (!rest.some(x=>SHCSIM.tutorOf(x))) { ttRec(true); TT.win = r; ttLog(rest, "Para cerrar"); ttEnd(true); return; }
+  TT.s = n.s; ttSolve();
+}
+function ttLog(st, title, why){ $("#tt-log").insertAdjacentHTML("beforeend", `<div class="seqbox${title[0]==="✓"?" win":""}"><b class="st">${esc(title)}</b>${why?`<p>${esc(why)}.</p>`:""}${st.length?`<ol>${st.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}</div>`); }
+function ttFinish(ok){ if (ok) { ttRec(true); ttLog(SHCSIM.steps(TT.win.s), "Para cerrar"); ttEnd(true); } else { $("#tt-play").innerHTML = `<p>No pude continuar esta mesa. Pide otra.</p><button type="button" class="btn primary" id="tt-again">Otra mesa</button>`; } }
+function ttEnd(ok){
+  const w = TT.win; $("#tt-q").textContent = ok ? "¡Maná infinito!" : "Así se hacía";
+  $("#tt-log").insertAdjacentHTML("beforeend", `<div class="seqbox win"><b class="st">El infinito</b><p>${esc(w.inf.t)}.</p><p><b>Remate:</b> ${w.ou?esc(w.ou):"con estas cartas no hay uno a mano. En partida, asegúrate de tener cómo encontrarlo antes de ir."}</p></div>`);
+  $("#tt-play").innerHTML = `<p>${ok?"Cerraste la cadena.":"Revisa los pasos y prueba otra."}</p><button type="button" class="btn primary" id="tt-again">Otra mesa</button>`;
+}
+$("#tt-new").addEventListener("click", ttNew);
 function route(){
   const h = (location.hash||"#inicio").slice(1);
   let view = VIEWS.includes(h) ? h : null, target = null, stubName = "";
