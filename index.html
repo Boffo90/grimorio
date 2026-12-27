@@ -6167,7 +6167,7 @@ const SHCSIM = (() => {
       const preG = {}; pre.forEach(q=>{ const k = sh(q.c); (preG[k]=preG[k]||[0,0]); preG[k][0]++; preG[k][1]+=q.u.length; });
       const preT = Object.entries(preG).map(([k,[n,u]])=>`${n>1?n+" ":""}${k} (+${u})`).join(", ");
       const left = {}; fl.forEach(f=>left[f.k]=(left[f.k]||0)+1);
-      out_.push({t:x.at||"", pay:pays, pre:preT, left, i, tut:tutorOf(x.at)});
+      if (x.at || pays.length || preT) out_.push({t:x.at||"", pay:pays, pre:preT, left, i, tut:tutorOf(x.at)});
     });
     if (bad) return null;
     // estado real: lo que no usaste queda sin girar
