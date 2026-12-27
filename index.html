@@ -4931,7 +4931,7 @@ $("#zones").addEventListener("click", e => {
   e.stopPropagation(); closeMenu();
   const c = chip.dataset.c, from = (chip.closest(".zrow")||{dataset:{}}).dataset.z || zoneOf(c), isTap = chip.dataset.t==="1", d = D(), isCmd = c === d.commander || (d.partner && c === d.partner.name);
   menu = document.createElement("div"); menu.className = "chipmenu";
-  const tapOpt = from==="field" ? `<button type="button" data-tap="1">${isTap?"Enderezar":"Girar (ya la usé)"}</button>` + (S.deck==="shangchi" && c==="Yisan, the Wanderer Bard" ? `<button type="button" data-verse="1">+1 verso (tiene ${Z().verse||0})</button>` : "") : "";
+  const tapOpt = from==="field" ? `<button type="button" data-tap="1">${isTap?(NOUNTAP.includes(c)?"La enderecé (pagando {4} u otro efecto)":"Enderezar"):"Girar (ya la usé)"}</button>` + (S.deck==="shangchi" && c==="Yisan, the Wanderer Bard" ? `<button type="button" data-verse="1">+1 verso (tiene ${Z().verse||0})</button>` : "") : "";
   const luckOpt = from==="field" && c==="Gemstone Caverns" ? `<button type="button" data-luck="1">${Z().luck?"Quitar luck counter (solo incoloro)":"🍀 Ponerle luck counter (cualquier color)"}</button>` : "";
   const isLd = S.deck==="shangchi" && from==="field" && (SHC_DATA[c]||[])[0]==="l", hasEb = isLd && ebOf(Z()).some(e=>e.c===c);
   const ebOpt = (isLd ? `<button type="button" data-eb="1">${hasEb?"Quitar earthbend":"Earthbend de Badgermole: ahora es criatura"}</button>` + (hasEb?`<button type="button" data-ebd="1">Murió: vuelve girada</button>`:"") : "") + (isLd && c==="Hickory Woodlot" ? `<button type="button" data-hick="1">Contadores: ${Z().hick||2} → ${(Z().hick||2)===2?1:2}</button>` : "");
@@ -5060,6 +5060,9 @@ function renderManaSum(){
     ? `${fs.map(x => `<button type="button" class="ms${x.tapped?" off":""}" data-t="${x.tapped?1:0}" data-c="${esc(x.c)}" title="${x.tapped?"Girada: toca para enderezar":"Toca si ya la usaste"}">${esc(x.c.split(",")[0])} <i>${esc(srcLabel(x.src))}</i></button>`).join("")}`
     : `<span class="small">Pon tus tierras y rocas en Campo y se cuentan solas.</span>`);
 }
+// No se enderezan en tu paso de enderezar: solo si tú lo marcas en la carta
+const NOUNTAP = ["Mana Vault","Grim Monolith"];
+const stayTapped = () => tappedL().filter(c=>NOUNTAP.includes(c) && Z().field.includes(c));
 function toggleTap(c, isTap){ const t = tappedL(), k = t.indexOf(c); if (isTap === undefined) isTap = k>=0;
   if (S.deck==="shangchi" && c==="Hickory Woodlot") { const z = Z(); if (isTap) z.hick = Math.min(2,(z.hick||2)+1); else { z.hick = (z.hick||2)-1; if (z.hick<=0) { if (ebOf(z).some(e=>e.c===c)) { ebDies(c); renderCards(); update(); } else moveCard(c,"grave","field"); return; } } } if (isTap) { if (k>=0) t.splice(k,1); } else t.push(c); renderCards(); update(); }
 
@@ -5081,7 +5084,7 @@ $("#mana-btns").addEventListener("click", e => {
 });
 $("#mana-clr").addEventListener("click", () => { S.mana = ""; manaMinus = false; renderMana(); renderManaSum(); update(); });
 $("#mana-sum").addEventListener("click", e => { const b = e.target.closest(".ms[data-c]"); if (b) toggleTap(b.dataset.c, b.dataset.t==="1"); });
-$("#untap").addEventListener("click", () => { S.mana = ""; renderMana(); Z().tapped = []; renderCards(); update(); });
+$("#untap").addEventListener("click", () => { S.mana = ""; renderMana(); Z().tapped = stayTapped(); renderCards(); update(); });
 function stepper(el, get, set, steps){
   el.innerHTML = steps.filter(s=>s<0).map(s=>`<button type="button" data-s="${s}">${s}</button>`).join("") + `<output>${get()}</output>` + steps.filter(s=>s>0).map(s=>`<button type="button" data-s="${s}">+${s}</button>`).join("");
   el.onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; set(get() + (+b.dataset.s)); el.querySelector("output").textContent = get(); update(); };
@@ -5449,7 +5452,7 @@ $("#btn-next").addEventListener("click", () => {
   S.active = s; S.sick = false; $("#sick").checked = false; $("#p-setup").open = false;
   S.mana = ""; manaMinus = false; renderMana();
   S.landed = false;
-  if (s === S.seat) Z().tapped = [];
+  if (s === S.seat) Z().tapped = stayTapped();
   renderCards();
   S.opps.forEach(o => { o.open = null; });
   if (S.round > 1) $("#p-mull").open = false;
