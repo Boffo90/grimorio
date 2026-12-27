@@ -3108,7 +3108,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 </section>
 <section id="sc-trucos">
   <h2><span class="n">07</span>Trucos</h2>
-<ul><li><strong>Orochi Leafcaller convierte el maná de Shang-Chi en libre.</strong> Su habilidad ({G}: un maná de cualquier color) es de criatura, así que la paga Shang-Chi: 2 restringidos → 2 de cualquier color que pagan hechizos.</li><li><strong>Shang-Chi paga Magus of the Candelabra.</strong> X=1 endereza Gaea's Cradle: tu maná de habilidades se vuelve todo el maná de Cradle otra vez.</li><li><strong>Badgermole Cub hace earthbend a Gaea's Cradle.</strong> Cradle se vuelve criatura: cuenta para sí misma, Badgermole le suma {G} al girarla y Seeker o Wirewood Symbiote la pueden enderezar.</li><li><strong>Eladamri, Korvecdal:</strong> lanzas criaturas desde el tope de tu biblioteca. Además, {G}, {T} y girar dos criaturas tuyas: pone en el campo una criatura de tu mano o del tope (solo en tu turno). Con Shang-Chi, él paga el {G} y Eladamri se activa al entrar. En la Mesa, pon la carta del tope en la zona «Tope».</li><li><strong>Seeker of Skybreak y Wirewood Symbiote enderezan tu mejor dork</strong> (Circle, Priest, Cradle con earthbend): es sumar su maná otra vez.</li><li><strong>Tutores al campo para lo que cuesta más</strong> (Chord, GSZ, Natural Order); los de mano (Speaker, Fauna, Pact) para piezas baratas.</li><li><strong>Ecological Appreciation:</strong> pide 4 piezas que sirvan todas. Aunque el rival elija, te quedan dos.</li><li><strong>No busques la mejor criatura: busca la que falta.</strong> Mira el board y pregúntate qué carta sola lo vuelve infinito.</li><li><strong>Gana en el paso final del rival anterior a ti</strong> con Yeva, Emergence Zone o Chord: si te frenan, tienes tu propio turno como segunda oportunidad.</li><li><strong>No muestres el combo antes de tiempo:</strong> baja primero las criaturas de menos valor para que gasten remoción en ellas.</li><li><strong>Ofrece buscar Collector Ouphe</strong> contra el mazo de artefactos más peligroso: te ganas tiempo con la mesa.</li></ul>
+<ul><li><strong>Orochi Leafcaller convierte el maná de Shang-Chi en libre.</strong> Su habilidad ({G}: un maná de cualquier color) es de criatura, así que la paga Shang-Chi: 2 restringidos → 2 de cualquier color que pagan hechizos.</li><li><strong>Shang-Chi paga Magus of the Candelabra.</strong> X=1 endereza Gaea's Cradle: tu maná de habilidades se vuelve todo el maná de Cradle otra vez.</li><li><strong>Badgermole Cub hace earthbend a Gaea's Cradle.</strong> Cradle se vuelve criatura: cuenta para sí misma, Badgermole le suma {G} al girarla y Seeker o Wirewood Symbiote la pueden enderezar.</li><li><strong>Tierra primero, después Badgermole Cub.</strong> Su earthbend necesita una tierra en mesa. Si la dejas sin girar, tiene prisa y da un {G} extra ese mismo turno.</li><li><strong>Hickory Woodlot con earthbend se recarga.</strong> Al gastar el último contador se sacrifica, muere como criatura y vuelve girada con 2 contadores. Lo mismo con City of Traitors, una fetch o la tierra que sacrificas con Crop Rotation: vuelve girada.</li><li><strong>Eladamri, Korvecdal:</strong> lanzas criaturas desde el tope de tu biblioteca. Además, {G}, {T} y girar dos criaturas tuyas: pone en el campo una criatura de tu mano o del tope (solo en tu turno). Con Shang-Chi, él paga el {G} y Eladamri se activa al entrar. En la Mesa, pon la carta del tope en la zona «Tope».</li><li><strong>Seeker of Skybreak y Wirewood Symbiote enderezan tu mejor dork</strong> (Circle, Priest, Cradle con earthbend): es sumar su maná otra vez.</li><li><strong>Tutores al campo para lo que cuesta más</strong> (Chord, GSZ, Natural Order); los de mano (Speaker, Fauna, Pact) para piezas baratas.</li><li><strong>Ecological Appreciation:</strong> pide 4 piezas que sirvan todas. Aunque el rival elija, te quedan dos.</li><li><strong>No busques la mejor criatura: busca la que falta.</strong> Mira el board y pregúntate qué carta sola lo vuelve infinito.</li><li><strong>Gana en el paso final del rival anterior a ti</strong> con Yeva, Emergence Zone o Chord: si te frenan, tienes tu propio turno como segunda oportunidad.</li><li><strong>No muestres el combo antes de tiempo:</strong> baja primero las criaturas de menos valor para que gasten remoción en ellas.</li><li><strong>Ofrece buscar Collector Ouphe</strong> contra el mazo de artefactos más peligroso: te ganas tiempo con la mesa.</li></ul>
 </section>
 <section id="sc-tutores">
   <h2><span class="n">08</span>Tutores: qué buscar</h2>
@@ -4433,10 +4433,15 @@ const SHC_DATA = {"Allosaurus Shepherd":["c",1,1,1,1,0],"Ancient Tomb":["l",0,0,
 NEW_CARDS.shangchi = Object.fromEntries(Object.entries(SHC_DATA).map(([k,v]) => [k,[v[0],v[1]]]));
 const SHC_FIXED = {"Llanowar Elves":1,"Elvish Mystic":1,"Fyndhorn Elves":1,"Birds of Paradise":1,"Delighted Halfling":1,"Elvish Harbinger":1,"Joraga Treespeaker":2,"Shaman of Forgotten Ways":2,"Dryad Arbor":1,"Boreal Druid":1};
 const SHC_FOREST_LANDS = ["Forest","Dryad Arbor","Yavimaya, Cradle of Growth"];
+// Tierras con earthbend de Badgermole Cub ({c,t}) y contadores de Hickory Woodlot
+function ebOf(z){ const f = (z.field||[]).slice(); return (z.eb||[]).filter(e => { const i = f.indexOf(e.c); if (i<0) return false; f.splice(i,1); return true; }); }
+function ebToggle(c, t){ const z = Z(), i = ebOf(z).findIndex(e=>e.c===c), l = ebOf(z); if (i>=0) l.splice(i,1); else l.push({c,t:t?1:0}); z.eb = l; }
+// La tierra con earthbend muere: vuelve girada y ya no es criatura
+function ebDies(c){ const z = Z(); if (ebOf(z).some(e=>e.c===c)) ebToggle(c); if (c==="Hickory Woodlot") z.hick = 2; const n = z.field.filter(x=>x===c).length, t = tappedL(); if (t.filter(x=>x===c).length < n) t.push(c); }
 function shcCounts(z){
   const f = z.field||[], tok = ((z.tokens||{}).creature)||0, D_ = SHC_DATA;
   const isCre = c => (D_[c]||[])[0]==="c" || c==="Dryad Arbor";
-  const creatures = f.filter(isCre).length + tok;
+  const eb = ebOf(z), creatures = f.filter(isCre).length + tok + eb.length;
   const elves = f.filter(c => (D_[c]||[])[3]).length + tok;
   const devotion = f.filter(c => (D_[c]||[])[0]!=="l").reduce((a,c) => a + ((D_[c]||[])[2]||0), 0);
   const bonus = (f.includes("Badgermole Cub")?1:0) + (f.includes("Leyline of Abundance")?1:0);
@@ -4454,6 +4459,10 @@ function shcBase(c, k){
   return 0;
 }
 DECKS.shangchi_dyn = function(c, z){
+  const r = shcDyn_(c, z), eb = ebOf(z).filter(e=>e.c===c).length;
+  return r && eb && z.field.filter(x=>x===c).length===1 ? [r[0]||"G", r[1]+shcCounts(z).bonus] : r;
+};
+function shcDyn_(c, z){
   const k = shcCounts(z);
   if (c === SHC || c === "Orochi Leafcaller" || c === "Seeker of Skybreak") return null;
   if (c === "Gaea's Cradle") return k.creatures ? ["G", k.creatures] : null;
@@ -4468,7 +4477,7 @@ DECKS.shangchi_dyn = function(c, z){
   if (k.isCre(c) && k.f.includes("Ashaya, Soul of the Wild")) return ["G", 1 + k.bonus];
   if ((SHC_DATA[c]||[])[0]==="l" && !COLORLESS_LANDS[c]) return ["G",1];
   return undefined;
-};
+}
 const SHC_ALIASES = {"shang":SHC,"shangchi":SHC,"shang-chi":SHC,"pili":"Pili-Pala","pilipala":"Pili-Pala","marvin":"Marvin, Murderous Mimic","ashaya":"Ashaya, Soul of the Wild","quirion":"Quirion Ranger","scryb":"Scryb Ranger","sabertooth":"Temur Sabertooth","saber":"Temur Sabertooth","circle":"Circle of Dreams Druid","codd":"Circle of Dreams Druid","priest":"Priest of Titania","archdruid":"Elvish Archdruid","channeler":"Wirewood Channeler","karametra":"Karametra's Acolyte","acolyte":"Karametra's Acolyte","candelabra":"Magus of the Candelabra","yisan":"Yisan, the Wanderer Bard","fauna":"Fauna Shaman","speaker":"Formidable Speaker","cradle":"Gaea's Cradle","badger":"Badgermole Cub","badgermole":"Badgermole Cub","leyline":"Leyline of Abundance","finale":"Finale of Devastation","gsz":"Green Sun's Zenith","chord":"Chord of Calling","pact":"Summoner's Pact","worldly":"Worldly Tutor","no":"Natural Order","natural":"Natural Order","eldritch":"Eldritch Evolution","rhythm":"Nature's Rhythm","survival":"Survival of the Fittest","library":"Sylvan Library","shaman":"Shaman of Forgotten Ways","tracker":"Ulvenwald Tracker","witness":"Eternal Witness","ewit":"Eternal Witness","duskwatch":"Duskwatch Recruiter","eladamri":"Eladamri, Korvecdal","yeva":"Yeva, Nature's Herald","dosan":"Dosan the Falling Leaf","allosaurus":"Allosaurus Shepherd","legolas":"Legolas's Quick Reflexes","ouphe":"Collector Ouphe","symbiote":"Wirewood Symbiote","seeker":"Seeker of Skybreak","joraga":"Joraga Treespeaker","fanatic":"Fanatic of Rhonas","mentor":"Llanowar Mentor","halfling":"Delighted Halfling","birds":"Birds of Paradise","esg":"Elvish Spirit Guide","chancellor":"Chancellor of the Tangle","reclaimer":"Elvish Reclaimer","harbinger":"Elvish Harbinger","poacher":"Skyshroud Poacher","bellower":"Woodland Bellower","regal":"Regal Force","patron":"Generous Patron","talon":"Talon Gates of Madara","boseiju":"Boseiju, Who Endures","yavimaya":"Yavimaya, Cradle of Growth","crop":"Crop Rotation","mycospawn":"Sowing Mycospawn","charm":"Archdruid's Charm","reunion":"Celestial Reunion","eco":"Ecological Appreciation","shared":"Shared Summons","summons":"Shared Summons","invasion":"Invasion of Ikoria","ikoria":"Invasion of Ikoria","order":"Magus of the Order","oupa":"Once Upon a Time","emergence":"Emergence Zone","hickory":"Hickory Woodlot","vault":"Mana Vault","petal":"Lotus Petal","amber":"Mox Amber","glittering":"Gemstone Caverns","caves":"Gemstone Caverns"};
 DECKS.shangchi = {
   id:"shangchi", short:"Shang-Chi", commander:SHC, cmdCost:{gen:1,G:1}, colors:"G",
@@ -4526,7 +4535,7 @@ NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Cave
     const elaOn = inZ("field","Eladamri, Korvecdal");
     const topC = c => elaOn && (st.top||[])[0] === c && (SHC_DATA[c]||[])[0]==="c";
     const hand = c => inZ("hand",c) || topC(c), fld = c => inZ("field",c), on = c => fld(c)||hand(c);
-    const k = shcCounts({field:st.field, tokens:TK()});
+    const k = shcCounts({field:st.field, tokens:TK(), eb:Z().eb});
     const shOn = fld(SHC), shC = shOn ? {} : cmdr.extra, shP = P(SHC, shOn || cmdr.ok, "en campo (o lánzalo: {1}{G})", 0);
     const hc = (c, cost) => hand(c) ? cost : {};
     const anyOn = list => list.find(on);
@@ -4592,6 +4601,9 @@ NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Cave
     if (fld("Seeker of Skybreak")) flags.push(["info","Seeker of Skybreak endereza cualquier criatura (también a sí misma): úsala en tu mejor dork para sumar su maná otra vez."]);
     if (shOn && on("Orochi Leafcaller")) flags.push(["okf","Truco: los 2 de Shang-Chi pagan la habilidad de Orochi Leafcaller ({G}: un maná de cualquier color). Así se vuelven 2 manás libres que pagan hechizos."]);
     if (shOn && on("Magus of the Candelabra") && fld("Gaea's Cradle")) flags.push(["okf",`Truco: Shang-Chi paga Magus of the Candelabra (X=1) para enderezar Gaea's Cradle: ${k.creatures} más.`]);
+    if (fld("Badgermole Cub") && !ebOf(Z()).length && st.field.some(c=>(SHC_DATA[c]||[])[0]==="l")) flags.push(["info","Badgermole Cub en mesa: toca la tierra a la que le hiciste earthbend y márcala. Cuenta como criatura y da {G} extra al girarla."]);
+    if (hand("Badgermole Cub") && !S.landed && st.hand.some(c=>(SHC_DATA[c]||[])[0]==="l")) flags.push(["info","Baja la tierra antes de Badgermole Cub: su earthbend necesita una tierra en mesa, y si está sin girar da {G} extra este mismo turno."]);
+    if (fld("Badgermole Cub") && fld("Hickory Woodlot")) flags.push(["info","Hickory Woodlot con earthbend: al gastar el último contador se sacrifica, muere como criatura y vuelve girada con 2 contadores nuevos."]);
     if (hand("Badgermole Cub") && fld("Gaea's Cradle")) flags.push(["info","Badgermole Cub: al entrar, earthbend a Gaea's Cradle. Se vuelve criatura: cuenta para sí misma, Badgermole le suma {G} y Seeker o Wirewood Symbiote la pueden enderezar."]);
     if (on("Yisan, the Wanderer Bard")) flags.push(["info","Yisan: por Quirion (verso 1) necesitas 7 de maná normal y 3 Bosques para devolver; por Wirewood Symbiote, 8 de maná, 2 Bosques y otro elfo en mesa. Termina en Marvin (2) y Pili-Pala (2, con la copia de Yisan en Marvin)."]);
     if ((st.top||[]).length) {
@@ -4845,6 +4857,7 @@ function moveCard(c, to, src){
   const from = src || zoneOf(c);
   if (from==="hand" && to==="field" && S.active===S.seat && ((S.deck==="shangchi" && (SHC_DATA[c]||[])[0]==="l") || (DDECK() && DTYPE(c)==="l"))) S.landed = true;
   if (from==="field" && c==="Yisan, the Wanderer Bard") Z().verse = 0;
+  if (from==="field" && to!=="field") { if (c==="Hickory Woodlot") Z().hick = 2; if (ebOf(Z()).some(e=>e.c===c) && Z().field.filter(x=>x===c).length===ebOf(Z()).filter(e=>e.c===c).length) ebToggle(c); }
   if (from) Z()[from].splice(Z()[from].indexOf(c),1);
   if (from==="field" && to!=="field") { const t = tappedL(), k = t.indexOf(c); if (k>=0) t.splice(k,1); }
   if (from==="field" && to!=="field" && c==="Gemstone Caverns") Z().luck = false;
@@ -4855,9 +4868,10 @@ function renderZSeg(){
   $("#zseg").innerHTML = ZONES.map(z => `<button type="button" data-z="${z}" aria-pressed="${z===selZone}">${ZLABEL[z]}<span class="n">${Z()[z].length||""}</span></button>`).join("");
 }
 function renderZones(){
-  const tf = tapFlags();
+  const tf = tapFlags(), ebm = S.deck==="shangchi" ? ebOf(Z()).map(e=>({...e})) : [];
+  const ebMark = (c,t) => { let i = ebm.findIndex(e=>e.c===c&&!!e.t===!!t); if (i<0) { const n = Z().field.filter(x=>x===c).length; if (ebm.filter(e=>e.c===c).length===n || !Z().field.some((x,j)=>x===c&&!!tf[j]===!!(ebm.find(e=>e.c===c)||{}).t)) i = ebm.findIndex(e=>e.c===c); } if (i<0) return ""; ebm.splice(i,1); return " · criatura"; };
   $("#zones").innerHTML = ZONES.map(z => `<div class="zrow${z===selZone?" sel":""}" data-z="${z}"><button type="button" class="zl" data-z="${z}">${ZLABEL[z]} ${Z()[z].length}</button>${
-    Z()[z].length ? Z()[z].map((c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}</button>`).join("") : `<span class="zempty">${z===selZone?"Toca o arrastra cartas aquí":"—"}</span>`}</div>`).join("");
+    Z()[z].length ? Z()[z].map((c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}${z==="field"&&S.deck==="shangchi"?ebMark(c,tf[i])+(c==="Hickory Woodlot"?` (${Z().hick||2})`:""):""}</button>`).join("") : `<span class="zempty">${z===selZone?"Toca o arrastra cartas aquí":"—"}</span>`}</div>`).join("");
 }
 const PAL_ORDER = [["piece","Combo"],["prot","Protección"],["tutor","Tutores"],["accel","Maná"],["engine","Motores"],["other","Otras"],["land","Tierras"]];
 let landsOpen = false;
@@ -4918,7 +4932,9 @@ $("#zones").addEventListener("click", e => {
   menu = document.createElement("div"); menu.className = "chipmenu";
   const tapOpt = from==="field" ? `<button type="button" data-tap="1">${isTap?"Enderezar":"Girar (ya la usé)"}</button>` + (S.deck==="shangchi" && c==="Yisan, the Wanderer Bard" ? `<button type="button" data-verse="1">+1 verso (tiene ${Z().verse||0})</button>` : "") : "";
   const luckOpt = from==="field" && c==="Gemstone Caverns" ? `<button type="button" data-luck="1">${Z().luck?"Quitar luck counter (solo incoloro)":"🍀 Ponerle luck counter (cualquier color)"}</button>` : "";
-  menu.innerHTML = `<div class="cm-t">${esc(c)}</div>` + tapOpt + luckOpt + ZONES.filter(z=>z!==from).map(z => `<button type="button" data-to="${z}">→ ${ZLABEL[z]}</button>`).join("")
+  const isLd = S.deck==="shangchi" && from==="field" && (SHC_DATA[c]||[])[0]==="l", hasEb = isLd && ebOf(Z()).some(e=>e.c===c);
+  const ebOpt = (isLd ? `<button type="button" data-eb="1">${hasEb?"Quitar earthbend":"Earthbend de Badgermole: ahora es criatura"}</button>` + (hasEb?`<button type="button" data-ebd="1">Murió: vuelve girada</button>`:"") : "") + (isLd && c==="Hickory Woodlot" ? `<button type="button" data-hick="1">Contadores: ${Z().hick||2} → ${(Z().hick||2)===2?1:2}</button>` : "");
+  menu.innerHTML = `<div class="cm-t">${esc(c)}</div>` + tapOpt + luckOpt + ebOpt + ZONES.filter(z=>z!==from).map(z => `<button type="button" data-to="${z}">→ ${ZLABEL[z]}</button>`).join("")
     + (isCmd ? `<button type="button" data-to="cmd">→ Zona de mando (+1 impuesto)</button>` : "")
     + `<button type="button" class="del" data-to="">Quitar (vuelve a la biblioteca)</button>`;
   document.body.appendChild(menu);
@@ -4928,6 +4944,9 @@ $("#zones").addEventListener("click", e => {
   menu.addEventListener("click", ev => {
     if (ev.target.closest("button[data-tap]")) { closeMenu(); toggleTap(c, isTap); return; }
     if (ev.target.closest("button[data-verse]")) { closeMenu(); Z().verse = (Z().verse||0)+1; renderCards(); update(); return; }
+    if (ev.target.closest("button[data-eb]")) { closeMenu(); ebToggle(c, isTap); renderCards(); update(); return; }
+    if (ev.target.closest("button[data-ebd]")) { closeMenu(); ebDies(c); renderCards(); update(); return; }
+    if (ev.target.closest("button[data-hick]")) { closeMenu(); Z().hick = (Z().hick||2)===2?1:2; renderCards(); update(); return; }
     if (ev.target.closest("button[data-luck]")) { closeMenu(); Z().luck = !Z().luck; renderCards(); update(); return; }
     const b = ev.target.closest("button[data-to]"); if (!b) return;
     const to = b.dataset.to;
@@ -5040,7 +5059,8 @@ function renderManaSum(){
     ? `${fs.map(x => `<button type="button" class="ms${x.tapped?" off":""}" data-t="${x.tapped?1:0}" data-c="${esc(x.c)}" title="${x.tapped?"Girada: toca para enderezar":"Toca si ya la usaste"}">${esc(x.c.split(",")[0])} <i>${esc(srcLabel(x.src))}</i></button>`).join("")}`
     : `<span class="small">Pon tus tierras y rocas en Campo y se cuentan solas.</span>`);
 }
-function toggleTap(c, isTap){ const t = tappedL(), k = t.indexOf(c); if (isTap === undefined) isTap = k>=0; if (isTap) { if (k>=0) t.splice(k,1); } else t.push(c); renderCards(); update(); }
+function toggleTap(c, isTap){ const t = tappedL(), k = t.indexOf(c); if (isTap === undefined) isTap = k>=0;
+  if (S.deck==="shangchi" && c==="Hickory Woodlot") { const z = Z(); if (isTap) z.hick = Math.min(2,(z.hick||2)+1); else { z.hick = (z.hick||2)-1; if (z.hick<=0) { if (ebOf(z).some(e=>e.c===c)) { ebDies(c); renderCards(); update(); } else moveCard(c,"grave","field"); return; } } } if (isTap) { if (k>=0) t.splice(k,1); } else t.push(c); renderCards(); update(); }
 
 const MANA_KEYS = ["W","U","B","R","G","C","gen"];
 let manaMinus = false;
@@ -5723,6 +5743,7 @@ const SHCSIM = (() => {
   const D = c => SHC_DATA[c] || ["x",0,0,0,0,0];
   const sh = c => c === SHC ? "Shang-Chi" : c.split(",")[0];
   const isC = c => c === TOK || c === DA || D(c)[0] === "c";
+  const isCp = p => !!p.e || isC(p.c); // permanente que ahora es criatura (incluye tierras con earthbend)
   const isL = c => D(c)[0] === "l";
   const isElf = c => c === TOK || !!D(c)[3];
   const green = c => c === DA || D(c)[2] > 0;
@@ -5735,12 +5756,12 @@ const SHCSIM = (() => {
   const inLib = (s,c) => { if (c===SHC || c===TOK || (s.not && s.not.includes(c))) return false;
     if (c==="Forest") return cnt(s.h,c)+cnt(s.gy,c)+cnt(s.ex,c)+s.f.filter(p=>p.c===c).length < 8;
     return s.top!==c && !s.h.includes(c) && !s.gy.includes(c) && !s.ex.includes(c) && !has(s,c); };
-  const nCre = s => { let n = s.eb?1:0; for (const p of s.f) if (isC(p.c)) n++; return n; };
+  const nCre = s => { let n = 0; for (const p of s.f) if (isCp(p)) n++; return n; };
   const nElf = s => { let n=0; for (const p of s.f) if (isElf(p.c)) n++; return n; };
   const devo = s => { let n=0; for (const p of s.f) if (p.c!==TOK && !isL(p.c)) n += D(p.c)[2]; return n; };
   const bon = s => (has(s,BC)?1:0)+(has(s,LA)?1:0);
   const art = c => c===MV || c===PP || D(c)[0]==="a";
-  const off = (s,p) => (isC(p.c) && H.totem && p.c!==DA) || (art(p.c) && (H.nullrod || has(s,"Collector Ouphe"))) || (p.c===DA && H.totem);
+  const off = (s,p) => (isCp(p) && H.totem && p.c!==DA) || (art(p.c) && (H.nullrod || has(s,"Collector Ouphe"))) || (p.c===DA && H.totem);
   // salida de maná: [G, C, restringido a habilidades, solo criaturas]
   function out(s, p, noMarvin){
     const c = p.c; let g=0, k=0, r=0, cr=0;
@@ -5763,18 +5784,20 @@ const SHCSIM = (() => {
     else if (c===AE) g = s.f.some(q=>["Forest",DA].includes(q.c)) || has(s,YAV) ? 1 : 0;
     else if (c==="Shaman of Forgotten Ways") cr = 2;
     else if (c===SHC) r = 2;
-    else if (c===MV && !noMarvin) { let b=null, bg=0; for (const q of s.f) if (q.c!==MV && isC(q.c) && q.c!==SHC && !FETCH.includes(q.c)) { const o = out(s,q,true); if (o && o[0]>bg) { bg=o[0]; b=o; } } if (b) return b; if (has(s,SHC)) r = 2; }
+    else if (c===MV && !noMarvin) { let b=null, bg=0; for (const q of s.f) if (q.c!==MV && isCp(q) && q.c!==SHC && !FETCH.includes(q.c) && q.c!=="Hickory Woodlot") { const o = out(s,q,true); if (o && o[0]>bg) { bg=o[0]; b=o; } } if (b) return b; if (has(s,SHC)) r = 2; }
     if (!g && !k && !r && !cr && isC(c) && c!==TOK && has(s,ASH)) g = 1;
     if (!g && !k && !r && !cr) return null;
-    if (isC(c)) g += bon(s);
+    if (isCp(p)) g += bon(s);
     return [g,k,r,cr];
   }
   const ready = (s,p) => !p.t && !(isC(p.c) && p.s && !has(s,SHC));
   const setP = (s,p,ch) => { const i = s.f.indexOf(p), q = {...p, ...ch}; s.f[i] = q; return q; };
-  function tapMana(s,p){ const o = out(s,p); if (!o) return false; if (s.ev) s.ev.push({k:"tap", id:p.id, c:p.c, o, cre:isC(p.c)});
+  // Sacrifica una tierra: si tenía earthbend, muere y vuelve girada (Hickory Woodlot, con sus contadores nuevos)
+  const sacL = (s,p) => { s.f.splice(s.f.findIndex(q=>q===p||(p.id&&q.id===p.id)),1); if (p.e) s.f.push({c:p.c, id:++PID, t:1, s:0, u:0, l:p.l, v:p.c==="Hickory Woodlot"?2:0}); else s.gy.push(p.c); };
+  function tapMana(s,p){ const o = out(s,p); if (!o) return false; if (s.ev) s.ev.push({k:"tap", id:p.id, c:p.c, o, cre:isCp(p)});
     s.g+=o[0]; s.c+=o[1]; s.r+=o[2]; s.cr+=o[3];
     if (p.c==="Lotus Petal") { s.f.splice(s.f.indexOf(p),1); s.gy.push(p.c); }
-    else if (p.c==="Hickory Woodlot") { const v = (p.v||2)-1; if (v<=0) { s.f.splice(s.f.indexOf(p),1); s.gy.push(p.c); } else setP(s,p,{t:1,v}); }
+    else if (p.c==="Hickory Woodlot") { const v = (p.v||2)-1; if (v<=0) sacL(s,p); else setP(s,p,{t:1,v}); }
     else setP(s,p,{t:1});
     return o; }
   const SCALE = [CR,CD,PT,EA,WC,KA,FR,MV];
@@ -5783,10 +5806,13 @@ const SHCSIM = (() => {
   // Gira solo lo que nunca conviene guardar
   function norm_(s){
     const hold = s.h.includes(BC) || s.h.includes(LA) || has(s,ASH);
-    const did = []; let g0=s.g, c0=s.c;
+    if (s.etb && s.etb.length) return s;
+    const did = []; let g0=s.g, c0=s.c, kept = !s.h.includes(BC); // con Badgermole en mano guarda una tierra sin girar para su earthbend
     for (const p of s.f.slice()) {
       if (!ready(s,p) || SCALE.includes(p.c) || p.c===SHC || p.c==="Shaman of Forgotten Ways") continue;
-      if (isC(p.c) && (hold || !(FIX[p.c]||p.c==="Boreal Druid"||p.c==="Delighted Halfling"||(p.c===JT&&p.v)||p.c===AE))) continue;
+      if (p.c==="Hickory Woodlot" && p.v===1) continue;
+      if (!kept && isL(p.c) && !isCp(p) && out(s,p)) { kept = true; continue; }
+      if (p.e ? hold : isC(p.c) && (hold || !(FIX[p.c]||p.c==="Boreal Druid"||p.c==="Delighted Halfling"||(p.c===JT&&p.v)||p.c===AE))) continue;
       if (p.c===AE && has(s,YAV) && has(s,CR)) continue;
       if (p.c==="Lotus Petal" && !s.usePetal) continue;
       if (tapMana(s,p)) did.push(sh(p.c));
@@ -5806,7 +5832,7 @@ const SHCSIM = (() => {
     if (s.g < gen) return false; s.g -= gen; return true;
   }
   const total = (s,kind) => s.g + s.c + (kind==="cre"?s.cr:0) + (kind==="abi"?s.r:0);
-  const enter = (s,c,x={}) => { s.f.push({c, id:++PID, t:H.blind&&isC(c)?1:0, s:1, u:0, v:0, ...x}); if (c===BC && !H.torpor) s.eb = 1; };
+  const enter = (s,c,x={}) => { s.f.push({c, id:++PID, t:H.blind&&isC(c)?1:0, s:1, u:0, v:0, ...x}); if (c===BC && !H.torpor && s.f.some(p=>!p.e && (isL(p.c)||p.l))) s.etb = (s.etb||[]).concat(BC); };
   // Entra sin lanzarse (tutor al campo): deja pendiente su habilidad de entrada
   const put = (s,c) => { enter(s,c); if (!H.torpor && [SP,BEL,MYC,EW].includes(c)) s.etb = (s.etb||[]).concat(c); };
   const rmH = (s,c) => { const i = s.h.indexOf(c); if (i<0) return false; s.h.splice(i,1); return true; };
@@ -5824,7 +5850,7 @@ const SHCSIM = (() => {
     if (ash) {
       const q = has(s,QR), sr = has(s,SR), mg = has(s,MC);
       if (!rol && q && !(q.u&1)) return {id:"2", t:`Ashaya y Quirion se giran por {G}; Quirion se devuelve a sí mismo y endereza a Ashaya; relánzalo por {G}. Repite: maná verde infinito`};
-      if (!rol && sr && !(sr.u&2) && s.f.some(p => isC(p.c) && p.c!==SR && p.c!==TOK && (out(s,p)||[0])[0]>=2) && (1+b)+Math.max(...s.f.filter(p=>isC(p.c)&&p.c!==SR&&p.c!==TOK).map(p=>(out(s,p)||[0])[0]))>=3) return {id:"3", t:`Scryb Ranger se devuelve a sí mismo como Bosque para enderezar tu criatura que da 2 o más; relánzalo por {1}{G}. Repite: maná verde infinito`};
+      if (!rol && sr && !(sr.u&2) && s.f.some(p => isCp(p) && p.c!==SR && p.c!==TOK && (out(s,p)||[0])[0]>=2) && (1+b)+Math.max(...s.f.filter(p=>isCp(p)&&p.c!==SR&&p.c!==TOK).map(p=>(out(s,p)||[0])[0]))>=3) return {id:"3", t:`Scryb Ranger se devuelve a sí mismo como Bosque para enderezar tu criatura que da 2 o más; relánzalo por {1}{G}. Repite: maná verde infinito`};
       if (mg && !mg.t) {
         for (const p of s.f) { if (p.c===MC || p.c===TOK || !(isC(p.c)||isL(p.c))) continue; const o = out(s,p); if (!o) continue;
           const okk = p.c===SHC ? b>=1 : o[0]>=3; if (okk && (!p.t || any>=2)) return {id:"4", t:`Gira ${sh(p.c)}, paga X=2 en Magus of the Candelabra para enderezarse a sí mismo y a ${sh(p.c)} (Ashaya los hace tierras). Repite: maná verde infinito, sin lanzar hechizos`}; }
@@ -5883,13 +5909,17 @@ const SHCSIM = (() => {
     let t=0; for (const c of TUT) { if (s.h.includes(c)) t += 1.1*WT.ht; const p = has(s,c); if (p) t += (c===SP? .4 : (nextTurn||!p.t) ? 2.2 : 1.2); }
     return best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + s.h.length*WT.h - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
   }
-  const key = s => s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
+  const key = s => s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
 
   function expand(s){
     const res = [];
     const go = (text, fn) => { const x = clone(s); x.log = s.log; x.par = s; x.ev = []; if (fn(x) === false) return; if (text) { x.at = typeof text==="function"?text(x):text; x.log = {p:x.log, t:x.at}; x.n++; } x.evN = x.ev.length; norm_(x); nodes++; res.push(x); };
     if (s.etb && s.etb.length) {
       const c = s.etb[0], pop = x => { x.etb = s.etb.slice(1); }, nm = `${sh(c)} entra`;
+      if (c===BC) { const seen = new Set(), rk = p => (p.c===CR?0:p.c==="Hickory Woodlot"&&p.v===1?1:!p.t&&out(s,p)?2:FETCH.includes(p.c)?3:4);
+        const ls = s.f.filter(p=>!p.e&&(isL(p.c)||p.l)&&p.c!==DA).sort((a,b)=>rk(a)-rk(b)).filter(p=>{ const k = p.c+(p.t?1:0); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0,4);
+        for (const p of ls) go(`Badgermole Cub hace earthbend a ${sh(p.c)}${p.t?"":" sin girar"}`, x => { pop(x); setP(x,p,{e:1}); });
+        if (!ls.length) go(null, x => { pop(x); }); return res; }
       if (c===SP && s.h.length) for (const t of targets(s,()=>true)) go(x=>`${nm}: descarta ${sh(x._d)} y busca ${sh(t)}`, x => { pop(x); const w = worst(x,()=>true); x._d = w; rmH(x,w); x.gy.push(w); x.h.push(t); });
       if (c===BEL && bf()) for (const t of targets(s, y=>green(y)&&D(y)[1]<=3&&!LEGEND.includes(y)&&y!==DA)) go(`${nm}: pone ${sh(t)}`, x => { pop(x); put(x,t); });
       if (c===MYC && !H.agent && inLib(s,CR)) go(`${nm}: busca Gaea's Cradle`, x => { pop(x); enter(x,CR); });
@@ -5902,20 +5932,20 @@ const SHCSIM = (() => {
     if (!s.land) for (const c of uniq) {
       if (!isL(c) && !MDFC.includes(c)) continue;
       if (MDFC.includes(c) && s.h.some(x=>isL(x))) continue;
-      const play = x => { rmH(x,c); x.land = 1; const ct = has(x,"City of Traitors"); if (ct) { x.f.splice(x.f.indexOf(ct),1); x.gy.push("City of Traitors"); } };
+      const play = x => { rmH(x,c); x.land = 1; const ct = has(x,"City of Traitors"); if (ct) sacL(x,ct); };
       if (FETCH.includes(c)) { if (H.agent) continue; for (const t of ["Forest",DA]) if ((t!==DA||c!=="Prismatic Vista") && inLib(s,t)) go(`Baja ${c} y busca ${t}`, x => { play(x); x.gy.push(c); enter(x,t); }); }
       else go(`Baja ${sh(c)}${MDFC.includes(c)?" como tierra (3 vidas)":""}`, x => { play(x); enter(x, c, {t:c==="Hickory Woodlot"?1:0, l:1, v:c==="Hickory Woodlot"?2:0}); });
     }
-    for (const p of s.f) if (FETCH.includes(p.c) && !p.t && !H.agent) for (const t of ["Forest",DA]) if ((t!==DA||p.c!=="Prismatic Vista") && inLib(s,t)) go(`Usa ${p.c}: busca ${t}`, x => { x.f.splice(x.f.indexOf(p),1); x.gy.push(p.c); enter(x,t); });
+    for (const p of s.f) if (FETCH.includes(p.c) && !p.t && !H.agent) for (const t of ["Forest",DA]) if ((t!==DA||p.c!=="Prismatic Vista") && inLib(s,t)) go(`Usa ${p.c}: busca ${t}`, x => { sacL(x,p); enter(x,t); });
     // maná variable
     const hold = s.h.includes(BC)||s.h.includes(LA);
     for (const p of s.f) {
       if (!ready(s,p)) continue;
       if (p.c==="Lotus Petal") { if (!off(s,p)) go("Sacrifica Lotus Petal (+1)", x => { tapMana(x,p); }); continue; }
       const o = out(s,p); if (!o) continue;
-      if (SCALE.includes(p.c) || p.c===SHC || p.c==="Shaman of Forgotten Ways" || (isC(p.c) && (hold || has(s,ASH)))) {
+      if (SCALE.includes(p.c) || p.c===SHC || p.c==="Shaman of Forgotten Ways" || isL(p.c) || (isCp(p) && (hold || has(s,ASH)))) {
         if (p.c===AE && has(s,YAV) && has(s,CR) && has(s,CR).t) go("Arbor Elf endereza Gaea's Cradle (Yavimaya la hace Bosque)", x => { setP(x,p,{t:1}); setP(x,has(x,CR),{t:0}); });
-        go(`Gira ${sh(p.c)}: +${o[0]+o[1]+o[2]+o[3]}${o[2]?" (2 solo para habilidades)":o[3]?" (2 solo para criaturas)":""}`, x => { tapMana(x,p); });
+        go(`Gira ${sh(p.c)}${p.c==="Hickory Woodlot"&&p.v===1 ? p.e?" (último contador: muere y vuelve girada con 2)":" (último contador: se sacrifica)" : ""}: +${o[0]+o[1]+o[2]+o[3]}${o[2]?" (2 solo para habilidades)":o[3]?" (2 solo para criaturas)":""}`, x => { tapMana(x,p); });
         if (p.c===MV && sh0 && o[0] && !o[2]) go("Marvin copia a Shang-Chi: +2 para habilidades", x => { x.ev.push({k:"tap", id:p.id, c:MV, o:[bon(x),0,2,0], cre:1}); x.r += 2; x.g += bon(x); setP(x,p,{t:1}); });
       }
       if (p.c===AE && !hold && !has(s,ASH) && has(s,YAV) && has(s,CR)) { if (has(s,CR).t) go("Arbor Elf endereza Gaea's Cradle (Yavimaya la hace Bosque)", x => { setP(x,p,{t:1}); setP(x,has(x,CR),{t:0}); }); }
@@ -5965,7 +5995,7 @@ const SHCSIM = (() => {
       else if (c==="Celestial Reunion") { const elves = s.f.filter(p=>isElf(p.c)).length + s.h.filter(isElf).length; for (const t of targets(s, y=>y!==DA&&D(y)[1]+1<=M)) { const b = isElf(t)&&elves>=2&&bf(); sp(c,1,D(t)[1],`${c} X=${D(t)[1]}${b?" (Elf, mostrando dos elfos): pone":":"} ${sh(t)}${b?"":" a la mano"}`, x=>{ if (b) put(x,t); else x.h.push(t); }); } }
       else if (c==="Shared Summons") { for (const [a,b] of [[MV,PP],[ASH,QR],[SAB,CD],[SAB,PT],[MV,FS]]) if (inLib(s,a)&&inLib(s,b)) sp(c,2,3,`${c}: ${sh(a)} y ${sh(b)} a la mano`, x=>{ x.h.push(a,b); }); for (const a of targets(s,()=>true)) if ((a===MV&&!inLib(s,PP))||(a===PP&&!inLib(s,MV))||(a===ASH&&!inLib(s,QR))||(a===QR&&!inLib(s,ASH))||(a===SAB&&!inLib(s,CD))) sp(c,2,3,`${c}: ${sh(a)} a la mano`, x=>{ x.h.push(a); }); }
       else if (c==="Archdruid's Charm") { for (const t of targets(s,y=>y!==DA)) sp(c,3,0,`${c}: ${sh(t)} a la mano`, x=>{ x.h.push(t); }); if (inLib(s,CR)) sp(c,3,0,`${c}: Gaea's Cradle al campo girada`, x=>{ enter(x,CR,{t:1}); }); }
-      else if (c==="Crop Rotation" && inLib(s,CR)) { const l = s.f.find(p=>isL(p.c)&&p.t&&!isC(p.c)) || s.f.find(p=>isL(p.c)&&!isC(p.c)); if (l) sp(c,1,0,`${c} sacrificando ${sh(l.c)}: Gaea's Cradle`, x=>{ x.f.splice(x.f.indexOf(l),1); x.gy.push(l.c); enter(x,CR); }); }
+      else if (c==="Crop Rotation" && inLib(s,CR)) { const l = s.f.find(p=>isL(p.c)&&p.e) || s.f.find(p=>isL(p.c)&&p.t&&!isC(p.c)) || s.f.find(p=>isL(p.c)&&!isC(p.c)); if (l) sp(c,1,0,`${c} sacrificando ${sh(l.c)}: Gaea's Cradle`, x=>{ sacL(x,l); enter(x,CR); }); }
       else if (c==="Sylvan Scrying" && inLib(s,CR)) sp(c,1,1,`${c}: Gaea's Cradle a la mano`, x=>{ x.h.push(CR); });
     }
     if (H.totem) return res;
@@ -6003,14 +6033,14 @@ const SHCSIM = (() => {
         const mo = has(s,MO); if (mo && ready(s,mo)) { const q = sac(y=>green(y)&&y!==MO); if (q && total(s,"abi")) for (const t of targets(s,y=>green(y)&&D(y)[1]>=2)) go(`Magus of the Order sacrifica ${sh(q.c)}: pone ${sh(t)}`, x => { if (!pay(x,1,0,"abi")) return false; kill(x,mo); kill(x,q); put(x,t); }); }
       }
     }
-    const worth = p => p.t && (SCALE.includes(p.c) ? p.c===MV || (out(s,p)||[0])[0]>=2 : [YI,FS,SKP,SHC].includes(p.c));
+    const worth = p => p.t && (SCALE.includes(p.c) ? p.c===MV || (out(s,p)||[0])[0]>=2 : [YI,FS,SKP,SHC].includes(p.c) || (p.e && ((out(s,p)||[0,0])[0]+(out(s,p)||[0,0])[1])>=2));
     const bigT = s.f.filter(worth);
-    const creT = bigT.filter(p=>isC(p.c));
+    const creT = bigT.filter(isCp);
     for (const p of actors(SP)) if (total(s,"abi")) for (const q of bigT) if (q!==p) go(`${who(p,SP)} endereza ${sh(q.c)}`, x => { setP(x,p,{t:1}); if (!pay(x,0,1,"abi")) return false; setP(x,q,{t:0}); });
     for (const p of actors(SK)) for (const q of creT) if (q!==p) go(`${who(p,SK)} endereza ${sh(q.c)}`, x => { setP(x,p,{t:1}); setP(x,q,{t:0}); });
     for (const p of actors(MC)) { const q = has(s,CR); if (q && q.t && total(s,"abi")) go(`${who(p,MC)} X=1 endereza Gaea's Cradle`, x => { setP(x,p,{t:1}); if (!pay(x,0,1,"abi")) return false; setP(x,q,{t:0}); }); }
     for (const [c,bit] of [[QR,1],[SR,2]]) { const src = has(s,c); if (!src) continue; const us = []; if (!(src.u&bit)) us.push(src); if (mvOk && !(mv.u&bit)) us.push(mv);
-      const forest = s.f.find(p=>p.c==="Forest"&&p.t) || (has(s,YAV) && s.f.find(p=>isL(p.c)&&!isC(p.c)&&p.t&&p.c!==CR&&p.c!==YAV)) || s.f.find(p=>p.c===DA&&p.t);
+      const forest = s.f.find(p=>p.c==="Forest"&&p.t&&!p.e) || s.f.find(p=>p.c==="Forest"&&p.t) || (has(s,YAV) && s.f.find(p=>isL(p.c)&&!isC(p.c)&&p.t&&p.c!==CR&&p.c!==YAV)) || s.f.find(p=>p.c===DA&&p.t);
       if (forest) for (const p of us) for (const q of creT) go(`${who(p,c)}: devuelve ${sh(forest.c)}, endereza ${sh(q.c)}`, x => { x.f.splice(x.f.indexOf(forest),1); x.h.push(forest.c); if (q!==p) setP(x,q,{t:0}); const pp = x.f.find(y=>y.c===p.c); setP(x,pp,{u:pp.u|bit}); if (q===p) setP(x,x.f.find(y=>y.c===p.c),{t:0}); }); }
     { const src = has(s,WS); if (src) { const us = []; if (!(src.u&4)) us.push(src); if (mvOk && !(mv.u&4)) us.push(mv);
       const cands = s.f.filter(p=>isElf(p.c)&&p.c!==TOK).sort((a,b)=>(b.c===SP?9:0)-(a.c===SP?9:0) || (b.u?1:0)-(a.u?1:0) || (b.t?1:0)-(a.t?1:0) || D(a.c)[1]-D(b.c)[1]).slice(0,2);
@@ -6039,7 +6069,7 @@ const SHCSIM = (() => {
     const W = o.width||60, depth = o.depth||22, t0 = Date.now(), lim = o.ms||1e9;
     let beam = [norm_({...clone(s0), f:s0.f.map(p=>p.id?p:{...p,id:++PID}), log:null, n:0, mu:0, ft:null, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], win = null;
     const seen = new Set(), ends = new Map();
-    const note = s => { if (s.pact) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")).sort().join(); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
+    const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join(); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
     const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = infinite(s); if (!inf) return false; const ou = outlet(s,inf); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
@@ -6071,7 +6101,21 @@ const SHCSIM = (() => {
   const dropWorst = h => { const w = worst({...blank(),h},()=>true) || h[0]; h.splice(h.indexOf(w),1); return w; };
   // Reescribe una solución como se juega: cada paso dice con qué se paga y solo gira lo que usa
   const KS = ["g","c","r","cr"], VOL = SCALE;
-  function explain(end){
+  // Baja la tierra antes que todo lo demás, si el resto de la jugada sigue funcionando igual
+  const LRANK = [CR,"Forest",YAV,"Ancient Tomb",...FETCH,"Gemstone Caverns","Hickory Woodlot","Talon Gates of Madara","Emergence Zone",DA,"City of Traitors"];
+  function landFirst(end){
+    const ch = []; for (let x=end; x; x=x.par) ch.unshift(x); const root = ch[0]; if (!root.init || root.land || (root.etb&&root.etb.length)) return null;
+    const L = ch.slice(1).map(x=>x.at||""), i = L.findIndex(t=>/^Baja /.test(t)), won = !!infinite(end); if (i===0 || !L.length) return null;
+    const nmL = t => t.slice(5).replace(/ y busca .*| como tierra.*/,""), rest = i>0 ? L.filter((_,j)=>j!==i) : L;
+    const go = (x,l) => { if (!l.length) return x.etb && x.etb[0]===BC && x.etb.length===1 ? expand(x)[0] : x; for (const c of expand(x)) { const p = []; for (let y=c; y && y!==x; y=y.par) p.unshift(y.at||""); if (p.length<=l.length && p.every((t,j)=>t===l[j])) { const r = go(c,l.slice(p.length)); if (r) return r; } } return x.etb && x.etb[0]===BC ? go(expand(x)[0],l) : null; };
+    let first = expand(root).filter(c => /^Baja /.test(c.at||"") && c.par===root);
+    if (i>0) { if (!root.h.some(c=>sh(c)===nmL(L[i])||c===nmL(L[i]))) return null; first = first.filter(c=>c.at===L[i]); }
+    else { const rk = c => { const n = nmL(c.at), k = LRANK.findIndex(q=>q===n||sh(q)===n); return k<0?-1:k+(/busca Dryad/.test(c.at)?.5:0); }; first = first.filter(c=>rk(c)>=0).sort((a,b)=>rk(a)-rk(b)); }
+    for (const c of first) { const r = go(c,rest); if (r && (!won || infinite(r))) return r; }
+    return null;
+  }
+  const explain = end => { const a = landFirst(end); return (a && explain_(a)) || explain_(end); };
+  function explain_(end){
     const ch = []; for (let x=end; x; x=x.par) ch.unshift(x);
     const root = ch[0]; if (!root.init) return null;
     const srcs = [], fl = [], out_ = []; let bad = false;
@@ -6120,6 +6164,7 @@ const SHCSIM = (() => {
     srcs.forEach((q,ix) => { if (q.on || q.conv) return; const lastFor = !srcs.slice(ix+1).some(z=>z.id===q.id && q.id>0); if (!lastFor) return;
       if (q.c==="Elvish Spirit Guide") { const e = st.ex.indexOf(q.c); if (e>=0) { st.ex.splice(e,1); st.h.push(q.c); } return; }
       if (q.c==="Lotus Petal") { const e = st.gy.indexOf(q.c); if (e>=0) { st.gy.splice(e,1); st.f.push({c:q.c,id:q.id,t:0,s:0,u:0,v:0}); un.push(sh(q.c)); } return; }
+      if (q.c==="Hickory Woodlot" && !st.f.some(p=>p.id===q.id)) { const e = st.gy.indexOf(q.c); if (e>=0) { st.gy.splice(e,1); st.f.push({c:q.c,id:q.id,t:0,s:0,u:0,v:1}); un.push(sh(q.c)); } return; }
       const k = st.f.findIndex(p=>p.id===q.id); if (k>=0 && st.f[k].t) { st.f[k] = {...st.f[k], t:0, v:q.c==="Hickory Woodlot"?(st.f[k].v||0)+1:st.f[k].v}; un.push(sh(q.c)); } });
     const L = {g:0,c:0,r:0,cr:0}; fl.forEach(f=>L[f.k]++); Object.assign(st, L);
     return {steps:out_, s:st, unused:un, left:L, init:root.init[0]+root.init[1]};
@@ -6177,7 +6222,7 @@ const SHCSIM = (() => {
     const cs = x.f.filter(p=>isC(p.c));
     if (how==="shang") { const p = has(x,SHC); if (!p) return null; die(p); }
     else if (how==="best") { const p = cs.filter(p=>p.c!==SHC&&p.c!==TOK).sort((a,b)=>val(b.c)-val(a.c))[0]; if (!p) return null; nm = sh(p.c); die(p); }
-    else { if (!cs.length) return null; cs.forEach(die); x.eb = 0; }
+    else { if (!cs.length) return null; cs.forEach(die); x.f = x.f.map(p=>p.e?{...p,e:0,t:1}:p); }
     x.log = null; x.n = 0; return {s:x, nm}; }
   return {WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, goldfish, blank, untap, draw, steps, setHate:h=>{H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
 })();
@@ -6202,9 +6247,10 @@ const pregHTML = () => PREG.length ? `<p class="xtra"><b>Antes de empezar</b> (s
 function shcState(){
   const z = Z(), s = SHCSIM.blank(), tf = tapFlags(), m = parseMana(S.mana), mine = S.active===S.seat;
   s.h = z.hand.filter(c=>SHC_DATA[c]); s.gy = z.grave.slice(); s.ex = z.exile.slice(); s.top = (z.top||[])[0]||null; s.not = (z.top||[]).slice(1);
-  s.f = z.field.filter(c=>SHC_DATA[c]||c===SHC).map((c,i) => ({c, t:tf[z.field.indexOf(c)]?1:0, s:0, u:0, v:c==="Yisan, the Wanderer Bard"?(z.verse||0):c==="Joraga Treespeaker"?1:c==="Gemstone Caverns"?(z.luck?1:0):0}));
+  s.f = z.field.filter(c=>SHC_DATA[c]||c===SHC).map((c,i) => ({c, t:tf[z.field.indexOf(c)]?1:0, s:0, u:0, v:c==="Yisan, the Wanderer Bard"?(z.verse||0):c==="Joraga Treespeaker"?1:c==="Gemstone Caverns"?(z.luck?1:0):c==="Hickory Woodlot"?(z.hick||2):0}));
   const left = {}; tappedL().forEach(c=>left[c]=(left[c]||0)+1); s.f.forEach(p => { p.t = left[p.c] ? (left[p.c]--, 1) : 0; });
   for (let i=0;i<(TK().creature||0);i++) s.f.push({c:SHCSIM.TOK, t:1, s:0, u:0, v:0});
+  ebOf(z).forEach(e => { const p = s.f.find(q=>q.c===e.c&&!q.e&&!!q.t===!!e.t) || s.f.find(q=>q.c===e.c&&!q.e); if (p) p.e = 1; });
   s.cmd = ZONES.some(zn => z[zn].includes(SHC)) ? 0 : 1; s.tax = ((S.tax||{}).shangchi)||0;
   s.g = COLORS.reduce((a,c)=>a+(m[c]||0),0); s.c = (m.C||0)+(m.gen||0); s.land = S.landed ? 1 : 0;
   const pre = y => pregame(y, q => { const h = q.h.slice(); return SHCSIM.dropWorst(h); }, c=>(SHC_DATA[c]||[])[0]==="l");
@@ -6289,6 +6335,7 @@ function seqApply(){
   z.hand = s.h.slice(); z.field = f.map(p=>p.c); z.grave = s.gy.slice(); z.exile = s.ex.slice(); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
   z.tapped = f.filter(p=>p.t).map(p=>p.c); if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true; TK().creature = s.f.length - f.length;
   const y = f.find(p=>p.c==="Yisan, the Wanderer Bard"); z.verse = y ? y.v : 0;
+  z.eb = f.filter(p=>p.e).map(p=>({c:p.c,t:p.t?1:0})); const hk = f.find(p=>p.c==="Hickory Woodlot"); z.hick = hk ? hk.v||2 : 2;
   S.mana = manaToStr({G:s.g, C:s.c}); S.landed = !!s.land; renderMana(); renderSteps(); renderCards(); update();
 }
 function seqText(){
@@ -6632,13 +6679,20 @@ function dCompute(run){
 const DCN = {W:"blanco",U:"azul",B:"negro",R:"rojo",G:"verde",X:"de cualquier color",C:"incoloro"};
 const dLi = x => `<li><b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${Object.keys(x.left).length?`<span class="pay fl">Te queda flotando: ${Object.entries(x.left).map(([k,n])=>`${n} ${DCN[k]||k}`).join(", ")}</span>`:""}</li>`;
 const dName = c => { const p = DSIM.steps(c.s).filter(x=>!/^Baja /.test(x.t)).map(x=>x.t.replace(/^Lanza (a )?/,"").replace(/^(.*?): (.*) (al tope|a la mano|al cementerio)$/,"$1 por $2")); return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"") : "Solo tierra o pasar"; };
+// La tierra va primero; si la línea ganadora no la usa y sigue en la mano, igual conviene bajarla
+function dLand(st, s0, end, win){
+  if (!s0 || s0.land || s0.f.some(p=>p.c==="City of Traitors")) return st; const i = st.findIndex(x=>/^Baja /.test(x.t));
+  if (i>0 && s0.h.some(c=>st[i].t.startsWith("Baja "+c))) return [{...st[i], left:{}}, ...st.slice(0,i), ...st.slice(i+1)];
+  if (i<0 && win && end) { const l = end.h.filter(c=>DTYPE(c)==="l" && s0.h.includes(c) && !["City of Traitors","Boseiju, Who Endures","Otawara, Soaring City"].includes(c))[0]; if (l) return [{t:`Baja ${l}`, pay:[], left:{}}, ...st]; }
+  return st;
+}
 function dRender(pending){
   const q = DSEQ, box = $("#seq"); if (!q) return; box.style.opacity = ""; const when = q.mine?"este turno":"en tu próximo turno", P = x=>Math.round(100*x)+"%"; let h = "";
   const extra = pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
-  if (q.win) { const st = DSIM.all(q.win), pr = DSIM.protLeft(q.win.s);
+  if (q.win) { const st = dLand(DSIM.all(q.win), q.s0, q.win.s, true), pr = DSIM.protLeft(q.win.s);
     h = `<div class="seqbox win"><b class="st">✓ Puedes ganar ${when}</b>${extra}<ol>${st.map(dLi).join("")}<li><b>${esc(q.win.t)}</b></li></ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}${q.win.pre?", además de Silence":""}.${!pr.length&&!q.win.pre?" Si alguien tiene maná azul abierto, piensa si te conviene esperar.":""}</p>`;
     const tb = $("#tb-best"); if (tb) { tb.className = "tb-best go"; tb.textContent = `✓ Puedes ganar ${when}: ${st.length+1} pasos`; } }
-  else { const c = q.cur, st = DSIM.steps(c.s), un = c.s.f.filter(p=>!p.t && (DTYPE(p.c)==="l"||["Sol Ring","Mana Vault","Arcane Signet","Fellwar Stone","Lotus Petal","Chrome Mox","Mox Diamond","Mox Opal","Mox Amber","Grim Monolith"].includes(p.c))).map(p=>DSIM.sh(p.c)), o = q.opts && q.opts.slice(0,3), ix = o?o.indexOf(c):0;
+  else { const c = q.cur, st = dLand(DSIM.steps(c.s), q.s0), un = c.s.f.filter(p=>!p.t && (DTYPE(p.c)==="l"||["Sol Ring","Mana Vault","Arcane Signet","Fellwar Stone","Lotus Petal","Chrome Mox","Mox Diamond","Mox Opal","Mox Amber","Grim Monolith"].includes(p.c))).map(p=>DSIM.sh(p.c)), o = q.opts && q.opts.slice(0,3), ix = o?o.indexOf(c):0;
     h = `<div class="seqbox"><b class="st">${st.length?`${ix>0?`Opción ${ix+1}`:"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${st.length?`<ol>${st.map(dLi).join("")}</ol>`:""}${un.length?`<p class="small">Te quedan sin girar: ${esc(un.join(", "))}.</p>`:""}`;
     if (pending) h += `<p class="small">Comparando con otras formas de jugar el turno…</p>`;
     else { if (c.p0||c.nx) h += `<p>${c.adn?"Después de resolver Ad Nauseam":"Con lo que robes"}, ganas <b>este mismo turno ≈${P(c.p0)}</b> de las veces${c.pp0?` (${P(c.pp0)} con protección)`:""}. ${c.adn?`Contando también tu turno siguiente: <b>≈${P(c.nx)}</b>. Revela hasta quedar cerca de 10 vidas; si no ganas hoy, tienes que sobrevivir una vuelta con poca vida.`:"Agrega a tu mano lo que robes y te recalculo."}</p>`;
