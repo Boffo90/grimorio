@@ -5833,13 +5833,16 @@ const SHCSIM = (() => {
     if (s.g < gen) return false; s.g -= gen; return true;
   }
   const total = (s,kind) => s.g + s.c + (kind==="cre"?s.cr:0) + (kind==="abi"?s.r:0);
-  const enter = (s,c,x={}) => { s.f.push({c, id:++PID, t:H.blind&&isC(c)?1:0, s:1, u:0, v:0, ...x}); if (c===BC && !H.torpor && s.f.some(p=>!p.e && (isL(p.c)||p.l))) s.etb = (s.etb||[]).concat(BC); };
+  const enter = (s,c,x={}) => { s.f.push({c, id:++PID, t:H.blind&&isC(c)?1:0, s:1, u:0, v:0, ...x}); if (c===BC && !H.torpor && s.f.some(p=>!p.e && (isL(p.c)||p.l))) s.etb = (s.etb||[]).concat(BC); if (c===HB && !H.torpor && !H.agent) s.etb = (s.etb||[]).concat(HB); };
   // Entra sin lanzarse (tutor al campo): deja pendiente su habilidad de entrada
   const put = (s,c) => { enter(s,c); if (!H.torpor && [SP,BEL,MYC,EW].includes(c)) s.etb = (s.etb||[]).concat(c); };
   const rmH = (s,c) => { const i = s.h.indexOf(c); if (i<0) return false; s.h.splice(i,1); return true; };
   const worst = (s, pred, not) => { let b=null, bv=99; for (const c of s.h) if (c!==not && pred(c)) { let v = val(c); if (cnt(s.h,c)>1) v -= .5; if (isL(c) && c!==CR && !s.land && s.h.filter(isL).length===1) v += 4; if (v<bv) { bv=v; b=c; } } return b; };
   const targets = (s,pred) => H.agent ? [] : K.filter(c => inLib(s,c) && pred(c));
   const bf = () => !H.nobf;
+  // Elfos que puede buscar Elvish Harbinger, los mejores primero
+  const elves = s => { if (H.agent) return []; let v = 0; return [...new Set(DECK())].filter(c=>D(c)[0]==="c" && isElf(c) && inLib(s,c)).sort((a,b)=>val(b)-val(a)).filter(c => !["Llanowar Elves","Elvish Mystic","Fyndhorn Elves"].includes(c) || !v++); };
+  const ELFTX = "Elvish Harbinger entra: pon un elfo al tope";
   // Para Yisan sirve cualquier criatura del verso, no solo las piezas de siempre
   let ALLC = null;
   const yTargets = (s,v) => { if (H.agent) return []; ALLC = ALLC || [...new Set(DECK())].filter(c=>D(c)[0]==="c"&&!K.includes(c)&&c!=="Elvish Spirit Guide"); const r = targets(s,y=>y!==DA&&D(y)[1]===v); let el = 0;
@@ -5921,7 +5924,7 @@ const SHCSIM = (() => {
     let t=0; for (const c of TUT) { if (s.h.includes(c)) t += 1.1*WT.ht; const p = has(s,c); if (p) t += (c===SP? .4 : (nextTurn||!p.t) ? 2.2 : 1.2); }
     return best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + s.h.length*WT.h - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
   }
-  const key = s => s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
+  const key = s => s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.tp?"~":"") + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
 
   function expand(s){
     const res = [];
@@ -5932,6 +5935,9 @@ const SHCSIM = (() => {
         const ls = s.f.filter(p=>!p.e&&(isL(p.c)||p.l)&&p.c!==DA).sort((a,b)=>rk(a)-rk(b)).filter(p=>{ const k = p.c+(p.t?1:0); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0,4);
         for (const p of ls) go(`Badgermole Cub hace earthbend a ${sh(p.c)}${p.t?"":" sin girar"}`, x => { pop(x); setP(x,p,{e:1}); });
         if (!ls.length) go(null, x => { pop(x); }); return res; }
+      if (c===HB) { const es = elves(s);
+        if (s.f.some(p=>p.c===ELA) || s.h.includes(ELA)) for (const t of es) go(`${nm}: ${sh(t)} al tope`, x => { pop(x); x.top = t; x.not = []; x.tp = 0; });
+        else if (es.length) go(ELFTX, x => { pop(x); x.top = null; x.not = []; x.tp = 1; }); }
       if (c===SP && s.h.length) for (const t of targets(s,()=>true)) go(x=>`${nm}: descarta ${sh(x._d)} y busca ${sh(t)}`, x => { pop(x); const w = worst(x,()=>true); x._d = w; rmH(x,w); x.gy.push(w); x.h.push(t); });
       if (c===BEL && bf()) for (const t of targets(s, y=>green(y)&&D(y)[1]<=3&&!LEGEND.includes(y)&&y!==DA)) go(`${nm}: pone ${sh(t)}`, x => { pop(x); put(x,t); });
       if (c===MYC && !H.agent && inLib(s,CR)) go(`${nm}: busca Gaea's Cradle`, x => { pop(x); enter(x,CR); });
@@ -5979,7 +5985,6 @@ const SHCSIM = (() => {
       if (c==="Chrome Mox") { const im = worst(s, y=>green(y)&&!isL(y)&&D(y)[0]!=="a", c); if (im) go(`Chrome Mox exiliando ${sh(im)}`, x => { if (base(x)===false) return false; rmH(x,im); x.ex.push(im); }); continue; }
       if (c===SP && !H.torpor) { let any=false; for (const t of targets(s,()=>true)) { any=true; go(x=>`${nm}: descarta ${sh(x._d)} y busca ${sh(t)}`, x => { if (base(x)===false) return false; const d = worst(x,()=>true); if (!d) return false; x._d=d; rmH(x,d); x.gy.push(d); x.h.push(t); }); } if (s.h.length<2 || !any) go(nm, base); continue; }
       if (c===BEL && !H.torpor && bf()) { for (const t of targets(s, y=>green(y)&&D(y)[1]<=3&&!LEGEND.includes(y)&&y!==DA)) go(`${nm} y pone ${sh(t)}`, x => { if (base(x)===false) return false; put(x,t); }); continue; }
-      if (c===HB && !H.torpor && el) { for (const t of targets(s, isElf)) go(`${nm}: ${sh(t)} al tope`, x => { if (base(x)===false) return false; x.top = t; }); continue; }
       if (c===MYC && !H.agent && inLib(s,CR)) { go(`${nm}: busca Gaea's Cradle`, x => { if (base(x)===false) return false; enter(x,CR); }); continue; }
       if (c===EW && !H.torpor) { const g = [...new Set(s.gy)].sort((a,b)=>val(b)-val(a)).slice(0,3); for (const t of g) go(`${nm}: recupera ${sh(t)}`, x => { if (base(x)===false) return false; x.gy.splice(x.gy.indexOf(t),1); x.h.push(t); }); continue; }
       go(nm, base);
@@ -6069,7 +6074,7 @@ const SHCSIM = (() => {
   // ¿Qué tutor usa un paso y qué carta trae?
   const TUTS = [YI,FS,SUR,SP,"Chord of Calling","Green Sun's Zenith","Worldly Tutor","Summoner's Pact","Natural Order","Eldritch Evolution","Nature's Rhythm","Celestial Reunion","Shared Summons","Archdruid's Charm","Invasion of Ikoria",FIN,MO,SKP,BEL,"Crop Rotation","Sylvan Scrying",MYC];
   function tutorOf(t){
-    if (!t || /y mantén prioridad|^Con la activación/.test(t) || / endereza | devuelve |: devuelve /.test(t) || !/(pone|busca|a la mano|al tope|Gaea's Cradle)/.test(t)) return null;
+    if (!t || t===ELFTX || /y mantén prioridad|^Con la activación/.test(t) || / endereza | devuelve |: devuelve /.test(t) || !/(pone|busca|a la mano|al tope|Gaea's Cradle)/.test(t)) return null;
     const x = t.startsWith("Lanza ") ? t.slice(6) : t, m = /^Marvin \(copia a ([^)]+)\)/.exec(x), nm = m ? m[1] : x;
     const T = TUTS.find(c => nm.startsWith(sh(c))); if (!T || (t.startsWith("Lanza ") && ![SP,BEL,MYC].includes(T))) return null;
     const g = /(?:pone|busca) ([^:]+?)$/.exec(x) || /: ([^:]+?)(?: a la mano| al tope| al campo girada)?$/.exec(x);
@@ -6081,7 +6086,7 @@ const SHCSIM = (() => {
     const W = o.width||60, depth = o.depth||22, t0 = Date.now(), lim = o.ms||1e9;
     let beam = [norm_({...clone(s0), f:s0.f.map(p=>p.id?p:{...p,id:++PID}), log:null, n:0, mu:0, ft:null, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], win = null;
     const seen = new Set(), ends = new Map();
-    const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join(); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
+    const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+"|"+(s.top||"")+(s.tp?"~":""); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
     const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = infinite(s); if (!inf || (o.inst && !["1","4"].includes(inf.id))) return false; const ou = outlet(s,inf); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
@@ -6100,7 +6105,7 @@ const SHCSIM = (() => {
   const shuf = (a,rnd) => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   function untap(s){ const x = clone(s); x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.etb=null; x.land=0; x.sp=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
   function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>p.c),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
-  function draw(s, rnd){ if (s.top) { s.h.push(s.top); s.top=null; return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
+  function draw(s, rnd){ if (s.tp) { s.tp = 0; const es = elves(s); s.top = es.slice(0,5).find(t=>turn(withCard(s,t),{width:10,depth:16}).win) || es[0] || null; } if (s.top) { s.h.push(s.top); s.top=null; return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
   // Juega una mano inicial en solitario; devuelve turno del maná infinito (o 9) y turno de Shang-Chi
   function goldfish(hand, seat, o={}){
     H = o.hate || {}; const rnd = o.rnd||Math.random; let s = blank(); s.h = hand.slice(); let sc = 9;
@@ -6185,18 +6190,28 @@ const SHCSIM = (() => {
   const rng = seed => { let a = seed|0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; };
   function planner(ends, o={}){
     const M = o.sample||14, N2 = o.n2||40, base = (Math.random()*1e9)|0;
-    const C = ends.slice(0,o.wide||18).map(e => { const x = explain(e.s); return {ex:x, s:x?x.s:e.s, raw:e.s, e:e.e, p0:0, w:0, n:0, p1:null, p2:null, r2:null, outs:[], L:lib(e.s)}; });
+    const gs = new Map(); ends.forEach(e => { const k = e.s.h.slice().sort().join()+"|"+e.s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+(e.s.tp?"~":e.s.top?"^":""); if (gs.has(k)) gs.get(k).push(e); else gs.set(k,[e]); });
+    const C = [...gs.values()].slice(0,o.wide||18).map(g => { const e = g[0]; const x = explain(e.s); return {ex:x, s:x?x.s:e.s, raw:e.s, e:e.e, p0:0, w:0, n:0, p1:null, p2:null, r2:null, outs:[], L:e.s.tp||g.length>1?[["",1]]:lib(e.s), T:e.s.tp ? elves(e.s).map(t=>({t})) : g.length>1 ? g.map(q=>({t:q.s.top,e:q})) : null}; });
     const P = {C, hz:2, stage:1, done:false, best:C[0], jobs:[]}, us = Array.from({length:M},(_,i)=>(i+Math.random())/M), E0 = Math.max(...C.map(c=>c.e));
     const win1 = (c,card,w) => !!turn(withCard(c.u,card), {width:w, depth:20}).win;
-    C.forEach(c => P.jobs.push(() => { c.free = !!turn(c.u,{width:110,depth:28,ms:400}).win; }));
-    C.forEach(c => { c.u = untap(c.s); const tot = c.L.reduce((a,x)=>a+x[1],0), srt = c.L.slice().sort((a,b)=>a[0]<b[0]?-1:1); let k = 0;
+    // Cartas que un tutor deja al tope (Elvish Harbinger, Worldly Tutor): prueba cada una y se queda con la mejor
+    const bare = s => ({...untap(s), top:null, tp:0});
+    const tryT = (c,q,w,full) => { const op = {width:w,depth:w>40?26:20}, r = turn(withCard(c.u0,q.t),op); q.win = !!r.win; q.v = (r.win ? 1000+(r.win.ou?50:0) : r.ends[0].e) + val(q.t)*.1; if (full && r.win) { const h = hurt(c.s,"shang"); if (h && turn(withCard(bare(h.s),q.t),op).win) q.v += 500; } };
+    const setT = c => { const l = c.T.slice().sort((a,b)=>(b.v??val(b.t)-1e3)-(a.v??val(a.t)-1e3)), b = l[0]; if (!b) return;
+      if (b.e) { const x = explain(b.e.s); c.ex = x; c.s = x?x.s:b.e.s; c.raw = b.e.s; }
+      else { c.s = {...c.s, top:b.t, tp:0, not:[]}; c.raw = {...c.raw, top:b.t, tp:0, not:[]}; if (c.ex) c.ex = {...c.ex, s:c.s, steps:c.ex.steps.map(y=>/^Elvish Harbinger entra:/.test(y.t)?{...y,t:`Elvish Harbinger entra: busca ${sh(b.t)} y déjalo al tope`}:y)}; }
+      c.tops = l.filter(q=>q.win).map(q=>q.t); c.topOk = !!b.win; c.u = untap(c.s); c.L = [[b.t,1]]; c.set = 1; };
+    C.forEach(c => { if (!c.T) return; c.u0 = bare(c.s); c.T.forEach(q => P.jobs.push(() => { if (!c.hit) { tryT(c,q,14); c.hit = q.win; } })); P.jobs.push(() => { setT(c); c.p0 = c.hit?1:0; }); });
+    C.forEach(c => { if (!c.T) P.jobs.push(() => { c.free = !!turn(c.u,{width:110,depth:28,ms:400}).win; }); });
+    C.forEach(c => { if (c.T) return; c.u = untap(c.s); const tot = c.L.reduce((a,x)=>a+x[1],0), srt = c.L.slice().sort((a,b)=>a[0]<b[0]?-1:1); let k = 0;
       us.forEach(u => P.jobs.push(() => { let t = u*tot, card = srt[srt.length-1][0]; for (const [x,n] of srt) { if (t<n) { card = x; break; } t -= n; } if (c.free || win1(c,card,14)) k++; c.p0 = k/M; })); });
     const two = (st,i) => { const r = rng(base+i*977); let x = st; for (let t=0;t<P.hz;t++) { x = untap(x); draw(x,r); const q = turn(x,{width:12,depth:16}); if (q.win) return 1; x = q.ends[0].s; } return 0; };
     const val2 = c => c.p2===null ? c.p1 : .45*c.p1 + .35*c.p2 + .2*c.r2;
     P.step = () => {
       if (P.done) return; if (P.jobs.length) { P.jobs.shift()(); return; }
-      if (P.stage===1) { { const sg = new Set(); P.C = C.sort((a,b)=>(b.p0-.02*(E0-b.e))-(a.p0-.02*(E0-a.e))).filter(c => { const k = c.s.f.map(p=>p.c).filter(x=>!isL(x)||x===CR).concat("|",c.s.h.filter(x=>!isL(x)||x===CR)).sort().join(); if (sg.has(k)) return false; sg.add(k); return true; }).slice(0,5); } P.best = P.C[0]; P.stage = 2;
-        P.C.forEach(c => c.L.forEach(([card,n]) => P.jobs.push(() => { if (c.free || win1(c,card,18)) { c.w += n; c.outs.push([card,n]); } c.n += n; }))); return; }
+      if (P.stage===1) { { const sg = new Set(); P.C = C.sort((a,b)=>(b.p0-.02*(E0-b.e))-(a.p0-.02*(E0-a.e))).filter(c => { const k = c.s.f.map(p=>p.c).filter(x=>!isL(x)||x===CR).concat("|"+(c.T?"T":c.s.top||""),c.s.h.filter(x=>!isL(x)||x===CR)).sort().join(); if (sg.has(k)) return false; sg.add(k); return true; }).slice(0,5); } P.best = P.C[0]; P.stage = 2;
+        P.C.forEach(c => { if (!c.T) return; c.T.forEach(q => P.jobs.push(() => tryT(c,q,60,true))); P.jobs.push(() => { setT(c); c.n = 1; c.w = c.topOk?1:0; c.outs = c.topOk?[c.L[0]]:[]; }); });
+        P.C.forEach(c => c.T || c.L.forEach(([card,n]) => P.jobs.push(() => { if (c.free || win1(c,card,18)) { c.w += n; c.outs.push([card,n]); } c.n += n; }))); return; }
       if (P.stage===2) { P.C.forEach(c=>c.p1=c.w/Math.max(1,c.n)); P.C.sort((a,b)=>b.p1-a.p1||b.e-a.e); P.C = P.C.slice(0,3); if (P.C[0].p1 < .08) P.hz = 3; P.best = P.C[0]; P.stage = 3;
         P.C.forEach(c => { const h = hurt(c.s,"shang"); c.a=c.b=c.na=c.nb=0; for (let i=0;i<N2;i++) { P.jobs.push(() => { c.a += two(c.s,i); c.na++; }); P.jobs.push(() => { c.b += h ? two(h.s,i) : two(c.s,i+5000); c.nb++; }); } c.hasS = !!h; });
         const q = P.jobs, per = q.length/P.C.length, mix = []; for (let i=0;i<per;i++) P.C.forEach((_,k)=>mix.push(q[k*per+i])); P.jobs = mix; return; }
@@ -6204,6 +6219,7 @@ const SHCSIM = (() => {
     };
     // cierra con lo calculado hasta ahora
     P.finish = () => {
+      P.C.forEach(c => { if (c.T && !c.set) setT(c); });
       P.C.forEach(c => { const tot = c.L.reduce((a,x)=>a+x[1],0); if (c.p1===null) c.p1 = c.n>=tot ? c.w/Math.max(1,c.n) : c.p0; c.exact = c.n>=tot; if (c.na>=8 && c.nb>=8) { c.p2_ = c.a/c.na; c.r2_ = c.b/c.nb; } });
       if (P.C.some(c=>c.p2_===undefined)) P.C.forEach(c=>delete c.p2_);
       P.C.forEach(c=>{ if (c.p2_!==undefined) { c.p2 = Math.max(c.p1,c.p2_); c.r2 = c.r2_; } c.v = val2(c) - .004*(E0-c.e); }); P.C.sort((a,b)=>b.v-a.v); P.best = P.C[0]; P.done = true;
@@ -6341,7 +6357,7 @@ const fmtLeft = l => [l.g?`${l.g} verde`:"", l.c?`${l.c} incoloro`:"", l.r?`${l.
 function stepLi(x){ return `<li>${x.pre?`<span class="pay">Antes gira ${esc(x.pre)}: después ya no podrás usarlo.</span>`:""}<b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${fmtLeft(x.left)?`<span class="pay fl">Te queda flotando: ${esc(fmtLeft(x.left))}</span>`:""}</li>`; }
 const stepTx = x => `${x.pre?`(antes gira ${x.pre}) `:""}${x.t}${x.pay.length?` [paga con ${x.pay.join(" + ")}]`:""}`;
 function solLi(raw){ const e = SHCSIM.explain(raw); return e ? e.steps.map(stepLi).join("") : SHCSIM.steps(raw).map(x=>`<li>${esc(x)}</li>`).join(""); }
-const seqName = c => { const p = (c.ex?c.ex.steps:[]).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"") : "Solo tierra o pasar"; };
+const seqName = c => { const p = (c.ex?c.ex.steps:[]).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
 function seqRender(pending){
   const box = $("#seq"); box.style.opacity = "";
   const q = SEQ, ex = q.ex, n = ex ? ex.steps.length : SHCSIM.steps(q.raw||q.pick).length, ht = seqHateTxt(q.hate), when = q.mine ? "este turno" : "en tu próximo turno", P = x => Math.round(100*x)+"%";
@@ -6357,6 +6373,8 @@ function seqRender(pending){
     else if (q.hate.totem) h += `<p>Con Cursed Totem o Linvala en mesa no hay combo: sácalo primero.</p>`;
     else {
       h += `<p>Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`) : `≈${q.pct}%`}</b>.${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> si te matan a Shang-Chi`:""}.` : ""}</p>`;
+      if (c && c.T && c.tops && c.tops.length>1) h += `<p class="small">También te dan maná infinito el próximo turno: ${esc(c.tops.filter(t=>t!==c.s.top).slice(0,8).map(SHCSIM.sh).join(", "))}.${c.tops.length>9?" Y otras.":""}</p>`;
+      else if (c && c.T && c.tops && !c.tops.length) h += `<p class="small">Ninguna carta al tope alcanza por sí sola el próximo turno; esta es la que mejor te deja.</p>`;
       if (o) { const d = (a,b) => Math.round(100*(a-b)), b0 = o[0]; let w = ""; if (ix===0 && o[1] && b0.p2!==null) { const alt = o.slice(1); if (alt.every(x=>x.p1<=b0.p1+.005)) w = b0.p1>.005 ? "Es la que más chances te da el turno siguiente." : `Ninguna llega el turno siguiente; esta rinde más a ${q.hz} turnos.`; else { const x = alt.reduce((m,y)=>y.p1>m.p1?y:m); w = `Da ${d(x.p1,b0.p1)} puntos menos el turno siguiente que la opción ${o.indexOf(x)+1}, pero ${b0.r2>x.r2+.02?`aguanta mejor una remoción (${P(b0.r2)} contra ${P(x.r2)})`:`rinde más a ${q.hz} turnos`}.`; } }
         h += (w?`<p class="small">${w}</p>`:"") + `<div class="sopts"><span class="small">Compara:</span>${o.map((x,i)=>`<button type="button" class="sopt" data-o="${i}" aria-pressed="${x===c}"><b>${i+1}. ${esc(seqName(x))}</b><span>Próximo ${P(x.p1)}${x.p2!==null?` · en ${q.hz} ${P(x.p2)}${x.hasS?` · sin Shang-Chi ${P(x.r2)}`:""}`:""}</span></button>`).join("")}</div>`; }
       h += `<p class="small">Sin contar interacción rival, salvo donde lo dice. A ${q.hz||"dos"} turnos es aproximado (±15 puntos).${q.done&&!q.fine?" Afinando los porcentajes…":""}</p>`;
