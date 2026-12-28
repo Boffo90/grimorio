@@ -5779,7 +5779,7 @@ const SHCSIM = (() => {
   const ENG = {[CD]:5,[PT]:4,[EA]:5,[WC]:6,[KA]:6,[FR]:4}; // costo de rebotar + relanzar
   const POW4 = [SAB,"Yeva, Nature's Herald",BEL,"Regal Force","Chancellor of the Tangle",ASH];
   const FIX = {"Llanowar Elves":1,"Elvish Mystic":1,"Fyndhorn Elves":1,"Birds of Paradise":1,[HB]:1,[DA]:1,[TOK]:1};
-  const VAL = {[MV]:9,[PP]:8,[ASH]:8,[SAB]:8,[QR]:7,[CD]:8,[YI]:8,[FS]:8,[SP]:8,[SUR]:9,[PT]:7,[EA]:7,[CR]:9,[BC]:6,[MC]:5,[WS]:5,[KA]:5,[WC]:5,[SR]:4,[BEL]:4,[MO]:4,[SKP]:4,[DU]:5,[FIN]:9,"Chancellor of the Tangle":0,"Regal Force":1,"Generous Patron":1,"Shaman of Forgotten Ways":2,"Ulvenwald Tracker":1.5,"Collector Ouphe":1,"Chomping Changeling":1.5,"Elvish Reclaimer":2,"Dosan the Falling Leaf":2,"Allosaurus Shepherd":2,"Yeva, Nature's Herald":1.5,"Disciple of Freyalise":1.5,"Turntimber Symbiosis":1.5};
+  const VAL = {[MV]:9,[PP]:8,[ASH]:8,[SAB]:8,[QR]:7,[CD]:8,[YI]:8,[FS]:8,[SP]:8,[SUR]:9,[PT]:7,[EA]:7,[CR]:9,[BC]:6,[MC]:5,[WS]:5,[KA]:5,[WC]:5,[SR]:4,[BEL]:4,[MO]:4,[SKP]:4,[DU]:5,[FIN]:9,"Chancellor of the Tangle":0,"Regal Force":1,"Generous Patron":1,"Shaman of Forgotten Ways":2.9,"Ulvenwald Tracker":2.9,"Collector Ouphe":1,"Chomping Changeling":1.5,"Elvish Reclaimer":2,"Dosan the Falling Leaf":2,"Allosaurus Shepherd":2,"Yeva, Nature's Herald":1.5,"Disciple of Freyalise":1.5,"Turntimber Symbiosis":1.5};
   const K = [MV,PP,ASH,QR,SAB,CD,PT,EA,YI,FS,SP,BC,MC,WS,SR,SK,KA,WC,DA,BEL,MO,DU,MYC,FR,ELA];
   const D = c => SHC_DATA[c] || ["x",0,0,0,0,0];
   const sh = c => c === SHC ? "Shang-Chi" : c.split(",")[0];
@@ -5937,33 +5937,50 @@ const SHCSIM = (() => {
     }
     return null;
   }
-  // Remate con Magus of the Candelabra + Ashaya: reparte los versos que quedan entre Yisan y Marvin
-  function ladder(s){
-    const UT = "Ulvenwald Tracker", SF = "Shaman of Forgotten Ways", y = has(s,YI), m = has(s,MV), A = [{n:"Yisan",v:y.v||0}].concat(m && !off(s,m) ? [{n:"Marvin (copia a Yisan)",v:m.v||0}] : []);
-    const there = c => !!has(s,c), by = (c,k) => there(c) ? "ya" : inLib(s,c) ? A.filter(a=>a.v<k).sort((a,b)=>b.v-a.v)[0] : null, bel = !H.torpor && inLib(s,BEL) ? A.filter(a=>a.v<6).sort((a,b)=>b.v-a.v)[0] : null;
-    let t = by(UT,1), f = by(SF,3), via = null; if (!t && bel && inLib(s,UT)) via = UT; else if (!f && bel && inLib(s,SF)) via = SF;
-    const now = `Magus of the Candelabra endereza a Yisan${A[1]?" y a Marvin":""} (Ashaya los hace tierras). Llevas ${A.map(a=>`${a.v} verso${a.v===1?"":"s"} en ${a.n.split(" ")[0]}`).join(" y ")}. `;
-    if ((t || via===UT) && (f || via===SF)) { const st = [];
-      if (t && t!=="ya") st.push(`${t.n}, verso 1: ${UT}`); if (f && f!=="ya") st.push(`${f.n}${f.v<2?" sube a":","} verso 3: ${SF}`);
-      if (via) st.push(`${bel.n} sube a verso 6: Woodland Bellower, que pone a ${via}`);
-      return now+(st.length?st.join(". ")+". ":"")+`Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas. Funciona a velocidad instantánea.`; }
-    const d = inLib(s,DU) && A.find(a=>a.v<2); if (d) return now+`${d.n} sube a verso 2: Duskwatch Recruiter, que con maná infinito encuentra todas tus criaturas. Se lanzan en tu turno.`;
+  // Remate con Yisan sin límite (A: quién lo activa y sus versos): mira mesa, mano, biblioteca y cementerio, y reparte los versos que quedan
+  function finish(s, A){
+    const UT = "Ulvenwald Tracker", SF = "Shaman of Forgotten Ways", GRN = [UT,SF,EW,DU];
+    const slot = (used,k) => { const a = A.filter(a=>a.v<k && !used.includes(a.n+k)).sort((x,y)=>y.v-x.v)[0]; return a && {a,k}; };
+    // formas de traer c: [pasos, versos usados]
+    const ways = (c,used,d=0) => { if (has(s,c)) return [[[],used]]; const r = [], add = (st,u) => r.push([st,u]);
+      if (s.h.includes(c)) add([{k:9,t:`Lanza ${sh(c)}`,h:1}],used);
+      if (inLib(s,c)) { const x = slot(used,D(c)[1]); if (x) add([{a:x.a,k:x.k,t:sh(c)}],used.concat(x.a.n+x.k));
+        const y = GRN.includes(c) && !H.torpor && inLib(s,BEL) && !used.some(u=>/6$/.test(u)) && slot(used,6); if (y) add([{a:y.a,k:6,t:`Woodland Bellower, que pone a ${sh(c)}`}],used.concat(y.a.n+6)); }
+      if (s.gy.includes(c) && !H.torpor && !d && !used.includes("EW")) { if (!has(s,EW)) ways(EW,used,1).forEach(([st,u]) => add(st.map(q=>q.h?{...q,t:`Lanza Eternal Witness, que devuelve a ${sh(c)} desde tu cementerio, y lanza a ${sh(c)}`}:{...q,t:`${q.t}, que devuelve a ${sh(c)} desde tu cementerio. Lánzalo`,c:1}),u.concat("EW"))); }
+      return r; };
+    const all = []; for (const [s1,u1] of ways(UT,[])) for (const [s2,u2] of ways(SF,u1)) all.push(s1.concat(s2));
+    const nm = a => a.n, cnt_ = A.map(a=>`${a.v} verso${a.v===1?"":"s"} en ${a.n.split(" ")[0]}`).join(" y ");
+    const pre = `Llevas ${cnt_}. `;
+    if (all.length) {
+      const st = all.sort((x,y)=>x.filter(q=>q.h||q.c).length-y.filter(q=>q.h||q.c).length || x.length-y.length)[0].slice();
+      const cast = st.some(q=>q.h||q.c), free = A.reduce((m,a)=>a.v<m.v?a:m);
+      // de paso, en los versos libres
+      [["Dosan the Falling Leaf",3,"Dosan (nadie lanza hechizos en tu turno)"],[SAB,4,"Temur Sabertooth"],[ASH,5,"Ashaya, tu peleadora más grande"]].forEach(([c,k,t]) => { if (free.v<k && inLib(s,c) && !st.some(q=>q.a===free&&q.k===k)) st.push({a:free,k,t}); });
+      st.sort((x,y)=>x.k-y.k);
+      const li = st.map(q=>q.a ? `${A.length>1?nm(q.a)+", verso":"Verso"} ${q.k}: ${q.t}` : q.t), gap = st.some(q=>q.a && q.k>q.a.v+1);
+      return pre+(li.length?li.join(". ")+". ":"")+(gap?"En los versos que no nombro, trae cualquiera. ":"")+`Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas.${cast?" Hazlo en tu turno, porque hay que lanzar una criatura.":" Funciona a velocidad instantánea."}`;
+    }
+    const d = ways(DU,[])[0]; if (d) return pre+d[0].map(q=>q.a?`${nm(q.a)}, verso ${q.k}: ${q.t}`:q.t).join(". ")+". "+duTxt(s);
     return null;
+  }
+  // Qué encuentras con Duskwatch Recruiter y maná infinito
+  function duTxt(s){
+    const L = ["Ulvenwald Tracker","Shaman of Forgotten Ways",EW].filter(c=>inLib(s,c)||s.h.includes(c)||has(s,c)), TS = ["Ulvenwald Tracker","Shaman of Forgotten Ways"], G = TS.filter(c=>s.gy.includes(c)), wi = L.includes(EW) && !H.torpor, lost = TS.filter(c=>!L.includes(c) && !(G.includes(c)&&wi));
+    if (lost.length) return `Duskwatch Recruiter ({2}{G}) sin límite: encuentra todas tus criaturas. No puedes recuperar a ${lost.map(sh).join(" ni a ")}, así que no hay remate con Shaman${inLib(s,RF)||s.h.includes(RF)?": busca Regal Force y roba hasta dar con Finale of Devastation":""}.`;
+    return `Duskwatch Recruiter ({2}{G}) sin límite: encuentra todas tus criaturas${L.length?`, incluidas ${L.map(sh).join(", ")}`:""}.${G.length?` ${G.map(sh).join(" y ")} está${G.length>1?"n":""} en tu cementerio: recupéral${G.length>1?"os":"o"} con Eternal Witness${G.length>1?" y Temur Sabertooth, que la devuelve para usarla otra vez":""}.`:""}`;
   }
   // Remate disponible con maná infinito
   function outlet(s, inf){
     const inH = c => s.h.includes(c), cr1 = s.h.some(c=>D(c)[0]==="c");
     if (inH(FIN) && !H.nobf) return "Finale of Devastation con X ≥ 10: tu mesa gana +X/+X y prisa. Ataca.";
-    { const mv = has(s,MV), v0 = mv ? mv.v||0 : 0;
-      if (inf.id==="1" && has(s,YI) && !H.nobf && !H.agent && v0 && v0<6 && inLib(s,BEL) && !H.torpor && (inLib(s,DU)||inH(DU)||has(s,DU))) return `Marvin copia a Yisan y Pili-Pala lo endereza. Marvin ya tiene ${v0} verso${v0>1?"s":""}: sigue subiendo hasta 6 y trae a Woodland Bellower, que pone a Duskwatch Recruiter. Con maná infinito encuentra todas tus criaturas, incluidas Ulvenwald Tracker y Shaman of Forgotten Ways.`; }
-    if (inf.id==="1" && has(s,YI) && !(has(s,MV)||{}).v && !H.nobf && !H.agent) return "Marvin copia a Yisan (los versos se cuentan en Marvin) y Pili-Pala lo endereza. Escalera: "+[[1,"Ulvenwald Tracker"],[2,BC],[3,"Dosan the Falling Leaf"," (nadie lanza hechizos en tu turno)"],[4,SAB],[5,ASH]].map(([n,c,x])=>n+" "+(has(s,c)?"cualquiera ("+sh(c)+" ya está en mesa)":inLib(s,c)?sh(c)+(x||""):"cualquiera")).join(", ")+", 6 Woodland Bellower, que trae a Shaman of Forgotten Ways. Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas.";
-    if (has(s,DU) || inH(DU)) return "Duskwatch Recruiter ({2}{G}) sin límite: encuentra todas tus criaturas, incluidas Eternal Witness, Ulvenwald Tracker y Shaman of Forgotten Ways.";
+    if (inf.id==="1" && has(s,YI) && !H.nobf && !H.agent) { const t = finish(s,[{n:"Marvin",v:has(s,MV).v||0}]); if (t) return "Marvin copia a Yisan (los versos se cuentan en Marvin) y Pili-Pala lo endereza. "+t; }
+    if (has(s,DU) || inH(DU)) return duTxt(s);
     if (H.agent) return null;
     if (!H.torpor && has(s,SAB) && (has(s,SP)||inH(SP)) && !H.rol && s.h.length) return "Sabertooth devuelve a Formidable Speaker una y otra vez: cada entrada descarta una carta y busca una criatura. Trae a Duskwatch Recruiter y luego el resto.";
     if ((has(s,SUR) || (has(s,FS) && !has(s,FS).t)) && cr1) return "Descarta una criatura con " + (has(s,SUR)?"Survival of the Fittest":"Fauna Shaman") + " y busca a Duskwatch Recruiter: encuentra todas tus criaturas.";
     const t = ["Chord of Calling","Green Sun's Zenith","Nature's Rhythm","Celestial Reunion","Summoner's Pact","Shared Summons","Archdruid's Charm","Natural Order","Eldritch Evolution"].find(c => inH(c) && (!H.nobf || ["Summoner's Pact","Shared Summons","Archdruid's Charm","Celestial Reunion"].includes(c)));
     if (t && !(H.rol && s.sp)) return `${t}: busca a Duskwatch Recruiter y con maná infinito encuentra todas tus criaturas.`;
-    if (has(s,YI) && has(s,MC) && has(s,ASH) && !H.nobf) { const t = ladder(s); if (t) return t; }
+    if (has(s,YI) && has(s,MC) && has(s,ASH) && !H.nobf) { const m = has(s,MV), mk = m && !off(s,m), t = finish(s,[{n:"Yisan",v:has(s,YI).v||0}].concat(mk?[{n:"Marvin (copia a Yisan)",v:m.v||0}]:[])); if (t) return `Magus of the Candelabra endereza a Yisan${mk?" y a Marvin":""} (Ashaya los hace tierras). ${t}`; }
     return null;
   }
 
@@ -6496,7 +6513,7 @@ function nowStart(run){
 function nowHTML(){
   const w = SEQ.now; if (!w) return ""; const P = x => Math.round(100*x)+"%";
   return `<div class="seqbox${w.win?" win":""}"><b class="st">${w.win?"✓ Maná infinito ahora, en el turno rival":"Ahora, en el turno rival"}</b><ol>${w.ex.steps.map(stepLi).join("")}${w.win?`<li><b>${esc(w.win.inf.t)}.</b></li>`:""}</ol>`
-    + (w.win ? `<p><b>Remate:</b> ${/^(Marvin copia a Yisan|Magus of the Candelabra endereza)/.test(w.win.ou||"")?esc(w.win.ou):"asegúrate de tener uno a velocidad instantánea. Si no, espera a tu turno."}</p>` : `${w.base===1 ? "<p>Ya llegas al infinito en tu próximo turno sin esto. Hacerlo ahora adelanta la cadena, pero muestra la jugada antes.</p>" : `<p>Maná infinito en tu próximo turno: <b>${P(w.p)}</b>, contra ${P(w.base)} si no haces nada ahora.</p>`}<p class="small">Todo se puede hacer a velocidad instantánea. Lo ideal es el paso final del rival anterior a ti: enderezas enseguida y expones menos.</p>`)
+    + (w.win ? `<p><b>Remate:</b> ${/^(Marvin copia a Yisan|Magus of the Candelabra endereza).*velocidad instantánea/.test(w.win.ou||"")?esc(w.win.ou):"asegúrate de tener uno a velocidad instantánea. Si no, espera a tu turno."}</p>` : `${w.base===1 ? "<p>Ya llegas al infinito en tu próximo turno sin esto. Hacerlo ahora adelanta la cadena, pero muestra la jugada antes.</p>" : `<p>Maná infinito en tu próximo turno: <b>${P(w.p)}</b>, contra ${P(w.base)} si no haces nada ahora.</p>`}<p class="small">Todo se puede hacer a velocidad instantánea. Lo ideal es el paso final del rival anterior a ti: enderezas enseguida y expones menos.</p>`)
     + `<div class="row"><button type="button" class="btn sm" id="now-apply">Hecho: pasar a mi mesa</button></div></div>`;
 }
 function seqSet(c){ SEQ.cur = c; SEQ.pick = c.s; SEQ.ex = c.ex; SEQ.raw = c.raw; if (c.p1!==null && c.p1!==undefined) { SEQ.pct = Math.round(100*c.p1); SEQ.odds = c.exact!==false && c.n ? {w:c.w, n:c.n, outs:c.outs} : null; } }
