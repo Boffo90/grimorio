@@ -6345,8 +6345,8 @@ const SHCSIM = (() => {
       if (bad || i>stop) return; const evs = x.ev||[];
       if (i===0) { evs.forEach(e=>e.k==="tap"&&addTap(e,0)); return; }
       const A = evs.slice(0,x.evN), B = evs.slice(x.evN);
-      if (isTap(x)) { A.forEach(e => { if (e.k==="tap") addTap(e,i); else if (e.k==="conv") { const us = []; const before = new Set(srcs.filter(q=>q.on)); for (let j=0;j<e.n;j++) take("r",i,us); const via = [...new Set(us)].filter(q=>q.c!=="extra" && !before.has(q)); via.forEach(q=>q.on=2);
-          srcs.push({id:-1, c:[...new Set(us.map(q=>sh(q.c)))].join(" y ")+" con Orochi Leafcaller", u:Array(e.n).fill("g"), on:0, i, via, w:via.map(q=>q.w).filter(Boolean).join(". "), conv:1}); } }); B.forEach(e=>e.k==="tap"&&addTap(e,i)); return; }
+      if (isTap(x)) { A.forEach(e => { if (e.k==="tap") addTap(e,i); else if (e.k==="conv") { const us = []; const before = new Set(srcs.filter(q=>q.on)); for (let j=0;j<e.n;j++) take("r",i,us); const via = [...new Set(us)].filter(q=>q.c!=="extra" && !before.has(q)); via.forEach(q=>q.on=2); const rest = []; for (let j=fl.length-1;j>=0;j--) if (via.includes(fl[j].src)) rest.push(fl.splice(j,1)[0].k); // el resto de ese giro va junto, no como flotante
+          srcs.push({id:-1, c:[...new Set(us.map(q=>sh(q.c)))].join(" y ")+" con Orochi Leafcaller", u:Array(e.n).fill("g").concat(rest), on:0, i, via, w:via.map(q=>q.w||`${sh(q.c)} da ${q.u.length} solo para habilidades`).join(". ")+`. Orochi Leafcaller convierte ${e.n===1?"ese maná restringido":`esos ${e.n}`} en maná libre`, conv:1}); } }); B.forEach(e=>e.k==="tap"&&addTap(e,i)); return; }
       const prev = ch[i-1], pre = [], used = [];
       const touched = q => { const pa = prev.f.find(p=>p.id===q.id), pb = x.f.find(p=>p.id===q.id); return pa && pa.t && (!pb || !pb.t || B.some(e=>e.k==="tap"&&e.id===q.id)); };
       srcs.forEach(q => { if (!q.on && !q.dead && q.id>0 && touched(q)) { if (needed(q,i)) { act(q); q.nw = i; pre.push(q); } else q.dead = 1; } });
