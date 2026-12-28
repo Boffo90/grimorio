@@ -352,6 +352,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pay{display:block;color:var(--muted);font-size:13px}.pay.fl{color:var(--gold)}.seqbox li b{font-weight:600}.seqbox ol li{margin:8px 0}.xtra{border:1px dashed var(--gold);border-radius:8px;padding:8px 10px}
 .sopts{display:grid;gap:6px;margin-top:10px}.sopt{display:block;text-align:left;font:inherit;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.sopt b{display:block;font-size:14px}.sopt span{font-size:13px;color:var(--muted)}.sopt[aria-pressed="true"]{border-color:var(--lapis);box-shadow:inset 3px 0 0 var(--lapis)}
 .seqbox .row{margin-top:8px;align-items:center}
+.brk{display:block;margin-top:4px;font:inherit;font-size:13px;color:var(--lapis);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer}
+.brkbox{border:1px solid var(--lapis);border-radius:10px;padding:10px 12px;margin-top:6px;background:var(--paper)}.brkbox p:first-child{margin-top:0}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bchip{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}.bchip[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:var(--paper)}
 .tb-row{display:flex;align-items:center;gap:10px}#btn-undo{min-width:44px;min-height:36px;padding:2px 10px;font-size:18px;line-height:1}
 .prow{margin-top:6px;display:flex}.prow .oname{flex:1 1 auto;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .ohd .step button{min-width:38px;min-height:36px;font-size:13px}
@@ -4864,7 +4867,7 @@ const addCopy = (c, to) => { if (copiesIn(c) < maxCopies(c)) Z()[to].push(c); re
 const tapFlags = () => { const left = {}; tappedL().forEach(c => left[c] = (left[c]||0)+1); return Z().field.map(c => left[c] ? (left[c]--, true) : false); };
 const notStolen = (ex, st) => { const r = ex.slice(); st.forEach(c => { const i = r.indexOf(c); if (i>=0) r.splice(i,1); }); return r; };
 const TRN = () => { const z = Z(); return z.trn = z.trn || {sum:[], used:{}, tokT:0}; };
-function trnNext(mine){ const t = TRN(); t.used = {}; if (mine) { t.sum = []; t.tokT = 0; } }
+function trnNext(mine){ const t = TRN(); t.used = {}; t.inf = 0; t.etb = null; Z().pb = null; BRK = null; if (mine) { t.sum = []; t.tokT = 0; } }
 function moveCard(c, to, src){
   const from = src || zoneOf(c);
   if (from==="hand" && to==="field" && S.active===S.seat && ((S.deck==="shangchi" && (SHC_DATA[c]||[])[0]==="l") || (DDECK() && DTYPE(c)==="l"))) S.landed = true;
@@ -5102,7 +5105,7 @@ $("#mana-btns").addEventListener("click", e => {
   const m = manaObj(), k = b.dataset.k; m[k] = Math.max(0, (m[k]||0) + (manaMinus ? -1 : 1));
   S.mana = manaToStr(m); renderMana(); renderManaSum(); update();
 });
-$("#mana-clr").addEventListener("click", () => { S.mana = ""; manaMinus = false; renderMana(); renderManaSum(); update(); });
+$("#mana-clr").addEventListener("click", () => { S.mana = ""; TRN().inf = 0; manaMinus = false; renderMana(); renderManaSum(); update(); });
 $("#mana-sum").addEventListener("click", e => { const b = e.target.closest(".ms[data-c]"); if (b) toggleTap(b.dataset.c, b.dataset.t==="1"); });
 $("#untap").addEventListener("click", () => { S.mana = ""; renderMana(); Z().tapped = stayTapped(); trnNext(true); renderCards(); update(); });
 function stepper(el, get, set, steps){
@@ -6204,7 +6207,7 @@ const SHCSIM = (() => {
     let beam = [norm_({...clone(s0), deep:o.deep?1:0, f:s0.f.map(p=>p.id?p:{...p,id:++PID}), log:null, n:0, mu:0, ft:null, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], win = null;
     const seen = new Set(), ends = new Map(), infs = []; let tk = Date.now();
     const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+"|"+(s.top||"")+(s.tp?"~":"")+(s.dr||"")+(s.dg||""); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
-    const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = s.eco ? null : infinite(s); if (!inf || (o.inst && !["1","4"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
+    const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
       if (win && (win.ou || d > (o.more ? (win.d0||0)+o.more : win.d0+3))) break;
@@ -6225,7 +6228,7 @@ const SHCSIM = (() => {
   const DECK = () => deckCards("shangchi").filter(c=>c!==SHC && c!=="Forest" && !SHC_SIDE.includes(c)).concat(Array(8).fill("Forest"));
   const blank = () => ({h:[],f:[],gy:[],ex:[],top:null,g:0,c:0,r:0,cr:0,land:0,sp:0,cmd:1,tax:0,eb:0,log:null,n:0});
   const shuf = (a,rnd) => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  function untap(s){ const x = clone(s); x.deep = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
+  function untap(s){ const x = clone(s); x.deep = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.inf=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
   function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>p.c),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
   function draw(s, rnd){ if (s.tp) { s.tp = 0; const es = elves(s); s.top = es.slice(0,5).find(t=>turn(withCard(s,t),{width:10,depth:16}).win) || es[0] || null; } if (s.top) { s.h.push(s.top); s.top=null; return; } if (has(s,LIB)) { pick(s,3,()=>true,rnd); return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
   // Mira n cartas al azar de la biblioteca y se queda con la mejor que cumpla
@@ -6275,7 +6278,7 @@ const SHCSIM = (() => {
     return "";
   }
   const explain = end => { const a = landFirst(end); return (a && explain_(a)) || explain_(end); };
-  function explain_(end){
+  function explain_(end, stop){
     const ch = []; for (let x=end; x; x=x.par) ch.unshift(x);
     const root = ch[0]; if (!root.init) return null;
     const srcs = [], fl = [], out_ = []; let bad = false;
@@ -6296,7 +6299,7 @@ const SHCSIM = (() => {
       if (f<0) { const c = srcs.filter(q=>!q.on && !q.dead && q.u.includes(k)).sort((a,b)=>dl(a,i)-dl(b,i) || (a.c==="Lotus Petal"||!a.id?1:0)-(b.c==="Lotus Petal"||!b.id?1:0) || a.u.length-b.u.length || (a.cre?1:0)-(b.cre?1:0))[0]; if (!c) { bad = true; return; } act(c); c.nw = i; f = fl.findIndex(x=>x.k===k && x.src===c); }
       const u = fl.splice(f,1)[0]; used.push(u.src); };
     ch.forEach((x,i) => {
-      if (bad) return; const evs = x.ev||[];
+      if (bad || i>stop) return; const evs = x.ev||[];
       if (i===0) { evs.forEach(e=>e.k==="tap"&&addTap(e,0)); return; }
       const A = evs.slice(0,x.evN), B = evs.slice(x.evN);
       if (isTap(x)) { A.forEach(e => { if (e.k==="tap") addTap(e,i); else if (e.k==="conv") { const us = []; const before = new Set(srcs.filter(q=>q.on)); for (let j=0;j<e.n;j++) take("r",i,us); const via = [...new Set(us)].filter(q=>q.c!=="extra" && !before.has(q)); via.forEach(q=>q.on=2);
@@ -6319,7 +6322,7 @@ const SHCSIM = (() => {
     });
     if (bad) return null;
     // estado real: lo que no usaste queda sin girar
-    const st = clone(end); st.f = st.f.slice(); st.log = null; st.par = null; st.ev = null; st.at = null; st.ft = null; st.mu = 0; st.n = 0; const un = [];
+    const st = clone(stop===undefined?end:ch[stop]); st.f = st.f.slice(); st.log = null; st.par = null; st.ev = null; st.at = null; st.ft = null; st.mu = 0; st.n = 0; const un = [];
     srcs.forEach(q => { if (q.conv && !q.on) q.via.forEach(v => { if (v.on===2) { v.on = 0; } }); });
     srcs.forEach((q,ix) => { if (q.on || q.conv) return; const lastFor = !srcs.slice(ix+1).some(z=>z.id===q.id && q.id>0); if (!lastFor) return;
       if (q.c==="Elvish Spirit Guide") { const e = st.ex.indexOf(q.c); if (e>=0) { st.ex.splice(e,1); st.h.push(q.c); } return; }
@@ -6327,7 +6330,7 @@ const SHCSIM = (() => {
       if (q.c==="Hickory Woodlot" && !st.f.some(p=>p.id===q.id)) { const e = st.gy.indexOf(q.c); if (e>=0) { st.gy.splice(e,1); st.f.push({c:q.c,id:q.id,t:0,s:0,u:0,v:1}); un.push(sh(q.c)); } return; }
       const k = st.f.findIndex(p=>p.id===q.id); if (k>=0 && st.f[k].t) { st.f[k] = {...st.f[k], t:0, v:q.c==="Hickory Woodlot"?(st.f[k].v||0)+1:st.f[k].v}; un.push(sh(q.c)); } });
     const L = {g:0,c:0,r:0,cr:0}; fl.forEach(f=>L[f.k]++); Object.assign(st, L);
-    return {steps:out_, s:st, unused:un, left:L, init:root.init[0]+root.init[1]};
+    return {steps:out_, s:st, unused:un, left:L, init:root.init[0]+root.init[1], at:i=>explain_(end,i), hit:srcs.filter(q=>q.on && q.nw===stop).map(q=>q.id)};
   }
   // Compara formas de cerrar el turno: tamiz rápido, cuenta exacta del próximo robo y dos turnos con y sin remoción
   const rng = seed => { let a = seed|0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; };
@@ -6435,6 +6438,7 @@ function shcState(now){
   ebOf(z).forEach(e => { const p = s.f.find(q=>q.c===e.c&&!q.e&&!!q.t===!!e.t) || s.f.find(q=>q.c===e.c&&!q.e); if (p) p.e = 1; });
   s.cmd = ZONES.some(zn => z[zn].includes(SHC)) ? 0 : 1; s.tax = ((S.tax||{}).shangchi)||0;
   s.g = COLORS.reduce((a,c)=>a+(m[c]||0),0); s.c = (m.C||0)+(m.gen||0); s.land = S.landed ? 1 : 0;
+  if (mine || now) { if (TRN().inf) { s.inf = 1; s.g = 60; } if (TRN().etb) s.etb = TRN().etb.slice(); }
   if (now) { s.land = 1; return s; }
   const pre = y => pregame(y, q => { const h = q.h.slice(); return SHCSIM.dropWorst(h); }, c=>(SHC_DATA[c]||[])[0]==="l");
   if (mine) return pre(s);
@@ -6457,7 +6461,7 @@ function seqCompute(run){
   if (run !== seqRun) return;
   const mine = S.active===S.seat, hate = shcHate(), s0 = shcState();
   SHCSIM.setHate(hate);
-  const r = SHCSIM.turn(s0, {width:260, depth:28, ms:1500});
+  const r = SHCSIM.turn(s0, {width:260, depth:28, ms:1500, more:s0.inf?2:0});
   SEQ = {mine, hate, win:r.win, pick:null, pct:null};
   SEQ.alt = r.ends[0].s;
   const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; seqRender(); };
@@ -6470,6 +6474,7 @@ function seqCompute(run){
     if (run !== seqRun) return; SHCSIM.setHate(hate); const q = G.next(); if (!q.done) { setTimeout(dig, 0); return; }
     SEQ.deep = 0; const d = q.value, w = d.win && (d.win.ou || !r.win) ? d.win : r.win;
     if (!w) { seqPlan(run, hate, d.ends.length ? d.ends : r.ends); return; }
+    if (!w.ou && s0.inf && d.ends[0]) w.s = d.ends[0].s; // sin remate, al menos usa el maná para dejar la mejor mesa
     setWin(w); tutStart(); nowStart(run); if (w.ou) return;
     // Infinito sin remate: ¿con cuántos robos rematas el próximo turno?
     const u = SHCSIM.untap(SEQ.pick), L = SHCSIM.lib(SEQ.pick); let i = 0, k = 0, t = 0;
@@ -6512,8 +6517,8 @@ function nowStart(run){
 }
 function nowHTML(){
   const w = SEQ.now; if (!w) return ""; const P = x => Math.round(100*x)+"%";
-  return `<div class="seqbox${w.win?" win":""}"><b class="st">${w.win?"✓ Maná infinito ahora, en el turno rival":"Ahora, en el turno rival"}</b><ol>${w.ex.steps.map(stepLi).join("")}${w.win?`<li><b>${esc(w.win.inf.t)}.</b></li>`:""}</ol>`
-    + (w.win ? `<p><b>Remate:</b> ${/^(Marvin copia a Yisan|Magus of the Candelabra endereza).*velocidad instantánea/.test(w.win.ou||"")?esc(w.win.ou):"asegúrate de tener uno a velocidad instantánea. Si no, espera a tu turno."}</p>` : `${w.base===1 ? "<p>Ya llegas al infinito en tu próximo turno sin esto. Hacerlo ahora adelanta la cadena, pero muestra la jugada antes.</p>" : `<p>Maná infinito en tu próximo turno: <b>${P(w.p)}</b>, contra ${P(w.base)} si no haces nada ahora.</p>`}<p class="small">Todo se puede hacer a velocidad instantánea. Lo ideal es el paso final del rival anterior a ti: enderezas enseguida y expones menos.</p>`)
+  return `<div class="seqbox${w.win?" win":""}"><b class="st">${w.win?"✓ Maná infinito ahora, en el turno rival":"Ahora, en el turno rival"}</b><ol>${w.ex.steps.map((x,i)=>brkLi(stepLi(x),1,"n",i,x.t)).join("")}${w.win?brkLi(`<li><b>${esc(w.win.inf.t)}.</b></li>`,w.win.inf.id!=="x","n","loop"):""}</ol>`
+    + (w.win ? `<p><b>Remate:</b> ${/^(Marvin copia a Yisan|Magus of the Candelabra endereza).*velocidad instantánea/.test(w.win.ou||"")?esc(w.win.ou):"asegúrate de tener uno a velocidad instantánea. Si no, espera a tu turno."}</p>${brkHTML("n","ou")}` : `${w.base===1 ? "<p>Ya llegas al infinito en tu próximo turno sin esto. Hacerlo ahora adelanta la cadena, pero muestra la jugada antes.</p>" : `<p>Maná infinito en tu próximo turno: <b>${P(w.p)}</b>, contra ${P(w.base)} si no haces nada ahora.</p>`}<p class="small">Todo se puede hacer a velocidad instantánea. Lo ideal es el paso final del rival anterior a ti: enderezas enseguida y expones menos.</p>`)
     + `<div class="row"><button type="button" class="btn sm" id="now-apply">Hecho: pasar a mi mesa</button></div></div>`;
 }
 function seqSet(c){ SEQ.cur = c; SEQ.pick = c.s; SEQ.ex = c.ex; SEQ.raw = c.raw; if (c.p1!==null && c.p1!==undefined) { SEQ.pct = Math.round(100*c.p1); SEQ.odds = c.exact!==false && c.n ? {w:c.w, n:c.n, outs:c.outs} : null; } }
@@ -6524,14 +6529,121 @@ function stepLi(x){ return `<li>${x.pre?`<span class="pay">Antes gira ${esc(x.pr
 const stepTx = x => `${x.pre?`(antes gira ${x.pre}) `:""}${x.t}${x.pay.length?` [paga con ${x.pay.join(" + ")}]`:""}`;
 function solLi(raw){ const e = SHCSIM.explain(raw); return e ? e.steps.map(stepLi).join("") : SHCSIM.steps(raw).map(x=>`<li>${esc(x)}</li>`).join(""); }
 const seqName = c => { const p = (c.ex?c.ex.steps:[]).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
+// ---- "Me frenaron aquí": counter, removal o robo en un paso, y a calcular el plan B ----
+let BRK = null;
+const isMine = () => S.active===S.seat;
+const brkShort = c => S.deck==="shangchi" ? SHCSIM.sh(c) : DSIM.sh(c);
+const NOBRK = /^(Baja |Exilia |Sacrifica |Activa LED|Usa Chromatic|Orochi|Gira (?!The One Ring))/;
+const brkLi = (html, on, src, i, t) => on && !(t && NOBRK.test(t)) ? html.replace(/<\/li>$/, brkHTML(src,i)+"</li>") : html;
+const cntA = (a,c) => a.reduce((n,x)=>n+(x===c?1:0),0), cntF = (f,c) => f.reduce((n,p)=>n+(p.c===c?1:0),0), rmA = (a,c) => { const i = a.indexOf(c); if (i>=0) a.splice(i,1); return i>=0; };
+// Estado antes (P) y después (C) del paso, con el maná tal como lo gastaste
+function brkStates(src, i){
+  if (src==="s" || src==="n") { const W = SEQ && (src==="n" ? SEQ.now : SEQ), ex = W && W.ex; if (!ex) return null; const fix = s => { if (s.tp) { s.top = ex.s.top; s.tp = 0; } return s; };
+    if (i==="loop" || i==="ou") return {C:ex.s, t:i==="loop"?W.win.inf.t:W.win.ou||"", loop:i==="loop"?W.win.inf.id:0, ou:i==="ou"};
+    const x = ex.steps[i], c = x && ex.at(x.i), p = x && ex.at(x.i-1); return c && p ? {P:p.s, C:fix(c.s), hit:c.hit, t:x.t} : null; }
+  const q = DSEQ; if (!q) return null;
+  if (src==="m") { const w = q.now; if (!w) return null; if (i==="fin") return {C:w.win.s, t:w.win.t, fin:w.win.k}; const x = DSIM.steps(w.win?w.win.s:w.c.s)[i]; return x && {P:x.s, C:x.x, hit:[], t:x.t}; }
+  const st = q.win ? dLand(DSIM.all(q.win), q.s0, q.win.s, true) : dLand(DSIM.steps(q.cur.s), q.s0), x = st[i]; if (i!=="fin" && (!x || !x.x)) return null;
+  // la tierra que el plan pone primero puede no estar todavía en ese estado
+  const l = st.length && /^Baja /.test(st[0].t) && i!==0 && st[0].t.slice(5), put = s => l && !s.land && s.h.includes(l) ? {...s, h:lessCards(s.h,[l]), f:s.f.concat({c:l,t:0,id:-9}), land:1} : s;
+  if (i==="fin") return {C:put(q.win.s), t:q.win.t, fin:q.win.k};
+  return {P:put(x.s), C:put(x.x), hit:[], t:x.t};
+}
+// Qué hechizo se está lanzando en el paso (null: habilidad o trigger)
+function brkSpell(b){
+  const {P,C,t} = b; if (/ entra\b/.test(t)) return null; let best = null, bi = 1e9; const cmd = D().commander;
+  new Set(P.h.concat(P.gy, P.cmd&&!C.cmd?[cmd]:[])).forEach(c => { const gone = cntA(P.h,c)>cntA(C.h,c) || cntA(P.gy,c)>cntA(C.gy,c) || (c===cmd && P.cmd && !C.cmd) || (/escape de Breach/.test(t) && P.gy.includes(c)); if (!gone) return; const k = t.indexOf(brkShort(c)); if (k>=0 && k<bi) { bi = k; best = c; } });
+  return best!==null && (bi===0 || /^(Lanza|En respuesta)/.test(t) || /^(LED|Nature's Rhythm)/.test(t)) ? best : null;
+}
+function brkCounter(b){
+  const {P,C,t} = b, cmd = D().commander, sp = brkSpell(b), s = {...C, h:C.h.slice(), gy:C.gy.slice(), ex:C.ex.slice()}, hit = new Set(b.hit), pf = new Map(P.f.map(p=>[p.id,p])), back = /Formidable Speaker|Faithless Looting|Thoughtseize|^Chrome Mox|^Mox Diamond/.test(t);
+  s.f = C.f.filter(p=>pf.has(p.id)).map(p => { const o = pf.get(p.id); return {...p, t:o.t||p.t||hit.has(p.id)?1:0, ...(o.e||p.e?{e:o.e}:{})}; });
+  const cs = new Set(P.h.concat(C.h,P.gy,C.gy,C.ex,C.f.map(p=>p.c)));
+  cs.forEach(c => {
+    let inF = C.f.filter(p=>p.c===c && !pf.has(p.id)).length, h0 = cntA(P.h,c)-cntA(C.h,c), g0 = cntA(P.gy,c)-cntA(C.gy,c), f0 = P.f.filter(p=>p.c===c && !C.f.some(q=>q.id===p.id)).length, e0 = cntA(P.ex,c)-cntA(C.ex,c);
+    // permanentes que iban a entrar
+    for (; inF>0; inF--) { if (c===cmd && P.cmd) { s.cmd = 1; s.tax = (s.tax||0)+1; } else if (h0>0) { s.gy.push(c); h0--; } else if (g0>0) { s.gy.push(c); g0--; } }
+    // lo que iba a llegar a la mano o al cementerio desde la biblioteca se queda en la biblioteca
+    let up = -h0; if (up>0) { const k = Math.min(up,f0); up -= k; f0 -= k; for (; up>0; up--) { rmA(s.h,c); if (g0>0) { s.gy.push(c); g0--; } } h0 = 0; }
+    let ug = -g0; if (ug>0) { const k = Math.min(ug,f0); ug -= k; f0 -= k; const m = Math.min(ug,Math.max(0,h0)); ug -= m; if (m && back && c!==sp) for (let q=0;q<m;q++) { rmA(s.gy,c); s.h.push(c); } h0 -= m; for (; ug>0; ug--) if (c!==sp) rmA(s.gy,c); }
+    if (h0>0 && e0<0) { if (back && c!==sp) { rmA(s.ex,c); s.h.push(c); } h0 += e0; }
+    for (; h0>0; h0--) if (c===sp) s.gy.push(c); else s.h.push(c); // iba al tope
+  });
+  s.top = P.top; s.not = P.not; s.dr = P.dr; s.dg = P.dg; s.rd = P.rd; s.hf = P.hf; s.etb = P.etb && / entra\b|hace earthbend/.test(t) ? P.etb.slice(1) : P.etb; s.pact = P.pact; s.eco = P.eco;
+  if (s.life!==undefined && !/Gitaxian|Noxious|Birthing Pod/.test(t)) s.life = P.life;
+  if (s.fl) { s.fl = s.fl.slice(); const nm = sp && brkShort(sp), k = u => u.nm===sp || u.nm===nm; let n = P.fl.filter(k).length; s.fl = s.fl.filter(u=>!k(u) || n-->0); }
+  return s;
+}
+// Saca permanentes de tu mesa: d = grave | exile | hand | stolen
+function brkTake(C, sel, d){
+  const cmd = D().commander, s = {...C, h:C.h.slice(), gy:C.gy.slice(), ex:C.ex.slice(), f:C.f.slice(), st:(C.st||[]).slice()}, notes = [];
+  sel.forEach(c => { const i = s.f.findIndex(p=>p.c===c); if (i<0) return; const p = s.f[i];
+    if (p.e && (d==="grave"||d==="exile")) { s.f[i] = {...p, e:0, t:1}; notes.push(`${brkShort(c)} vuelve girada (earthbend)`); return; }
+    s.f.splice(i,1); if (d==="stolen") { s.st.push(c); s.ex.push(c); if (c===cmd) s.cmd = 0; }
+    else if (d==="hand") s.h.push(c); else if (c===cmd) { s.cmd = 1; s.tax = (s.tax||0)+1; notes.push(`${brkShort(c)} vuelve a la zona de mando`); } else (d==="exile"?s.ex:s.gy).push(c); });
+  return {s, notes};
+}
+function brkHTML(src, i){
+  const B = BRK && BRK.src===src && String(BRK.i)===String(i) ? BRK : null;
+  if (!B) return `<button type="button" class="brk" data-src="${src}" data-i="${i}">✋ ${i==="ou"?"Me frenaron el remate":"Me frenaron aquí"}</button>`;
+  const b = brkStates(src,i); if (!b) return "";
+  const chip = (k,v,l,on) => `<button type="button" class="bchip" data-${k}="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`, spell = b.P && brkSpell(b);
+  const kinds = [["counter","Counter"],["removal","Removal"],["robo","Me lo robaron"]];
+  let h = `<div class="brkbox"><p><b>¿Qué pasó?</b></p><div class="bchips">${kinds.map(([k,l])=>chip("k",k,l,B.k===k)).join("")}</div>`, ok = false;
+  if (B.k==="counter") {
+    if (b.P) { h += `<p>${spell ? `Counterearon <b>${esc(brkShort(spell))}</b>. ${spell===D().commander?"Vuelve a la zona de mando y cuesta {2} más.":"Va al cementerio."}` : "Counterearon la habilidad o el trigger (Trickbind, Stifle…)."} El maná y los costos ya están pagados.</p>`; ok = true; }
+    else if (b.fin && b.fin!=="breach") { if (b.fin==="dack") { h += `<p>Counterearon el trigger de Dack (Trickbind, Stifle…). Dack queda en mesa y tu biblioteca sigue intacta.</p>`; ok = true; } else h += `<p>Tu biblioteca ya está vacía: si te frenan ese trigger, pierdes al robar. No hay plan B que pueda calcular; responde con protección.</p>`; }
+    else { const l = b.loop ? (b.loop==="2" ? ["Quirion Ranger"] : []) : [...new Set(b.C.h.concat(b.fin==="breach"&&b.C.f.some(p=>p.c==="Underworld Breach")?["Underworld Breach"]:[]))], nm = c => { const k = b.t.indexOf(brkShort(c)); return k<0?999:k; }; l.sort((x,y)=>nm(x)-nm(y));
+      if (!l.length && b.loop) { h += `<p>Este infinito usa solo habilidades. Si te frenaron una (Trickbind, Stifle…), seguimos con lo que te queda en mesa.</p>`; ok = true; }
+      else if (!l.length) h += `<p>No te quedan cartas en la mano que te puedan counterear en este remate. Si sacaron una pieza, usa Removal.</p>`;
+      else { if (!B.sel.length && nm(l[0])<999) B.sel = [l[0]]; h += `<p>¿Qué te counterearon?</p><div class="bchips">${l.map(c=>chip("c",c,brkShort(c),B.sel.includes(c))).join("")}</div>`; ok = B.sel.length>0; } }
+  } else if (B.k) {
+    const l = [...new Set(b.C.f.map(p=>p.c))].filter(c=>c!==SHCSIM.TOK && c!==DSIM.TR), nm = c => { const k = b.t.indexOf(brkShort(c)); return (DTYPE(c)==="l"?2000:0)+(k<0?999:k); }; l.sort((x,y)=>nm(x)-nm(y));
+    h += `<p>¿Qué ${B.k==="robo"?"te robaron":"te sacaron"}? Marca todo lo que perdiste.</p><div class="bchips">${l.map(c=>chip("c",c,brkShort(c),B.sel.includes(c))).join("")}</div>`;
+    if (B.k==="removal") h += `<p>¿Adónde fue?</p><div class="bchips">${[["grave","Cementerio"],["exile","Exilio"],["hand","A mi mano"]].map(([v,n])=>chip("d",v,n,B.d===v)).join("")}</div>`;
+    if (b.P) h += `<p class="small">Cuento este paso como resuelto. Si por eso falló el hechizo o la habilidad, usa Counter.</p>`;
+    ok = B.sel.length>0;
+  }
+  return h + `<div class="row">${ok?`<button type="button" class="btn sm" data-go="1">Dame el plan B</button>`:""}<button type="button" class="btn sm" data-x="1">Cancelar</button></div></div>`;
+}
+function brkBind(box){
+  const re = f => { if (S.deck==="shangchi") seqRender(); else dRender(); const e = f && $("#seq").querySelector(f); if (e) e.focus({preventScroll:true}); };
+  box.querySelectorAll(".brk").forEach(b=>b.addEventListener("click",()=>{ BRK = {src:b.dataset.src, i:b.dataset.i, k:null, sel:[], d:"grave"}; if (/^\d+$/.test(BRK.i)) BRK.i = +BRK.i; re(".brkbox .bchip"); }));
+  box.querySelectorAll(".bchip").forEach(b=>b.addEventListener("click",()=>{ const x = b.dataset; let f = "";
+    if (x.k) { BRK.k = x.k; BRK.sel = []; f = `.bchip[data-k="${x.k}"]`; } else if (x.d) { BRK.d = x.d; f = `.bchip[data-d="${x.d}"]`; }
+    else if (x.c) { const one = BRK.k==="counter", k = BRK.sel.indexOf(x.c); if (one) BRK.sel = [x.c]; else if (k>=0) BRK.sel.splice(k,1); else BRK.sel.push(x.c); f = `.bchip[data-c="${CSS.escape(x.c)}"]`; } re(f); }));
+  const g = box.querySelector("[data-go]"), c = box.querySelector("[data-x]"), u = box.querySelector("#pb-undo"), p = box.querySelector("#pact-ok");
+  if (g) g.addEventListener("click", brkGo); if (c) c.addEventListener("click",()=>{ BRK = null; re(); });
+  if (u) u.addEventListener("click", undo); if (p) p.addEventListener("click",()=>{ Z().pact = 0; update(); if (S.deck==="shangchi") seqRender(); });
+}
+function brkGo(){
+  const B = BRK, b = B && brkStates(B.src,B.i); if (!b) return; let s, txt, notes = [];
+  const names = B.sel.map(brkShort).join(", "), at = typeof B.i==="number" ? ` en el paso ${B.i+1}` : B.i==="ou" ? " en el remate" : " en el combo";
+  if (B.k==="counter") {
+    if (b.P) { const sp = brkSpell(b); s = brkCounter(b); txt = sp ? `te counterearon ${brkShort(sp)}` : "te frenaron una habilidad"; }
+    else if (B.sel.length) { const c = B.sel[0]; s = {...b.C, h:b.C.h.slice(), gy:b.C.gy.slice(), f:b.C.f.slice()}; if (!rmA(s.h,c)) { const i = s.f.findIndex(p=>p.c===c); if (i>=0) s.f.splice(i,1); } s.gy.push(c); txt = `te counterearon ${names}`; }
+    else { s = {...b.C}; txt = b.fin==="dack" ? "te frenaron el trigger de Dack" : "te frenaron la habilidad"; }
+  } else { const r = brkTake(b.C, B.sel, B.k==="robo"?"stolen":B.d); s = r.s; notes = r.notes; txt = (B.k==="robo"?"te robaron ":B.d==="exile"?"te exiliaron ":B.d==="hand"?"te devolvieron a la mano ":"te sacaron ")+names; }
+  if (b.ou) s.inf = 1;
+  Z().pb = {t:txt+at+(notes.length?` (${notes.join(", ")})`:"")}; S.tax = S.tax||{}; if (s.tax!==undefined) S.tax[S.deck] = s.tax; $("#tax").value = S.tax[S.deck]||0;
+  S.log.push({r:S.round, s:S.active, t:`Plan B: ${txt}${at}`, sys:true}); renderLog();
+  const L = B.src==="n" || B.src==="m" ? S.landed : undefined; // turno rival: conserva si bajaste tierra
+  if (S.deck==="shangchi") { SEQ.ex = null; SEQ.pick = s; seqApply(L, 1); } else { if (L!==undefined) s.land = L; DSEQ.cur = {s}; dApply(1); }
+  const q = $("#seq"); if (q) q.scrollIntoView({block:"start"});
+}
+function pbHTML(){
+  const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>Plan B:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
+    + (z.pact ? `<p class="xtra"><b>Summoner's Pact:</b> debes pagar {2}{G}{G} en tu próximo upkeep o pierdes. <button type="button" class="btn sm" id="pact-ok">Ya lo pagué</button></p>` : "");
+}
 function seqRender(pending){
   const box = $("#seq"); box.style.opacity = "";
   const q = SEQ, ex = q.ex, n = ex ? ex.steps.length : SHCSIM.steps(q.raw||q.pick).length, ht = seqHateTxt(q.hate), when = q.mine ? "este turno" : "en tu próximo turno", P = x => Math.round(100*x)+"%";
-  const li = ex ? ex.steps.map(stepLi).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
+  const inf = TRN().inf && q.mine, bk = !pending && q.mine && ex, stp = inf && ex ? ex.steps.map(x=>({...x, left:{}, pay:x.pay.map(p=>/de tu maná extra$/.test(p)?"tu maná infinito":p)})) : ex && ex.steps;
+  const li = ex ? stp.map((x,i)=>brkLi(stepLi(x), bk, "s", i, x.t)).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
   const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pregHTML() + (q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
-  if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}<li><b>${esc(q.win.inf.t)}.</b></li></ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>`;
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
     h = `<div class="seqbox"><b class="st">${n?`${ix>0?`Opción ${ix+1}`:"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${n?`<ol>${li}</ol>`:""}${rest}`;
@@ -6552,21 +6664,22 @@ function seqRender(pending){
   if (q.pick.pact) h += `<p class="small">Usa Summoner's Pact: si no ganas, pagas {2}{G}{G} en tu próximo upkeep o pierdes.</p>`;
   h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && n ?`<button type="button" class="btn sm" id="seq-apply">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
   if (!pending && q.mine && !q.win && SHCSIM.yLeft(q.pick)) h = h.replace('<div class="row">', '<p class="small">Te queda maná para otra activación de Yisan. Si no la usas ahora, hazla en el turno de un rival: es a velocidad instantánea.</p><div class="row">');
-  box.innerHTML = nowHTML() + h; const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
+  box.innerHTML = nowHTML() + h; brkBind(box); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
   const l = $("#seq-land"); if (l) l.addEventListener("change", e => { S.landed = e.target.checked; update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", () => seqApply());
-  const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; renderMana(); renderManaSum(); update(); });
+  const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; TRN().inf = 0; renderMana(); renderManaSum(); update(); });
   box.querySelectorAll(".sopt").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; seqSet(SEQ.opts[+k]); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${n+1} pasos`; }
 }
-function seqApply(L){
-  if (!SEQ || !SEQ.pick) return; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = s.f.filter(p=>p.c!==SHCSIM.TOK);
+function seqApply(L, brk){
+  if (!SEQ || !SEQ.pick) return; BRK = null; if (!brk) Z().pb = null; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = s.f.filter(p=>p.c!==SHCSIM.TOK);
   z.hand = s.h.slice(); z.field = f.map(p=>p.c); z.grave = s.gy.slice(); z.stolen = (s.st||[]).slice(); z.exile = notStolen(s.ex, z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
   z.tapped = f.filter(p=>p.t).map(p=>p.c); if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true; TK().creature = s.f.length - f.length;
   const y = f.find(p=>p.c==="Yisan, the Wanderer Bard"); z.verse = y ? y.v : 0;
   { const j = f.find(p=>p.c==="Joraga Treespeaker"), t = TRN(); z.jor = j&&j.v ? 1 : 0; t.sum = f.filter(p=>p.s&&SHCSIM.isC(p.c)).map(p=>p.c); t.used = {}; f.forEach(p => { if (p.u) t.used[p.c] = p.u; }); t.tokT = s.f.filter(p=>p.c===SHCSIM.TOK&&p.t).length; }
   z.eb = f.filter(p=>p.e).map(p=>({c:p.c,t:p.t?1:0})); const hk = f.find(p=>p.c==="Hickory Woodlot"); z.hick = hk ? hk.v||2 : 2;
-  S.mana = L===undefined ? manaToStr({G:s.g, C:s.c}) : ""; S.landed = L===undefined ? !!s.land : L; renderMana(); renderSteps(); renderCards(); update();
+  TRN().inf = s.inf ? 1 : 0; TRN().etb = s.etb && s.etb.length ? s.etb.slice() : null; if (s.pact) z.pact = 1;
+  S.mana = (L===undefined || brk) && !s.inf ? manaToStr({G:s.g, C:s.c}) : ""; S.landed = L===undefined ? !!s.land : L; renderMana(); renderSteps(); renderCards(); update();
 }
 function seqText(){
   if (S.deck!=="shangchi" || !SEQ) return "";
@@ -6663,7 +6776,7 @@ const DSIM = (() => {
     if (fn && fn(x)===false) return null;
     return step(x, s, (typeof text==="function"?text(x):text||`Lanza ${sh(c)}`) + (esc?" (con escape de Breach)":""), p);
   }
-  function step(x, s, t, p){ x.log = {p:s.log, e:{t, pay:p||[], pre:"", left:left(x)}}; x.n = s.n+1; return x; }
+  function step(x, s, t, p){ x.log = {p:s.log, e:{t, pay:p||[], pre:"", left:left(x), x, s}}; x.n = s.n+1; return x; }
   const steps = s => { const r=[]; let l=s.log; while (l) { r.unshift(l.e); l=l.p; } return r; };
   const topCre = s => { for (let i=s.gy.length-1;i>=0;i--) if ([DK,VE,TH,LE,KE,NI].includes(s.gy[i])) return s.gy[i]; return null; };
 
@@ -6937,8 +7050,8 @@ function dNow(run){
 }
 function dNowHTML(){
   const w = DSEQ.now; if (!w) return ""; const P = x=>Math.round(100*x)+"%";
-  if (w.win) { const pr = DSIM.protLeft(w.win.s); return `<div class="seqbox win"><b class="st">✓ Puedes ganar ahora, en el turno rival</b><ol>${DSIM.steps(w.win.s).map(dLi).join("")}<li><b>${esc(w.win.t)}</b></li></ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}.</p><p class="small">Todo es a velocidad instantánea. Conviene cuando los rivales ya gastaron su maná.</p></div>`; }
-  const c = w.c; return `<div class="seqbox"><b class="st">Ahora, en el paso final del rival anterior a ti</b><ol>${DSIM.steps(c.s).map(dLi).join("")}</ol><p>Ganas en tu próximo turno <b>≈${P(c.w/c.n)}</b> de las veces (con protección ${P(c.pw/c.n)}), contra ${P(w.base.w/w.base.n)} si no haces nada ahora.</p>${c.adn?`<p class="small">Revela hasta quedar cerca de 13 vidas. En el turno de un rival no descartas al final: llegas a tu turno con todas las cartas.</p>`:""}${c.adn?"":`<div class="row"><button type="button" class="btn sm" id="dnow-apply">Hecho: pasar a mi mesa</button></div>`}</div>`;
+  if (w.win) { const pr = DSIM.protLeft(w.win.s); return `<div class="seqbox win"><b class="st">✓ Puedes ganar ahora, en el turno rival</b><ol>${DSIM.steps(w.win.s).map((x,i)=>brkLi(dLi(x),1,"m",i,x.t)).join("")}${brkLi(`<li><b>${esc(w.win.t)}</b></li>`,1,"m","fin")}</ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}.</p><p class="small">Todo es a velocidad instantánea. Conviene cuando los rivales ya gastaron su maná.</p></div>`; }
+  const c = w.c; return `<div class="seqbox"><b class="st">Ahora, en el paso final del rival anterior a ti</b><ol>${DSIM.steps(c.s).map((x,i)=>brkLi(dLi(x),1,"m",i,x.t)).join("")}</ol><p>Ganas en tu próximo turno <b>≈${P(c.w/c.n)}</b> de las veces (con protección ${P(c.pw/c.n)}), contra ${P(w.base.w/w.base.n)} si no haces nada ahora.</p>${c.adn?`<p class="small">Revela hasta quedar cerca de 13 vidas. En el turno de un rival no descartas al final: llegas a tu turno con todas las cartas.</p>`:""}${c.adn?"":`<div class="row"><button type="button" class="btn sm" id="dnow-apply">Hecho: pasar a mi mesa</button></div>`}</div>`;
 }
 const DCN = {W:"blanco",U:"azul",B:"negro",R:"rojo",G:"verde",X:"de cualquier color",C:"incoloro"};
 const dLi = x => `<li><b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${Object.keys(x.left).length?`<span class="pay fl">Te queda flotando: ${Object.entries(x.left).map(([k,n])=>`${n} ${DCN[k]||k}`).join(", ")}</span>`:""}</li>`;
@@ -6952,12 +7065,12 @@ function dLand(st, s0, end, win){
 }
 function dRender(pending){
   const q = DSEQ, box = $("#seq"); if (!q) return; box.style.opacity = ""; const when = q.mine?"este turno":"en tu próximo turno", P = x=>Math.round(100*x)+"%"; let h = "";
-  const extra = pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const bk = !pending && q.mine, extra = pbHTML() + pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) { const st = dLand(DSIM.all(q.win), q.s0, q.win.s, true), pr = DSIM.protLeft(q.win.s);
-    h = `<div class="seqbox win"><b class="st">✓ Puedes ganar ${when}</b>${extra}<ol>${st.map(dLi).join("")}<li><b>${esc(q.win.t)}</b></li></ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}${q.win.pre?", además de Silence":""}.${!pr.length&&!q.win.pre?" Si alguien tiene maná azul abierto, piensa si te conviene esperar.":""}</p>`;
+    h = `<div class="seqbox win"><b class="st">✓ Puedes ganar ${when}</b>${extra}<ol>${st.map((x,i)=>brkLi(dLi(x),bk,"d",i,x.t)).join("")}${brkLi(`<li><b>${esc(q.win.t)}</b></li>`,bk,"d","fin")}</ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}${q.win.pre?", además de Silence":""}.${!pr.length&&!q.win.pre?" Si alguien tiene maná azul abierto, piensa si te conviene esperar.":""}</p>`;
     const tb = $("#tb-best"); if (tb) { tb.className = "tb-best go"; tb.textContent = `✓ Puedes ganar ${when}: ${st.length+1} pasos`; } }
   else { const c = q.cur, st = dLand(DSIM.steps(c.s), q.s0), un = c.s.f.filter(p=>!p.t && (DTYPE(p.c)==="l"||["Sol Ring","Mana Vault","Arcane Signet","Fellwar Stone","Lotus Petal","Chrome Mox","Mox Diamond","Mox Opal","Mox Amber","Grim Monolith"].includes(p.c))).map(p=>DSIM.sh(p.c)), o = q.opts && q.opts.slice(0,3), ix = o?o.indexOf(c):0;
-    h = `<div class="seqbox"><b class="st">${st.length?`${ix>0?`Opción ${ix+1}`:"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${st.length?`<ol>${st.map(dLi).join("")}</ol>`:""}${un.length?`<p class="small">Te quedan sin girar: ${esc(un.join(", "))}.</p>`:""}`;
+    h = `<div class="seqbox"><b class="st">${st.length?`${ix>0?`Opción ${ix+1}`:"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${st.length?`<ol>${st.map((x,i)=>brkLi(dLi(x),bk,"d",i,x.t)).join("")}</ol>`:""}${un.length?`<p class="small">Te quedan sin girar: ${esc(un.join(", "))}.</p>`:""}`;
     if (pending) h += `<p class="small">Comparando con otras formas de jugar el turno…</p>`;
     else { if (c.p0||c.nx) h += `<p>${c.adn?"Después de resolver Ad Nauseam":"Con lo que robes"}, ganas <b>este mismo turno ≈${P(c.p0)}</b> de las veces${c.pp0?` (${P(c.pp0)} con protección)`:""}. ${c.adn?`Contando también tu turno siguiente: <b>≈${P(c.nx)}</b>. Revela hasta quedar cerca de 10 vidas; si no ganas hoy, tienes que sobrevivir una vuelta con poca vida.`:"Agrega a tu mano lo que robes y te recalculo."}</p>`;
       if (c.p1!==null) h += `<p>Ganas ${q.mine?"en tu turno siguiente":"un turno después"} con <b>${c.n===1?(c.w?"la carta que tienes en el tope":"ninguna carta: la del tope no alcanza"):c.nec?`≈${P(c.p1)} de las veces, pagando vida a Necropotence hasta quedar en 10`:c.n?`${c.w} de las ${c.n} cartas que puedes robar (${P(c.p1)})`:`≈${P(c.p1)} de los robos${c.fl?", contando las cartas de este turno":""}`}</b>${c.w||(c.fl&&c.p1)?`, y ${c.n===1?(c.pw?"con protección":"sin protección"):`con protección en ${P(c.pp)}`}`:""}.</p>`;
@@ -6971,13 +7084,13 @@ function dRender(pending){
   const nopp = S.opps.filter(o=>o.alive).length; if (nopp<3) h += `<p class="small">Quedan ${nopp} rivales: Dack no revela todas tus criaturas y no lo cuento como victoria segura. Leveler directo o Thassa + Consultation sí.</p>`;
   const ht = dHateTxt(q.hate); if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
   h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && !q.win && DSIM.steps(q.cur.s).length?`<button type="button" class="btn sm" id="seq-apply">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
-  box.innerHTML = dNowHTML() + h; const na = $("#dnow-apply"); if (na) na.addEventListener("click", () => { const L = S.landed; DSEQ.cur = {s:DSEQ.now.c.s}; dApply(); S.landed = L; S.mana = ""; renderMana(); update(); });
+  box.innerHTML = dNowHTML() + h; brkBind(box); const na = $("#dnow-apply"); if (na) na.addEventListener("click", () => { const L = S.landed; DSEQ.cur = {s:DSEQ.now.c.s}; dApply(); S.landed = L; S.mana = ""; renderMana(); update(); });
   const l = $("#seq-land"); if (l) l.addEventListener("change",e=>{ S.landed = e.target.checked; update(); });
   const x = $("#seq-clr"); if (x) x.addEventListener("click",()=>{ S.mana=""; renderMana(); renderManaSum(); update(); });
-  const a = $("#seq-apply"); if (a) a.addEventListener("click", dApply);
+  const a = $("#seq-apply"); if (a) a.addEventListener("click", ()=>dApply());
   box.querySelectorAll(".sopt").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.o; DSEQ.cur = DSEQ.opts[+k]; dRender(); const f=$(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); }));
 }
-function dApply(){
+function dApply(brk){ BRK = null; if (brk!==1) Z().pb = null;
   const s = DSEQ && DSEQ.cur && DSEQ.cur.s; if (!s) return; const z = Z(), f = s.f.filter(p=>p.c!==DSIM.TR), m = {}; if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true;
   z.hand = s.h.slice(); z.field = f.map(p=>p.c); z.tapped = f.filter(p=>p.t).map(p=>p.c); z.grave = s.gy.slice(); z.stolen = (s.st||[]).slice(); z.exile = notStolen(s.ex, z.stolen); { const r = s.f.find(p=>p.c===DSIM.TOR); z.ring = r?r.v||0:0; } z.top = (s.top?[s.top]:[]).concat(s.not||[]); TK().treasure = s.f.length-f.length;
   s.fl.forEach(u=>{ const k = u.cols.length===0?"C":u.cols[0]; m[k]=(m[k]||0)+1; }); S.mana = manaToStr(m); S.life = s.life; $("#life").value = s.life; S.landed = !!s.land; if (s.tax!==undefined) { S.tax = S.tax||{}; S.tax[S.deck] = s.tax; $("#tax").value = s.tax; }
