@@ -353,6 +353,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sopts{display:grid;gap:6px;margin-top:10px}.sopt{display:block;text-align:left;font:inherit;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.sopt b{display:block;font-size:14px}.sopt span{font-size:13px;color:var(--muted)}.sopt[aria-pressed="true"]{border-color:var(--lapis);box-shadow:inset 3px 0 0 var(--lapis)}
 .seqbox .row{margin-top:8px;align-items:center}
 #p-rep textarea{width:100%;margin-top:6px;font:inherit;font-size:14px}#rep-out{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px}#rep-msg{align-self:center}
+.pjr{border-top:1px solid var(--line);padding:10px 0}#pj-form h4,#pj-stats h4{margin:14px 0 4px}
 .brk{display:block;margin-top:4px;font:inherit;font-size:13px;color:var(--lapis);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer}
 .brkbox{border:1px solid var(--lapis);border-radius:10px;padding:10px 12px;margin-top:6px;background:var(--paper)}.brkbox p:first-child{margin-top:0}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bchip{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}.bchip[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:var(--paper)}
@@ -690,6 +691,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
       <a href="#mulligan" data-tab="mulligan">Mulligan</a>
       <a href="#tutorium" data-tab="tutorium">Tutorium</a>
       <a href="#mesa" data-tab="mesa" class="owner-only" hidden>Mesa</a>
+      <a href="#partidas" data-tab="partidas" class="owner-only" hidden>Mis partidas</a>
       <a href="#ajuste" data-tab="ajuste" class="owner-only" hidden>Ajustar lista</a>
     </nav>
     <div class="search">
@@ -3287,6 +3289,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
         <div class="row" style="margin-top:10px">
           <button class="btn primary" data-pod="0" type="button">Mesa: Dihada · Magda · Urza</button>
           <button class="btn primary" id="btn-rematch" type="button">Revancha (misma mesa)</button>
+          <button class="btn pj-new" type="button">Anotar resultado</button>
           <button class="btn" id="btn-clear" type="button">Nueva partida</button>
           <button class="btn" id="btn-example" type="button">Cargar ejemplo</button>
         </div>
@@ -3337,6 +3340,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 
         <div class="panel" id="p-log">
           <h3>Bitácora</h3>
+          <div class="row" style="margin-bottom:8px"><button class="btn pj-new" type="button">Terminó la partida: anotar resultado</button></div>
           <div class="qlog" id="qlog"></div>
           <form class="logform" id="log-form">
             <label class="sr" for="log-who">Quién</label>
@@ -3399,6 +3403,16 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="view" id="view-partidas" hidden>
+  <div class="mesa">
+    <div class="mesa-head"><div><div class="eyebrow">Herramienta privada</div><h1>Mis partidas</h1>
+      <p class="hint" id="pj-sync">Cargando tus partidas…</p></div></div>
+    <section class="panel" id="pj-form" hidden></section>
+    <section class="panel" id="pj-stats"></section>
+    <section class="panel" id="pj-list"></section>
   </div>
 </div>
 
@@ -6667,7 +6681,7 @@ const repNow = () => new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minut
 const repTxt = el => el ? el.innerText.split("\n").map(x=>x.trim()).filter(x=>x && !/^(✋ )?Me frenaron|^Hecho: pasar|^Ya bajé tierra$|^Compara:$/.test(x)).join("\n") : "";
 function repState(){ const {zones, log, opps, ...r} = S; return {...r, zones:{[S.deck]:Z()}, opps:(opps||[]).map(({open,...o})=>o), log:(log||[]).slice(-12), mull:$("#mm-n")?+$("#mm-n").value:0}; }
 function repPlan(){ const t = repTxt($("#seq")); if (!t) return; const z = Z(), k = JSON.stringify([S.deck,S.round,S.active,S.mana,S.landed,z]), p = REP.plans, e = {h:repNow(), k, t}; if (p.length && (p[p.length-1].k===k || p[p.length-1].t===t)) p[p.length-1] = e; else p.push(e); while (p.length>5) p.shift(); repSave(); }
-function repMull(cards, n, t){ const k = S.deck+"|"+n+"|"+cards.join("|"), m = REP.mulls; if (m.length && m[m.length-1].k===k) m.pop(); m.push({h:repNow(), k, n, cards, t}); while (m.length>3) m.shift(); repSave(); }
+function repMull(cards, n, t){ const k = S.deck+"|"+n+"|"+cards.join("|"), m = REP.mulls; if (m.length && m[m.length-1].k===k) m.pop(); m.push({h:repNow(), ts:Date.now(), k, n, cards, t}); while (m.length>3) m.shift(); repSave(); }
 const repErr = m => { REP.errs.push(repNow()+" "+String(m).slice(0,400)); while (REP.errs.length>6) REP.errs.shift(); repSave(); };
 addEventListener("error", e => { if (e.message) repErr((e.error&&e.error.stack)||e.message); }); addEventListener("unhandledrejection", e => repErr("promesa: "+((e.reason&&(e.reason.stack||e.reason.message))||e.reason)));
 function buildReport(){
@@ -7394,12 +7408,12 @@ function loadPod(P){
   resetMull(); $("#p-setup").open = false; const pm = $("#p-mull"); if (pm) pm.open = true;
 }
 document.querySelectorAll("[data-pod]").forEach(b => b.addEventListener("click", () => loadSavedPod(+b.dataset.pod)));
-$("#btn-rematch").addEventListener("click", () => {
+$("#btn-rematch").addEventListener("click", () => { REP.since = Date.now(); repSave();
   const keep = {deck:S.deck, seat:S.seat, flex:S.flex, side:S.side, listV:S.listV, opps:S.opps.map(o=>({name:o.name, list:o.list||"", text:"", life:40, alive:true, tags:[], open:null}))};
   S = Object.assign(blank(), keep); S.active = 1; shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll();
   resetMull(); $("#p-setup").open = false; $("#p-mull").open = true;
 });
-$("#btn-clear").addEventListener("click", () => { const deck=S.deck, seat=S.seat; S = blank(); S.deck=deck; S.seat=seat; S.active=1; shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll(); resetMull(); });
+$("#btn-clear").addEventListener("click", () => { REP.since = Date.now(); repSave(); const deck=S.deck, seat=S.seat; S = blank(); S.deck=deck; S.seat=seat; S.active=1; shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll(); resetMull(); });
 $("#btn-example").addEventListener("click", () => {
   const d = D(); const ex = JSON.parse(JSON.stringify(d.example));
   S.zones[S.deck] = Object.assign({tapped:[]}, ex.zones); S.mana = ""; S.seat = 2; S.round = 3; S.active = 2; S.life = 34; S.sick = false;
@@ -7455,6 +7469,109 @@ async function askClaude(input, opts={}){
   if (opts.onText) opts.onText({text:j.text, delta:j.text});
   return {text:j.text, truncated:!!j.truncated};
 }
+/* ===================== Mis partidas: registro y estadísticas ===================== */
+const PJ_KEY = "grimorio-partidas"; let PJ = {list:{}, pend:{}}, pjDb = null, pjState = "load", pjEdit = null, pjF = {deck:"", tipo:""}, pjDel = null, pjMsg = "";
+try { const r = JSON.parse(localStorage.getItem(PJ_KEY)||"null"); if (r && r.list && r.pend) PJ = r; } catch(e) {}
+const pjSave = () => { try { localStorage.setItem(PJ_KEY, JSON.stringify(PJ)); } catch(e) {} };
+const PJ_TIPO = ["SpellTable","Torneo","Local"], PJ_RES = {g:"Gané",p:"Perdí",e:"Empate"};
+const PJ_HOW = ["Combo principal","Plan B","Combate","Se rindieron"], PJ_WHY = ["Me frenaron el combo","Otro ganó antes","Stax o hate","Me faltó maná","Me faltó remate","Me faltaron piezas","Removal o robo","Mala mano inicial","Error mío","Se acabó el tiempo"];
+const pjDeckName = k => { const o = $(`#deck option[value="${k}"]`); return o ? o.textContent : k; };
+const pjAll = () => Object.values(PJ.list).sort((a,b)=>(b.d||"").localeCompare(a.d||"") || (b.ts||0)-(a.ts||0));
+const pjToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+let pjBusy = false;
+async function pjFlush(){
+  if (!pjDb || pjBusy) return; pjBusy = true;
+  try { for (const id of Object.keys(PJ.pend)) { const v = PJ.pend[id], ref = pjDb.doc("partidas/"+id); if (v===0) await ref.delete(); else await ref.set(v); if (PJ.pend[id]===v) delete PJ.pend[id]; pjSave(); } pjState = "ok"; }
+  catch(e) { pjState = "err"; }
+  pjBusy = false; pjHint(); if (pjState==="ok" && Object.keys(PJ.pend).length) pjFlush();
+}
+function pjPut(p){ PJ.list[p.id] = p; PJ.pend[p.id] = p; pjSave(); pjFlush(); }
+function pjRemove(id){ delete PJ.list[id]; PJ.pend[id] = 0; pjSave(); pjFlush(); }
+function pjHint(){ const el = $("#pj-sync"), n = Object.keys(PJ.pend).length; if (!el) return;
+  el.textContent = pjState==="load" ? "Conectando con el guardado del artifact…" : pjState==="ok" ? "Se guardan en el artifact: las ves en el celular y en el PC, y Claude puede leerlas." : pjState==="err" ? `No pude guardar ${n===1?"1 partida":n+" cambios"} en el artifact todavía. Está en este navegador y lo reintento al abrir.` : "En esta vista se guardan solo en este navegador. Ábrelo como artifact para sincronizarlas."; }
+(async () => {
+  let db = null; try { db = window.claude?.use ? await window.claude.use("db") : null; } catch(e) {}
+  if (!db) { pjState = "local"; pjHint(); return; } pjDb = db;
+  const tm = setTimeout(()=>{ if (pjState==="load") { pjState = "err"; pjHint(); } }, 10000);
+  db.collection("partidas").limit(1000).onSnapshot(q => {
+    if (!q.metadata.fromCache) { clearTimeout(tm); if (pjState!=="ok" && !Object.keys(PJ.pend).length) pjState = "ok"; }
+    else if (q.empty) return;
+    const l = {}; q.docs.forEach(d => { const v = d.data(); if (v) l[d.id] = {...v, id:d.id}; }); Object.entries(PJ.pend).forEach(([id,v]) => { if (v===0) delete l[id]; else l[id] = v; });
+    PJ.list = l; pjSave(); pjHint(); if (!$("#view-partidas").hidden) pjRender(true);
+  }, () => { clearTimeout(tm); pjState = "err"; pjHint(); });
+  pjFlush();
+})();
+// Partida nueva con lo que ya sabe la Mesa
+function pjFromMesa(){
+  const m = REP.mulls.filter(x=>x.k.startsWith(S.deck+"|") && x.ts>(REP.since||0)).pop(), now = Date.now();
+  return {id:"p"+now.toString(36)+Math.random().toString(36).slice(2,6), ts:now, d:pjToday(), deck:S.deck, seat:S.seat, res:"", r:S.round, tipo:(pjAll()[0]||{}).tipo||"SpellTable", opp:S.opps.map(o=>o.name||""), mull:$("#mm-n")?+$("#mm-n").value||0:0,
+    hand:m?m.cards.slice():[], prom:m?m.t.split("\n").slice(0,3).join(" ").slice(0,400):"", frenos:S.log.filter(l=>/^Plan B: /.test(l.t)).map(l=>`R${l.r}: ${l.t.slice(8)}`).slice(0,8), how:"", why:[], who:"", note:"", fromMesa:1};
+}
+function pjOpen(p){ pjEdit = p; pjMsg = ""; if (location.hash!=="#partidas") location.hash = "#partidas"; else pjRender(); setTimeout(()=>{ const f = $("#pj-form"); if (f && !f.hidden) f.scrollIntoView({block:"start"}); }, 60); }
+document.querySelectorAll(".pj-new").forEach(b=>b.addEventListener("click",()=>pjOpen(pjFromMesa())));
+function pjFormHTML(p){
+  const seg = (k,l,cur) => `<div class="bchips">${l.map(([v,n])=>`<button type="button" class="bchip" data-pk="${k}" data-pv="${esc(v)}" aria-pressed="${Array.isArray(cur)?cur.includes(v):String(cur)===String(v)}">${esc(n)}</button>`).join("")}</div>`;
+  const same = l => l.map(x=>[x,x]), decks = [...$("#deck").options].map(o=>[o.value,o.textContent]);
+  return `<h3>${PJ.list[p.id]?"Editar partida":"Anotar partida"}</h3>
+    <h4>Resultado</h4>${seg("res",Object.entries(PJ_RES),p.res)}
+    ${p.res==="g"?`<h4>Cómo ganaste</h4>${seg("how",same(PJ_HOW),p.how)}`:""}
+    ${p.res==="p"||p.res==="e"?`<h4>${p.res==="p"?"Por qué perdiste":"Qué te impidió ganar"} (marca todas)</h4>${seg("why",same(PJ_WHY),p.why||[])}`:""}
+    ${p.res==="p"?`<h4>Quién ganó</h4>${seg("who",same([...new Set(p.opp.filter(Boolean))]).concat([["otro","No sé / otro"]]),p.who)}`:""}
+    <div class="row" style="margin-top:12px"><div class="fld"><label for="pj-deck">Mazo</label><select id="pj-deck">${decks.map(([v,n])=>`<option value="${v}"${v===p.deck?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <div class="fld"><label for="pj-d">Fecha</label><input type="date" id="pj-d" value="${esc(p.d)}"></div>
+      <div class="fld"><label for="pj-r">Ronda en que terminó</label><input type="number" inputmode="numeric" min="1" max="40" id="pj-r" value="${p.r||""}"></div></div>
+    <h4>Tu asiento</h4>${seg("seat",[[1,"1"],[2,"2"],[3,"3"],[4,"4"]],p.seat)}
+    <h4>Mulligans</h4>${seg("mull",[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],p.mull)}
+    <h4>Dónde</h4>${seg("tipo",same(PJ_TIPO),p.tipo)}
+    <div class="row" style="margin-top:12px">${[0,1,2].map(i=>`<div class="fld"><label for="pj-o${i}">Rival ${i+1}</label><input id="pj-o${i}" list="cmdrs" autocomplete="off" placeholder="Comandante" value="${esc(p.opp[i]||"")}"></div>`).join("")}</div>
+    ${p.hand&&p.hand.length?`<p class="small">Guardo también tu mano inicial: ${esc(p.hand.map(c=>c.split(",")[0]).join(", "))}.</p>`:""}${p.frenos&&p.frenos.length?`<p class="small">Y los frenos que marcaste en el Plan: ${esc(p.frenos.join("; "))}.</p>`:""}
+    <div class="fld" style="margin-top:8px"><label for="pj-n">Nota (opcional)</label><textarea id="pj-n" rows="2" placeholder="Qué decidió la partida, qué harías distinto…">${esc(p.note||"")}</textarea></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="pj-ok" ${p.res?"":"disabled"}>${p.res?"Guardar partida":"Elige el resultado"}</button><button type="button" class="btn" id="pj-x">Cancelar</button></div>`;
+}
+function pjRead(){ const p = pjEdit; if (!p || !$("#pj-deck")) return; p.deck = $("#pj-deck").value; p.d = $("#pj-d").value||pjToday(); p.r = Math.max(0,+$("#pj-r").value||0); p.opp = [0,1,2].map(i=>$("#pj-o"+i).value.trim()); p.note = $("#pj-n").value.trim().slice(0,1000); }
+// Resumen de un grupo de partidas
+function pjSum(l){ const g = l.filter(p=>p.res==="g"), w = g.filter(p=>p.r); return {n:l.length, g:g.length, p:l.filter(p=>p.res==="p").length, e:l.filter(p=>p.res==="e").length, w:l.length?g.length/l.length:0, r:w.length?w.reduce((a,p)=>a+p.r,0)/w.length:0}; }
+function pjStatsHTML(){
+  const all = pjAll(), l = all.filter(p=>(!pjF.deck||p.deck===pjF.deck)&&(!pjF.tipo||p.tipo===pjF.tipo)), t = pjSum(l), P = x=>Math.round(100*x)+"%";
+  const top = `<div class="row" style="justify-content:space-between;align-items:center"><h3>Estadísticas</h3><button type="button" class="btn primary" id="pj-add">Anotar partida</button></div>`;
+  if (!all.length) return top+`<p>Todavía no hay partidas. Al terminar una, toca <b>Anotar resultado</b> en la Mesa: trae solo el mazo, tu asiento, la ronda, los mulligans y los rivales.</p>`;
+  const cnt = (k) => [...new Set(all.map(p=>p[k]))].filter(Boolean), chips = (k,v,nm) => `<div class="bchips">${[["","Todos"]].concat(v.map(x=>[x,nm(x)])).map(([x,n])=>`<button type="button" class="bchip" data-pf="${k}" data-pv="${esc(x)}" aria-pressed="${pjF[k]===x}">${esc(n)}</button>`).join("")}</div>`;
+  let h = top + chips("deck",cnt("deck"),pjDeckName) + (cnt("tipo").length>1?chips("tipo",cnt("tipo"),x=>x):"");
+  if (!l.length) return h+`<p>No hay partidas con ese filtro.</p>`;
+  h += `<p style="font-size:17px;margin-top:12px"><b>${t.g} ganada${t.g===1?"":"s"}, ${t.p} perdida${t.p===1?"":"s"}, ${t.e} empate${t.e===1?"":"s"}</b> en ${t.n} partida${t.n===1?"":"s"}: ganas el <b>${P(t.w)}</b> (±${errPt(t.w,t.n)} puntos).${t.r?` Cuando ganas, es en la ronda ${t.r.toFixed(1).replace(".",",")} en promedio.`:""}</p><p class="small">En mesas de cuatro, lo parejo es 25% o algo menos por los empates.${t.n<20?" Con menos de 20 partidas, el número todavía puede cambiar mucho.":""}</p>`;
+  const grp = (f,keys,nm) => keys.map(k=>[k,pjSum(l.filter(p=>f(p,k)))]).filter(([,x])=>x.n).map(([k,x])=>[`${nm(k)} (${x.g}/${x.n})`,x.w]);
+  const bars = (ti,rows) => rows.length ? `<h4>${ti}</h4>${oddsBars(rows)}` : "";
+  if (!pjF.deck) h += bars("Victorias por mazo",grp((p,k)=>p.deck===k,cnt("deck"),pjDeckName));
+  h += bars("Victorias por asiento",grp((p,k)=>p.seat===k,[1,2,3,4],k=>"Asiento "+k)) + bars("Victorias según mulligans",grp((p,k)=>p.mull===k,[0,1,2,3,4],k=>k===0?"Sin mulligan":k===1?"1 mulligan":k+" mulligans"));
+  const lost = l.filter(p=>p.res!=="g"), wy = PJ_WHY.map(k=>[k,lost.filter(p=>(p.why||[]).includes(k)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]); if (wy.length) h += bars("Por qué no ganaste",wy.map(([k,n])=>[`${k} (${n})`,n/lost.length]));
+  const op = {}; l.forEach(p=>[...new Set((p.opp||[]).filter(Boolean))].forEach(o=>{ const x = op[o] = op[o]||{n:0,g:0,k:0}; x.n++; if (p.res==="g") x.g++; if (p.res==="p"&&p.who===o) x.k++; }));
+  const ol = Object.entries(op).sort((a,b)=>b[1].n-a[1].n||b[1].k-a[1].k).slice(0,10); if (ol.length) h += `<h4>Contra quién juegas</h4><ul>${ol.map(([o,x])=>`<li><b>${esc(o)}</b>: ${x.n} ${x.n===1?"mesa":"mesas"}, ganaste ${x.g}${x.k?`, te ganó ${x.k}`:""}</li>`).join("")}</ul>`;
+  return h;
+}
+function pjListHTML(){
+  const l = pjAll().filter(p=>(!pjF.deck||p.deck===pjF.deck)&&(!pjF.tipo||p.tipo===pjF.tipo)); if (!l.length) return "";
+  return `<h3>Historial</h3>${l.slice(0,60).map(p=>`<div class="pjr"><div><span class="vpill ${p.res==="g"?"keep":p.res==="p"?"mull":"ok"}">${PJ_RES[p.res]||"?"}</span> <b>${esc(pjDeckName(p.deck))}</b><span class="small"> · ${esc((p.d||"").split("-").reverse().join("-"))} · ${esc(p.tipo||"")} · asiento ${p.seat}${p.r?` · ronda ${p.r}`:""}${p.mull?` · ${p.mull} mull`:""}</span></div>
+    ${(p.opp||[]).some(Boolean)?`<div class="small">Contra ${esc(p.opp.filter(Boolean).join(", "))}${p.res==="p"&&p.who&&p.who!=="otro"?`. Ganó ${esc(p.who)}`:""}</div>`:""}${p.how||(p.why||[]).length?`<div class="small">${esc(p.how||p.why.join(", "))}</div>`:""}${p.note?`<div class="small">«${esc(p.note)}»</div>`:""}
+    <div class="row" style="margin-top:4px"><button type="button" class="btn sm" data-pe="${esc(p.id)}">Editar</button><button type="button" class="btn sm" data-px="${esc(p.id)}">${pjDel===p.id?"Sí, borrar":"Borrar"}</button></div></div>`).join("")}${l.length>60?`<p class="small">Y ${l.length-60} más antiguas, contadas en las estadísticas.</p>`:""}
+    <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="pj-copy">Copiar todo para Claude</button><span class="small" id="pj-cm" role="status"></span></div>`;
+}
+function pjRender(live){
+  pjHint(); const f = $("#pj-form"), a = document.activeElement;
+  if (!(live && pjEdit && f.contains(a))) { f.hidden = !pjEdit; if (!live || !pjEdit || !f.innerHTML) f.innerHTML = pjEdit ? pjFormHTML(pjEdit) : ""; }
+  $("#pj-stats").innerHTML = (pjMsg?`<p class="xtra">${pjMsg}</p>`:"")+pjStatsHTML(); $("#pj-list").innerHTML = pjListHTML(); $("#pj-list").hidden = !$("#pj-list").innerHTML;
+}
+$("#view-partidas").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return; const x = b.dataset;
+  if (x.pk) { pjRead(); const p = pjEdit, n = ["seat","mull"].includes(x.pk) ? +x.pv : x.pv; if (x.pk==="why") { p.why = p.why||[]; const i = p.why.indexOf(n); if (i>=0) p.why.splice(i,1); else p.why.push(n); } else p[x.pk] = p[x.pk]===n && (x.pk==="how"||x.pk==="who") ? "" : n; pjRender(); const q = [...document.querySelectorAll("#pj-form [data-pk]")].find(y=>y.dataset.pk===x.pk&&y.dataset.pv===x.pv); if (q) q.focus({preventScroll:true}); }
+  else if (x.pf) { pjF[x.pf] = x.pv; pjRender(); }
+  else if (b.id==="pj-add") pjOpen({...pjFromMesa()});
+  else if (b.id==="pj-x") { pjEdit = null; pjRender(); }
+  else if (b.id==="pj-ok") { pjRead(); const p = pjEdit, fm = p.fromMesa; delete p.fromMesa; if (p.res!=="g") p.how = ""; if (p.res==="g") p.why = []; if (p.res!=="p") p.who = ""; pjPut(p); pjEdit = null; pjMsg = `Partida guardada.${fm?` <button type="button" class="btn sm" id="pj-next">Vaciar la Mesa para otra partida</button>`:""}`; pjRender(); $("#pj-stats").scrollIntoView({block:"start"}); }
+  else if (b.id==="pj-next") { pjMsg = ""; $("#btn-clear").click(); location.hash = "#mesa"; }
+  else if (x.pe) pjOpen(JSON.parse(JSON.stringify(PJ.list[x.pe])));
+  else if (x.px) { if (pjDel===x.px) { pjDel = null; pjRemove(x.px); } else pjDel = x.px; pjRender(); }
+  else if (b.id==="pj-copy") { const t = "PARTIDAS DEL GRIMORIO: "+JSON.stringify(pjAll()); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch(e2) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch(e3) {} a.remove(); } $("#pj-cm").textContent = ok ? "Copiado." : "No pude copiar en esta vista."; }
+});
 (async () => {
   try { sampleNs = window.claude?.use ? await window.claude.use("sample") : null; } catch(e) { sampleNs = null; }
   if (!sampleNs) {
@@ -8063,7 +8180,7 @@ ${opp}`;
 });
 
 /* ===================== Router ===================== */
-const VIEWS = ["inicio","elegir","mazos","mazo","meta","combos","politica","glosario","reglas","mesa","ajuste","mulligan","tutorium","lock"].concat(DECK_VIEWS.map(x=>x[0]));
+const VIEWS = ["inicio","elegir","mazos","mazo","meta","combos","politica","glosario","reglas","mesa","partidas","ajuste","mulligan","tutorium","lock"].concat(DECK_VIEWS.map(x=>x[0]));
 
 /* ===================== Tutorium: práctica de tutores (Shang-Chi) ===================== */
 let TT = null, ttRun = 0, ttSt = {ok:0, n:0, streak:0};
@@ -8159,12 +8276,13 @@ function route(){
   if (view === "mazo" && !stubName) view = "mazos";
   if (!view) { target = document.getElementById(h); const v = target && target.closest(".view"); view = v ? v.id.replace("view-","") : "inicio"; }
   if (view === "lock") view = "mesa";
-  if ((view === "mesa" || view === "ajuste") && !isOwner()) view = "lock";
+  if ((view === "mesa" || view === "ajuste" || view === "partidas") && !isOwner()) view = "lock";
   if (view === "ajuste") renderAjuste();
+  if (view === "partidas") pjRender();
   VIEWS.forEach(v => document.getElementById("view-"+v).hidden = v !== view);
   const tab = (view === "mazo" || DECK_VIEWS.some(x=>x[0]===view)) ? "mazos" : view;
   document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.tab===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-  const names = {inicio:"",elegir:"Elige tu mazo",mazos:"Mazos",meta:"Meta",combos:"Combos",politica:"Política",glosario:"Glosario",reglas:"Reglas e interacciones",mulligan:"Mulligan",mesa:"Mesa",ajuste:"Ajustar lista",lock:"Mesa"};
+  const names = {inicio:"",elegir:"Elige tu mazo",mazos:"Mazos",meta:"Meta",combos:"Combos",politica:"Política",glosario:"Glosario",reglas:"Reglas e interacciones",mulligan:"Mulligan",mesa:"Mesa",ajuste:"Ajustar lista",partidas:"Mis partidas",lock:"Mesa"};
   const dv = DECK_VIEWS.find(x=>x[0]===view); const nm = stubName || (dv ? dv[1] : names[view]);
   document.title = (nm ? nm+" · " : "") + "Grimorio · Wiki cEDH en español";
   if (target) target.scrollIntoView(); else window.scrollTo(0,0);
