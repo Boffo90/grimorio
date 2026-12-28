@@ -4882,7 +4882,7 @@ const zShown = z => z!=="stolen" || Z().stolen.length || selZone==="stolen";
 const ZLABEL = {hand:"Mano",field:"Campo",grave:"Cementerio",exile:"Exilio",top:"Tope",stolen:"Robadas"};
 const ZSHORT = {hand:"M",field:"C",grave:"G",exile:"X",top:"T"};
 let selZone = "hand";
-const zoneOf = c => ZONES.find(z => Z()[z].includes(c));
+const zoneOf = c => ZONES.find(z => Z()[z].includes(c)) || (S.deck==="shangchi" && SHC_BACK[c] && Z().field.includes(SHC_BACK[c]) ? "field" : undefined);
 const COPIES = {shangchi:{"Forest":8}};
 const maxCopies = c => (COPIES[S.deck]||{})[c] || 1;
 const copiesIn = c => ZONES.reduce((n,z) => n + Z()[z].filter(x=>x===c).length, 0);
@@ -4891,17 +4891,22 @@ const tapFlags = () => { const left = {}; tappedL().forEach(c => left[c] = (left
 const notStolen = (ex, st) => { const r = ex.slice(); st.forEach(c => { const i = r.indexOf(c); if (i>=0) r.splice(i,1); }); return r; };
 const TRN = () => { const z = Z(); return z.trn = z.trn || {sum:[], used:{}, tokT:0}; };
 function trnNext(mine){ const t = TRN(); t.used = {}; t.inf = 0; t.etb = null; Z().pb = null; BRK = null; if (mine) { t.sum = []; t.tokT = 0; } }
-function moveCard(c, to, src){
-  const from = src || zoneOf(c);
+// Cambia una carta de dos caras en mesa entre su cara de criatura y la de tierra
+function flipFace(c){ const z = Z(), n = SHC_BACK[c] || SHC_FRONT[c], i = z.field.indexOf(c), t = tappedL(), k = t.indexOf(c), u = TRN().sum, m = u.indexOf(c); if (!n || i<0) return; z.field[i] = n; if (k>=0) t[k] = n; if (m>=0) u.splice(m,1); renderCards(); update(); }
+function moveCard(c, to, src, asLand){
+  const from = src || zoneOf(c), shc = S.deck==="shangchi";
+  if (shc && from==="field" && !Z().field.includes(c) && SHC_BACK[c]) c = SHC_BACK[c];
+  const nw = !shc ? c : from==="field" && to!=="field" ? frontOf(c) : to==="field" && from!=="field" && (asLand || c==="Turntimber Symbiosis") && SHC_BACK[c] ? SHC_BACK[c] : c;
+  if (nw!==c && to==="field" && from==="hand" && S.active===S.seat) S.landed = true;
   if (from==="hand" && to==="field" && S.active===S.seat && ((S.deck==="shangchi" && (SHC_DATA[c]||[])[0]==="l") || (DDECK() && DTYPE(c)==="l"))) S.landed = true;
   if (from==="field" && c==="Yisan, the Wanderer Bard") Z().verse = 0;
   if (from==="field" && to!=="field") { const t = TRN(), k = t.sum.indexOf(c); if (k>=0) t.sum.splice(k,1); delete t.used[c]; if (c==="Joraga Treespeaker") Z().jor = 0; }
-  if (to==="field" && (from==="hand" || from==="stolen") && S.deck==="shangchi" && SHCSIM.isC(c)) TRN().sum.push(c);
+  if (to==="field" && (from==="hand" || from==="stolen") && S.deck==="shangchi" && SHCSIM.isC(nw)) TRN().sum.push(nw);
   if (from==="field" && to!=="field") { if (c==="Hickory Woodlot") Z().hick = 2; if (ebOf(Z()).some(e=>e.c===c) && Z().field.filter(x=>x===c).length===ebOf(Z()).filter(e=>e.c===c).length) ebToggle(c); }
   if (from) Z()[from].splice(Z()[from].indexOf(c),1);
   if (from==="field" && to!=="field") { const t = tappedL(), k = t.indexOf(c); if (k>=0) t.splice(k,1); }
   if (from==="field" && to!=="field" && c==="Gemstone Caverns") Z().luck = false;
-  if (to) Z()[to].push(c);
+  if (to) Z()[to].push(nw);
   renderCards(); update();
 }
 function renderZSeg(){
@@ -4975,7 +4980,7 @@ $("#zones").addEventListener("click", e => {
   const isLd = S.deck==="shangchi" && from==="field" && (SHC_DATA[c]||[])[0]==="l", hasEb = isLd && ebOf(Z()).some(e=>e.c===c);
   const pgOn = PREG.some(p=>/Chancellor/.test(p));
   const ebOpt = (from==="hand" && c==="Chancellor of the Tangle" && S.deck==="shangchi" && S.round<=1 ? `<button type="button" data-pgc="${pgOn?1:2}">${pgOn?"Ya usé su {G}, o no estaba en mi mano inicial":"Todavía tengo su {G} inicial"}</button>` : "") + (from==="field" && c==="The One Ring" && DDECK() ? `<button type="button" data-ring="1">Contadores: ${Z().ring||0} → ${(Z().ring||0)+1}</button><button type="button" data-ring="0">Contadores a 0</button>` : "") + (isLd ? `<button type="button" data-eb="1">${hasEb?"Quitar earthbend":"Earthbend de Badgermole: ahora es criatura"}</button>` + (hasEb?`<button type="button" data-ebd="1">Murió: vuelve girada</button>`:"") : "") + (S.deck==="shangchi" && from==="field" && c==="Joraga Treespeaker" ? `<button type="button" data-jor="1">${Z().jor?"Quitar el nivel":"Le subí el nivel: da {G}{G}"}</button>` : "") + (S.deck==="shangchi" && from==="field" && TRN().sum.includes(c) ? `<button type="button" data-nosum="1">Ya estaba en mesa (sin mareo)</button>` : "") + (isLd && c==="Hickory Woodlot" ? `<button type="button" data-hick="1">Contadores: ${Z().hick||2} → ${(Z().hick||2)===2?1:2}</button>` : "");
-  menu.innerHTML = `<div class="cm-t">${esc(c)}</div>` + tapOpt + luckOpt + ebOpt + (from==="field" && deckCards(S.deck).concat(d.commander).includes(c) ? `<button type="button" data-to="stolen">Me la robó un rival</button>` : from==="stolen" ? `<button type="button" data-to="field">La recuperé: a mi campo</button>` + SWAPS.filter(x=>!Z().field.includes(x)).map(x=>`<button type="button" data-swap="${x}">A cambio me dejó ${x}</button>`).join("") : "")
+  menu.innerHTML = `<div class="cm-t">${esc(c)}</div>` + tapOpt + luckOpt + ebOpt + (S.deck==="shangchi" && SHC_BACK[c] && from!=="field" && from!=="stolen" ? `<button type="button" data-aland="1">→ Campo como tierra (${esc(SHC_BACK[c])})</button>` : "") + (S.deck==="shangchi" && from==="field" && (SHC_BACK[c]||SHC_FRONT[c]) ? `<button type="button" data-face="1">${SHC_BACK[c]?`La jugué como tierra (${esc(SHC_BACK[c])})`:`Es ${esc(SHC_FRONT[c])}, no la tierra`}</button>` : "") + (from==="field" && deckCards(S.deck).concat(d.commander).map(x=>S.deck==="shangchi"&&!Z().field.includes(x)&&SHC_BACK[x]||x).includes(c) ? `<button type="button" data-to="stolen">Me la robó un rival</button>` : from==="stolen" ? `<button type="button" data-to="field">La recuperé: a mi campo</button>` + SWAPS.filter(x=>!Z().field.includes(x)).map(x=>`<button type="button" data-swap="${x}">A cambio me dejó ${x}</button>`).join("") : "")
     + ZONES.filter(z=>z!==from && z!=="stolen" && !(from==="stolen"&&z==="field")).map(z => `<button type="button" data-to="${z}">→ ${ZLABEL[z]}</button>`).join("")
     + (isCmd ? `<button type="button" data-to="cmd">→ Zona de mando (+1 impuesto)</button>` : "")
     + `<button type="button" class="del" data-to="">Quitar (vuelve a la biblioteca)</button>`;
@@ -4985,6 +4990,8 @@ $("#zones").addEventListener("click", e => {
   menu.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - menu.offsetWidth - 8)) + "px";
   menu.addEventListener("click", ev => {
     if (ev.target.closest("button[data-tap]")) { closeMenu(); toggleTap(c, isTap); return; }
+    if (ev.target.closest("button[data-face]")) { closeMenu(); flipFace(c); return; }
+    if (ev.target.closest("button[data-aland]")) { closeMenu(); moveCard(c, "field", from, true); return; }
     if (ev.target.closest("button[data-verse]")) { closeMenu(); Z().verse = (Z().verse||0)+1; renderCards(); update(); return; }
     { const w = ev.target.closest("button[data-swap]"); if (w) { closeMenu(); Z().field.push(w.dataset.swap); renderCards(); update(); return; } }
     if (ev.target.closest("button[data-eb]")) { closeMenu(); ebToggle(c, isTap); renderCards(); update(); return; }
@@ -5165,7 +5172,7 @@ const STEAL_TIP = " En respuesta usa la pieza: gírala por maná, actívala o de
 Object.values(DECKS).forEach(d => { if (!d || !Array.isArray(d.hate)) return; const add = (k,t) => { if (!d.hate.some(h=>h[0]===k)) d.hate.push([k,t]); };
   add(STEAL_K, "Roban permanentes: en esta mesa te pueden quitar una pieza. No dependas de una sola: guarda un tutor o un repuesto, y baja la pieza clave el turno en que la uses."+STEAL_TIP);
   Object.entries(STEAL).forEach(([k,t]) => add(k, t+STEAL_TIP)); });
-["shangchi","kenrith","nickdack"].forEach(k => QUICK_HATE[k].push(STEAL_K));
+["shangchi","kenrith","nickdack"].forEach(k => { QUICK_HATE[k].push(STEAL_K); QUICK_HATE[k].splice(1,0,"rhystic study"); const h = DECKS[k].hate, t = k==="shangchi" ? "Rhystic Study: cada hechizo tuyo le da una carta si no pagas {1}. Prefiere los infinitos que no lanzan nada: Marvin + Pili-Pala, o Magus of the Candelabra + Ashaya. Yisan y las habilidades no lo activan." : "Rhystic Study: cada hechizo tuyo le da una carta si no pagas {1}. Cuenta ese maná al armar el combo."; if (!h.some(x=>x[0]==="rhystic study")) h.push(["rhystic study",t]); });
 const hateLabel = (d,k) => { const h = d.hate.find(x=>x[0]===k); return h ? h[1].split(":")[0].replace(/ rival$/,"") : k; };
 function countCards(list){ return list.split("\n").filter(l=>/^\s*\d+\s+\S/.test(l)).length; }
 function oppTagKeys(o){
@@ -5796,6 +5803,10 @@ function evaluate(){
 }
 /* ===================== Buscador de secuencias de Shang-Chi ===================== */
 const SHC_SIDE = ["Crumbling Vestige","Dionus, Elvish Archdruid","Magus of the Vineyard","Seedtime","Veil of Summer","Vexing Bauble","Voice of Many"];
+// Cartas de dos caras jugadas como tierra: en mesa llevan el nombre de su cara de tierra (no son criatura ni Elfo)
+Object.assign(SHC_DATA, {"Garden of Freyalise":["l",0,0,0,0,0], "Turntimber, Serpentine Wood":["l",0,0,0,0,0]});
+const SHC_BACK = {"Disciple of Freyalise":"Garden of Freyalise","Turntimber Symbiosis":"Turntimber, Serpentine Wood"}, SHC_FRONT = Object.fromEntries(Object.entries(SHC_BACK).map(([a,b])=>[b,a]));
+const frontOf = c => SHC_FRONT[c] || c;
 const SHCSIM = (() => {
   const MV="Marvin, Murderous Mimic", PP="Pili-Pala", ASH="Ashaya, Soul of the Wild", QR="Quirion Ranger", SR="Scryb Ranger", SAB="Temur Sabertooth", MC="Magus of the Candelabra",
     CD="Circle of Dreams Druid", PT="Priest of Titania", EA="Elvish Archdruid", WC="Wirewood Channeler", KA="Karametra's Acolyte", FR="Fanatic of Rhonas", BC="Badgermole Cub", LA="Leyline of Abundance",
@@ -5827,7 +5838,7 @@ const SHCSIM = (() => {
   const cnt = (a,c) => { let n=0; for (const x of a) if (x===c) n++; return n; };
   const inLib = (s,c) => { if (c===SHC || c===TOK || (s.not && s.not.includes(c))) return false;
     if (c==="Forest") return cnt(s.h,c)+cnt(s.gy,c)+cnt(s.ex,c)+s.f.filter(p=>p.c===c).length < 8;
-    return s.top!==c && !s.h.includes(c) && !s.gy.includes(c) && !s.ex.includes(c) && !has(s,c); };
+    return s.top!==c && !s.h.includes(c) && !s.gy.includes(c) && !s.ex.includes(c) && !has(s,c) && !(SHC_BACK[c] && has(s,SHC_BACK[c])); };
   const nCre = s => { let n = 0; for (const p of s.f) if (isCp(p)) n++; return n; };
   const nElf = s => { let n=0; for (const p of s.f) if (isElf(p.c)) n++; return n; };
   const devo = s => { let n=0; for (const p of s.f) if (p.c!==TOK && !isL(p.c)) n += D(p.c)[2]; return n; };
@@ -5839,7 +5850,7 @@ const SHCSIM = (() => {
     const c = p.c; let g=0, k=0, r=0, cr=0;
     if (off(s,p)) return null;
     if (FIX[c]) g = 1;
-    else if (c==="Forest"||c===YAV||c==="Boseiju, Who Endures"||c==="Lotus Petal"||c==="Chrome Mox"||MDFC.includes(c)&&p.l) g = 1;
+    else if (c==="Forest"||c===YAV||c==="Boseiju, Who Endures"||c==="Lotus Petal"||c==="Chrome Mox"||SHC_FRONT[c]) g = 1;
     else if (c===CR) { if (H.damping && nCre(s)>1) k = 1; else g = nCre(s); }
     else if (c==="Ancient Tomb"||c==="City of Traitors") k = H.damping?1:2;
     else if (c==="Hickory Woodlot") { if (H.damping) k = 1; else g = 2; }
@@ -5865,7 +5876,7 @@ const SHCSIM = (() => {
   const ready = (s,p) => !p.t && !(isC(p.c) && p.s && !has(s,SHC));
   const setP = (s,p,ch) => { const i = s.f.indexOf(p), q = {...p, ...ch}; s.f[i] = q; return q; };
   // Sacrifica una tierra: si tenía earthbend, muere y vuelve girada (Hickory Woodlot, con sus contadores nuevos)
-  const sacL = (s,p) => { s.f.splice(s.f.findIndex(q=>q===p||(p.id&&q.id===p.id)),1); if (p.e) s.f.push({c:p.c, id:++PID, t:1, s:0, u:0, l:p.l, v:p.c==="Hickory Woodlot"?2:0}); else s.gy.push(p.c); };
+  const sacL = (s,p) => { s.f.splice(s.f.findIndex(q=>q===p||(p.id&&q.id===p.id)),1); if (p.e) s.f.push({c:p.c, id:++PID, t:1, s:0, u:0, l:p.l, v:p.c==="Hickory Woodlot"?2:0}); else s.gy.push(frontOf(p.c)); };
   function tapMana(s,p){ const o = out(s,p); if (!o) return false; if (s.ev) s.ev.push({k:"tap", id:p.id, c:p.c, o, cre:isCp(p)});
     s.g+=o[0]; s.c+=o[1]; s.r+=o[2]; s.cr+=o[3];
     if (p.c===HALF) s.hf = 1;
@@ -5930,7 +5941,9 @@ const SHCSIM = (() => {
   const yLeft = s => { const y = has(s,YI); if (!y || !ready(s,y) || H.totem || H.nobf || H.agent) return false; let m = total(s,"abi"); for (const p of s.f) if (p!==y && ready(s,p)) { const o = out(s,p); if (o) m += o[0]+o[1]+o[2]; } return m>=3 && yTargets(s,(y.v||0)+1).length>0; };
 
   // ¿Este estado ya tiene maná infinito? Devuelve {id,t} con cómo arrancarlo
-  function infinite(s){
+  // Con Rhystic Study rival, primero los infinitos que no lanzan hechizos
+  function infinite(s){ return (H.rhys && infinite_(s,1)) || infinite_(s,0); }
+  function infinite_(s, nocast){
     if (H.totem || !has(s,SHC)) return null;
     const b = bon(s), any = total(s,"abi");
     const mv = has(s,MV), pp = has(s,PP);
@@ -5938,8 +5951,8 @@ const SHCSIM = (() => {
     const ash = has(s,ASH), rol = H.rol || H.damping;
     if (ash) {
       const q = has(s,QR), sr = has(s,SR), mg = has(s,MC);
-      if (!rol && q && !(q.u&1)) return {id:"2", t:ash.t ? `Ashaya está girada: Quirion se devuelve a sí mismo y la endereza; gírala por maná y relánzalo por {G}. Repite: maná verde infinito` : `Ashaya y Quirion se giran por {G}; Quirion se devuelve a sí mismo y endereza a Ashaya; relánzalo por {G}. Repite: maná verde infinito`};
-      if (!rol && sr && !(sr.u&2) && s.f.some(p => isCp(p) && p.c!==SR && p.c!==TOK && (out(s,p)||[0])[0]>=2) && (1+b)+Math.max(...s.f.filter(p=>isCp(p)&&p.c!==SR&&p.c!==TOK).map(p=>(out(s,p)||[0])[0]))>=3) return {id:"3", t:`Scryb Ranger se devuelve a sí mismo como Bosque para enderezar tu criatura que da 2 o más; relánzalo por {1}{G}. Repite: maná verde infinito`};
+      if (!nocast && !rol && q && !(q.u&1)) return {id:"2", cast:1, net:1+2*b, t:ash.t ? `Ashaya está girada: Quirion se devuelve a sí mismo y la endereza; gírala por maná y relánzalo por {G}. Repite: maná verde infinito` : `Ashaya y Quirion se giran por {G}; Quirion se devuelve a sí mismo y endereza a Ashaya; relánzalo por {G}. Repite: maná verde infinito`};
+      if (!nocast && !rol && sr && !(sr.u&2) && s.f.some(p => isCp(p) && p.c!==SR && p.c!==TOK && (out(s,p)||[0])[0]>=2) && (1+b)+Math.max(...s.f.filter(p=>isCp(p)&&p.c!==SR&&p.c!==TOK).map(p=>(out(s,p)||[0])[0]))>=3) return {id:"3", cast:1, net:(1+b)+Math.max(...s.f.filter(p=>isCp(p)&&p.c!==SR&&p.c!==TOK).map(p=>(out(s,p)||[0])[0]))-2, t:`Scryb Ranger se devuelve a sí mismo como Bosque para enderezar tu criatura que da 2 o más; relánzalo por {1}{G}. Repite: maná verde infinito`};
       if (mg && !mg.t) {
         let bp = null, bn = 0; // la que más da por vuelta; si está girada, se parte pagando X=2 con maná flotante
         for (const p of s.f) { if (p.c===MC || p.c===TOK || !(isC(p.c)||isL(p.c))) continue; const o = out(s,p); if (!o) continue;
@@ -5949,20 +5962,20 @@ const SHCSIM = (() => {
       }
     }
     const sab = has(s,SAB);
-    if (sab && !rol) {
+    if (sab && !rol && !nocast) {
       // Sabertooth recicla a la criatura que endereza a tu dork grande
       const big = (c,all) => { let b=null, n=0; for (const p of s.f) { if (p.c===c || p.c===SAB || (!all && !isCp(p)) || p.c==="Hickory Woodlot" || p.c==="Lotus Petal") continue; const o = out(s,p); if (o && o[0]>n) { n = o[0]; b = p; } } return b && {p:b,n}; };
       const sk = has(s,SK), ws = has(s,WS), sp_ = has(s,SP), aeA = has(s,AE);
-      const loop = (u,cost,all,extra) => { const g = big(u.c,all); if (!g || g.n<=cost) return null; const nm = sh(g.p.c); return {t:`${nm} da ${g.n}. ${sh(u.c)} la endereza${extra||""}, Temur Sabertooth ({1}{G}) devuelve a ${sh(u.c)} y la relanzas: cada vuelta cuesta ${cost}. Repite: maná verde infinito`}; };
+      const loop = (u,cost,all,extra) => { const g = big(u.c,all); if (!g || g.n<=cost) return null; const nm = sh(g.p.c); return {cast:1, net:g.n-cost, t:`${nm} da ${g.n}. ${sh(u.c)} la endereza${extra||""}, Temur Sabertooth ({1}{G}) devuelve a ${sh(u.c)} y la relanzas: cada vuelta cuesta ${cost}. Repite: maná verde infinito`}; };
       if (sk && !sk.t) { const r = loop(sk,4); if (r) return {id:"5h",...r}; }
-      if (ws && !(ws.u&4)) { const g = big(WS), e = g && s.f.find(q=>isElf(q.c)&&q.c!==TOK&&q!==g.p&&D(q.c)[1]===1&&D(q.c)[0]==="c"); if (e) { const r = loop(ws,4,false,` devolviendo a ${sh(e.c)}, que relanzas por {G}`); if (r) return {id:"5i",...r}; } }
+      if (ws && !(ws.u&4)) { const g = big(WS), e = g && s.f.find(q=>isElf(q.c)&&q.c!==TOK&&q!==g.p&&D(q.c)[1]===1&&D(q.c)[0]==="c"); if (e) { const r = loop(ws,4,false,` devolviendo a ${sh(e.c)}, que relanzas por {G}`); if (r) return {id:"5i",...r,cast:2}; } }
       if (sp_ && !sp_.t && any>=1) { const r = loop(sp_,6,true," por {1}"); if (r) return {id:"5j",...r}; }
       if (ash && aeA && !aeA.t && !off(s,aeA)) { const g = big(AE); if (g && g.p.c!==TOK) { const r = loop(aeA,3); if (r) return {id:"5k",...r}; } }
       for (const p of s.f) { const c0 = ENG[p.c]; if (!c0) continue; const o = out(s,p); if (!o) continue;
-        if (o[0] > c0 && (!p.t || (s.g >= c0-1 && any >= c0))) return {id:"5", t:`${p.t?"":`Gira ${sh(p.c)} (+${o[0]}). `}Temur Sabertooth ({1}{G}) devuelve ${sh(p.c)}, relánzalo y gíralo otra vez: da ${o[0]} y cada vuelta cuesta ${c0}. Repite: maná verde infinito`}; }
+        if (o[0] > c0 && (!p.t || (s.g >= c0-1 && any >= c0))) return {id:"5", cast:1, net:o[0]-c0, t:`${p.t?"":`Gira ${sh(p.c)} (+${o[0]}). `}Temur Sabertooth ({1}{G}) devuelve ${sh(p.c)}, relánzalo y gíralo otra vez: da ${o[0]} y cada vuelta cuesta ${c0}. Repite: maná verde infinito`}; }
       const cr = has(s,CR), mg = has(s,MC), ae = has(s,AE), n = nCre(s);
-      if (cr && !H.damping && mg && !mg.t && n>=5) return {id:"5f", t:`Gira Cradle, Magus of the Candelabra (X=1) la endereza, Sabertooth devuelve a Magus y lo relanzas por {G}. Cradle da ${n} y cada vuelta cuesta 4: maná verde infinito`};
-      if (cr && !H.damping && ae && !ae.t && has(s,YAV) && n>=4) return {id:"5g", t:`Gira Cradle, Arbor Elf la endereza, Sabertooth devuelve a Arbor Elf y lo relanzas por {G}. Cradle da ${n} y cada vuelta cuesta 3: maná verde infinito`};
+      if (cr && !H.damping && mg && !mg.t && n>=5) return {id:"5f", cast:1, net:n-4, t:`Gira Cradle, Magus of the Candelabra (X=1) la endereza, Sabertooth devuelve a Magus y lo relanzas por {G}. Cradle da ${n} y cada vuelta cuesta 4: maná verde infinito`};
+      if (cr && !H.damping && ae && !ae.t && has(s,YAV) && n>=4) return {id:"5g", cast:1, net:n-3, t:`Gira Cradle, Arbor Elf la endereza, Sabertooth devuelve a Arbor Elf y lo relanzas por {G}. Cradle da ${n} y cada vuelta cuesta 3: maná verde infinito`};
     }
     return null;
   }
@@ -6082,7 +6095,7 @@ const SHCSIM = (() => {
       if (MDFC.includes(c) && s.h.some(x=>isL(x))) continue;
       const play = x => { rmH(x,c); x.land = 1; const ct = has(x,"City of Traitors"); if (ct) sacL(x,ct); };
       if (FETCH.includes(c)) { if (H.agent) continue; for (const t of ["Forest",DA]) if ((t!==DA||c!=="Prismatic Vista") && inLib(s,t)) go(`Baja ${c} y busca ${t}`, x => { play(x); x.gy.push(c); enter(x,t); }); }
-      else go(`Baja ${sh(c)}${MDFC.includes(c)?" como tierra (3 vidas)":""}`, x => { play(x); enter(x, c, {t:c==="Hickory Woodlot"?1:0, l:1, v:c==="Hickory Woodlot"?2:0}); });
+      else go(`Baja ${sh(c)}${MDFC.includes(c)?` como tierra (${SHC_BACK[c]}, 3 vidas)`:""}`, x => { play(x); enter(x, SHC_BACK[c]||c, {t:c==="Hickory Woodlot"?1:0, l:1, v:c==="Hickory Woodlot"?2:0}); });
     }
     for (const p of s.f) if (FETCH.includes(p.c) && !p.t && !H.agent) for (const t of ["Forest",DA]) if ((t!==DA||p.c!=="Prismatic Vista") && inLib(s,t)) go(`Usa ${p.c}: busca ${t}`, x => { sacL(x,p); enter(x,t); });
     // maná variable
@@ -6233,10 +6246,10 @@ const SHCSIM = (() => {
     let beam = [norm_({...clone(s0), deep:o.deep?1:0, f:s0.f.map(p=>p.id?p:{...p,id:++PID}), log:null, n:0, mu:0, ft:null, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], win = null;
     const seen = new Set(), ends = new Map(), infs = []; let tk = Date.now();
     const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+"|"+(s.top||"")+(s.tp?"~":"")+(s.dr||"")+(s.dg||""); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
-    const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n; if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
+    const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n - (H.rhys ? 3*((s.sp||0)-(s0.sp||0)) + (inf.cast ? (inf.net>inf.cast?12:45) : 0) : 0); if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
-      if (win && (win.ou || d > (o.more ? (win.d0||0)+o.more : win.d0+3))) break;
+      const rc = win && H.rhys && win.inf.cast; if (win && ((win.ou && !rc) || d > (win.d0||0)+(rc ? 14 : o.more||3))) break;
       const next = [];
       for (const s of beam) {
         if (Date.now()-t0 > lim) { d = depth; break; }
@@ -6255,7 +6268,7 @@ const SHCSIM = (() => {
   const blank = () => ({h:[],f:[],gy:[],ex:[],top:null,g:0,c:0,r:0,cr:0,land:0,sp:0,cmd:1,tax:0,eb:0,log:null,n:0});
   const shuf = (a,rnd) => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   function untap(s){ const x = clone(s); x.deep = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.inf=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
-  function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>p.c),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
+  function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>frontOf(p.c)),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
   function draw(s, rnd){ if (s.tp) { s.tp = 0; const es = elves(s); s.top = es.slice(0,5).find(t=>turn(withCard(s,t),{width:10,depth:16}).win) || es[0] || null; } if (s.top) { s.h.push(s.top); s.top=null; return; } if (has(s,LIB)) { pick(s,3,()=>true,rnd); return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
   // Mira n cartas al azar de la biblioteca y se queda con la mejor que cumpla
   function pick(s, n, ok, rnd){ const l = shuf(remaining(s).filter(c=>!(s.not||[]).includes(c)), rnd).slice(0,n).filter(ok).sort((a,b)=>val(b)-val(a)); if (!l.length) return; const u = l.length>1 ? l.slice(0,3).find(c=>turn(withCard(s,c),{width:8,depth:14}).win) : null; s.h.push(u||l[0]); }
@@ -6444,7 +6457,7 @@ let SEQ = null, seqTimer = null, seqRun = 0, seqKey = "";
 function shcHate(){
   const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k => t.includes(k));
   return {totem:any("cursed totem","linvala"), nullrod:any("null rod","collector ouphe","stony silence"), nobf:any("grafdigger","weathered runestone","containment priest"), torpor:any("torpor orb","hushbringer"),
-    rol:any("rule of law","archon of emeria"), drannith:any("drannith"), agent:any("opposition agent"), thalia:any("thalia"), damping:any("damping sphere"), blind:any("blind obedience","authority of the consuls"), steal:any(STEAL_K, ...Object.keys(STEAL).filter(k=>k!=="thieving skydiver"), "sower of temptation","treasure nabber","expropriate","blatant thievery","zealous conscripts")};
+    rol:any("rule of law","archon of emeria"), drannith:any("drannith"), agent:any("opposition agent"), rhys:any("rhystic"), thalia:any("thalia"), damping:any("damping sphere"), blind:any("blind obedience","authority of the consuls"), steal:any(STEAL_K, ...Object.keys(STEAL).filter(k=>k!=="thieving skydiver"), "sower of temptation","treasure nabber","expropriate","blatant thievery","zealous conscripts")};
 }
 // Cartas que empiezan en mesa desde la mano inicial
 let PREG = [];
@@ -6495,7 +6508,7 @@ function seqCompute(run){
   SEQ = {mine, hate, win:r.win, pick:null, pct:null};
   SEQ.alt = r.ends[0].s;
   const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; seqRender(); };
-  if (r.win && r.win.ou) { setWin(r.win); tutStart(); nowStart(run); return; }
+  if (r.win && r.win.ou && !(hate.rhys && r.win.inf.cast)) { setWin(r.win); tutStart(); nowStart(run); return; }
   if (hate.totem) { SEQ.raw = r.ends[0].s; SEQ.ex = SHCSIM.explain(SEQ.raw); SEQ.pick = SEQ.ex ? SEQ.ex.s : SEQ.raw; SEQ.done = 1; seqRender(); tutStart(); return; }
   // La búsqueda rápida no encontró cómo ganar: busca a fondo, por partes, antes de darlo por imposible
   const G = SHCSIM.turnG(s0, {width:3000, depth:60, ms:12000, more:8, deep:1, slice:25});
@@ -6679,6 +6692,14 @@ function foeNote(ou){
   if (n && t) h += `<p class="xtra"><b>Narset en la mesa:</b> si está en juego, tiene hexproof y Tracker no puede sacarla. Con Shaman of Forgotten Ways su jugador queda en 1 vida, no en 0: te falta un ataque u otra forma de cerrarlo.</p>`;
   return h;
 }
+// Rhystic Study rival: cuántas cartas le da este plan
+function rhysNote(q){
+  if (!q.hate || !q.hate.rhys || !q.pick) return "";
+  const n = (q.pick.sp||0), i = q.win && q.win.inf; let h = `<p class="xtra"><b>Rhystic Study rival:</b> ${i && i.cast && !n ? "hasta el infinito no lanzas nada." : n?`${i && i.cast ? "antes del infinito, " : ""}este plan lanza ${n} hechizo${n===1?"":"s"}: roba hasta ${n} carta${n===1?"":"s"} si no pagas {1} por cada uno.`:"este plan no lanza hechizos: no le das cartas."}`;
+  if (i && i.cast) h += i.net>i.cast ? ` Este infinito relanza en cada vuelta, pero suma ${i.net}: te alcanza para pagarle {1} siempre.` : ` No encontré un infinito que no lance hechizos. Este relanza en cada vuelta y no te alcanza para pagarle y avanzar: le ofrece una carta por vuelta. Junta solo el maná que necesitas para el remate.`;
+  else if (i && i.id!=="x") h += " El infinito no lanza nada: puedes repetirlo sin darle cartas.";
+  return h+"</p>";
+}
 function pbHTML(){
   const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>Plan B:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
     + (z.pact ? `<p class="xtra"><b>Summoner's Pact:</b> debes pagar {2}{G}{G} en tu próximo upkeep o pierdes. <button type="button" class="btn sm" id="pact-ok">Ya lo pagué</button></p>` : "");
@@ -6720,7 +6741,7 @@ function seqRender(pending){
   const li = ex ? stp.map((x,i)=>brkLi(stepLi(x), bk, "s", i, x.t)).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
   const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + rhysNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
@@ -6752,7 +6773,7 @@ function seqRender(pending){
 }
 function seqApply(L, brk){
   if (!SEQ || !SEQ.pick) return; BRK = null; if (!brk) Z().pb = null; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = s.f.filter(p=>p.c!==SHCSIM.TOK);
-  z.hand = s.h.slice(); z.field = f.map(p=>p.c); z.grave = s.gy.slice(); z.stolen = (s.st||[]).slice(); z.exile = notStolen(s.ex, z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
+  z.hand = s.h.map(frontOf); z.field = f.map(p=>p.c); z.grave = s.gy.map(frontOf); z.stolen = (s.st||[]).map(frontOf); z.exile = notStolen(s.ex.map(frontOf), z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
   z.tapped = f.filter(p=>p.t).map(p=>p.c); if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true; TK().creature = s.f.length - f.length;
   const y = f.find(p=>p.c==="Yisan, the Wanderer Bard"); z.verse = y ? y.v : 0;
   { const j = f.find(p=>p.c==="Joraga Treespeaker"), t = TRN(); z.jor = j&&j.v ? 1 : 0; t.sum = f.filter(p=>p.s&&SHCSIM.isC(p.c)).map(p=>p.c); t.used = {}; f.forEach(p => { if (p.u) t.used[p.c] = p.u; }); t.tokT = s.f.filter(p=>p.c===SHCSIM.TOK&&p.t).length; }
@@ -7075,7 +7096,7 @@ const DTYPE = c => ((NEW_CARDS.kenrith[c]||NEW_CARDS.nickdack[c]||[])[0]);
 const DDECK = () => S.deck==="kenrith" || S.deck==="nickdack";
 let DSEQ = null, dRun = 0, dKey = "", dTimer = null;
 function dHate(){ const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k=>t.includes(k));
-  return {nogy:any("rest in peace","leyline of the void","dauthi","grafdigger"), nobf:any("grafdigger","weathered runestone","containment priest"), torpor:any("torpor orb","hushbringer","hushwing"), totem:any("cursed totem"), nullrod:any("null rod","collector ouphe","stony silence"), agent:any("opposition agent"), rol:any("rule of law","archon of emeria"), drannith:any("drannith"), damping:any("damping sphere"), thalia:any("thalia")}; }
+  return {nogy:any("rest in peace","leyline of the void","dauthi","grafdigger"), nobf:any("grafdigger","weathered runestone","containment priest"), torpor:any("torpor orb","hushbringer","hushwing"), totem:any("cursed totem"), nullrod:any("null rod","collector ouphe","stony silence"), agent:any("opposition agent"), rol:any("rule of law","archon of emeria"), drannith:any("drannith"), damping:any("damping sphere"), thalia:any("thalia"), rhys:any("rhystic")}; }
 const dHateTxt = h => [["nogy","sin cementerio"],["nobf","Grafdigger's Cage/Containment Priest"],["torpor","sin triggers de entrada"],["totem","Cursed Totem"],["nullrod","Null Rod/Ouphe"],["agent","Opposition Agent"],["rol","Rule of Law"],["drannith","Drannith Magistrate"],["damping","Damping Sphere"],["thalia","Thalia"]].filter(([k])=>h[k]).map(([,n])=>n).join(", ");
 function dState(now){
   const z = Z(), s = DSIM.blank(), tf = tapFlags(), m = parseMana(S.mana), mine = S.active===S.seat, d = D();
@@ -7161,6 +7182,7 @@ function dRender(pending){
   if (Z().field.includes("Carpet of Flowers")) h += `<p class="small">Carpet of Flowers: supongo que un rival controla una Isla (1 de maná por turno).</p>`;
   if (!q.mine) h += `<p class="small">No es tu turno: cuento tu mesa enderezada${(Z().top||[]).length?` y que robas ${esc(DSIM.sh(Z().top[0]))}`:", sin tu próximo robo"}.</p>`;
   const nopp = S.opps.filter(o=>o.alive).length; if (nopp<3) h += `<p class="small">Quedan ${nopp} rivales: Dack no revela todas tus criaturas y no lo cuento como victoria segura. Leveler directo o Thassa + Consultation sí.</p>`;
+  if (q.hate && q.hate.rhys) h += `<p class="small"><b>Rhystic Study rival:</b> cada hechizo de este plan le da una carta si no pagas {1}. Si te sobra maná, págalo primero en los hechizos que buscan o reaniman.</p>`;
   const ht = dHateTxt(q.hate); if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
   h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && !q.win && DSIM.steps(q.cur.s).length?`<button type="button" class="btn sm" id="seq-apply">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
   box.innerHTML = dNowHTML() + h; brkBind(box); const na = $("#dnow-apply"); if (na) na.addEventListener("click", () => { const L = S.landed; DSEQ.cur = {s:DSEQ.now.c.s}; dApply(); S.landed = L; S.mana = ""; renderMana(); update(); });
