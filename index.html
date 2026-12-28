@@ -5937,20 +5937,33 @@ const SHCSIM = (() => {
     }
     return null;
   }
+  // Remate con Magus of the Candelabra + Ashaya: reparte los versos que quedan entre Yisan y Marvin
+  function ladder(s){
+    const UT = "Ulvenwald Tracker", SF = "Shaman of Forgotten Ways", y = has(s,YI), m = has(s,MV), A = [{n:"Yisan",v:y.v||0}].concat(m && !off(s,m) ? [{n:"Marvin (copia a Yisan)",v:m.v||0}] : []);
+    const there = c => !!has(s,c), by = (c,k) => there(c) ? "ya" : inLib(s,c) ? A.filter(a=>a.v<k).sort((a,b)=>b.v-a.v)[0] : null, bel = !H.torpor && inLib(s,BEL) ? A.filter(a=>a.v<6).sort((a,b)=>b.v-a.v)[0] : null;
+    let t = by(UT,1), f = by(SF,3), via = null; if (!t && bel && inLib(s,UT)) via = UT; else if (!f && bel && inLib(s,SF)) via = SF;
+    const now = `Magus of the Candelabra endereza a Yisan${A[1]?" y a Marvin":""} (Ashaya los hace tierras). Llevas ${A.map(a=>`${a.v} verso${a.v===1?"":"s"} en ${a.n.split(" ")[0]}`).join(" y ")}. `;
+    if ((t || via===UT) && (f || via===SF)) { const st = [];
+      if (t && t!=="ya") st.push(`${t.n}, verso 1: ${UT}`); if (f && f!=="ya") st.push(`${f.n}${f.v<2?" sube a":","} verso 3: ${SF}`);
+      if (via) st.push(`${bel.n} sube a verso 6: Woodland Bellower, que pone a ${via}`);
+      return now+(st.length?st.join(". ")+". ":"")+`Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas. Funciona a velocidad instantánea.`; }
+    const d = inLib(s,DU) && A.find(a=>a.v<2); if (d) return now+`${d.n} sube a verso 2: Duskwatch Recruiter, que con maná infinito encuentra todas tus criaturas. Se lanzan en tu turno.`;
+    return null;
+  }
   // Remate disponible con maná infinito
   function outlet(s, inf){
     const inH = c => s.h.includes(c), cr1 = s.h.some(c=>D(c)[0]==="c");
     if (inH(FIN) && !H.nobf) return "Finale of Devastation con X ≥ 10: tu mesa gana +X/+X y prisa. Ataca.";
     { const mv = has(s,MV), v0 = mv ? mv.v||0 : 0;
       if (inf.id==="1" && has(s,YI) && !H.nobf && !H.agent && v0 && v0<6 && inLib(s,BEL) && !H.torpor && (inLib(s,DU)||inH(DU)||has(s,DU))) return `Marvin copia a Yisan y Pili-Pala lo endereza. Marvin ya tiene ${v0} verso${v0>1?"s":""}: sigue subiendo hasta 6 y trae a Woodland Bellower, que pone a Duskwatch Recruiter. Con maná infinito encuentra todas tus criaturas, incluidas Ulvenwald Tracker y Shaman of Forgotten Ways.`; }
-    if (inf.id==="1" && has(s,YI) && !(has(s,MV)||{}).v && !H.nobf && !H.agent) return "Marvin copia a Yisan (los versos se cuentan en Marvin) y Pili-Pala lo endereza. Escalera: 1 Ulvenwald Tracker, 2 Badgermole Cub, 3 Dosan (nadie lanza hechizos en tu turno), 4 Temur Sabertooth, 5 Ashaya, 6 Woodland Bellower, que trae a Shaman of Forgotten Ways. Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas.";
+    if (inf.id==="1" && has(s,YI) && !(has(s,MV)||{}).v && !H.nobf && !H.agent) return "Marvin copia a Yisan (los versos se cuentan en Marvin) y Pili-Pala lo endereza. Escalera: "+[[1,"Ulvenwald Tracker"],[2,BC],[3,"Dosan the Falling Leaf"," (nadie lanza hechizos en tu turno)"],[4,SAB],[5,ASH]].map(([n,c,x])=>n+" "+(has(s,c)?"cualquiera ("+sh(c)+" ya está en mesa)":inLib(s,c)?sh(c)+(x||""):"cualquiera")).join(", ")+", 6 Woodland Bellower, que trae a Shaman of Forgotten Ways. Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas.";
     if (has(s,DU) || inH(DU)) return "Duskwatch Recruiter ({2}{G}) sin límite: encuentra todas tus criaturas, incluidas Eternal Witness, Ulvenwald Tracker y Shaman of Forgotten Ways.";
     if (H.agent) return null;
     if (!H.torpor && has(s,SAB) && (has(s,SP)||inH(SP)) && !H.rol && s.h.length) return "Sabertooth devuelve a Formidable Speaker una y otra vez: cada entrada descarta una carta y busca una criatura. Trae a Duskwatch Recruiter y luego el resto.";
     if ((has(s,SUR) || (has(s,FS) && !has(s,FS).t)) && cr1) return "Descarta una criatura con " + (has(s,SUR)?"Survival of the Fittest":"Fauna Shaman") + " y busca a Duskwatch Recruiter: encuentra todas tus criaturas.";
     const t = ["Chord of Calling","Green Sun's Zenith","Nature's Rhythm","Celestial Reunion","Summoner's Pact","Shared Summons","Archdruid's Charm","Natural Order","Eldritch Evolution"].find(c => inH(c) && (!H.nobf || ["Summoner's Pact","Shared Summons","Archdruid's Charm","Celestial Reunion"].includes(c)));
     if (t && !(H.rol && s.sp)) return `${t}: busca a Duskwatch Recruiter y con maná infinito encuentra todas tus criaturas.`;
-    if (has(s,YI) && (has(s,MC)&&has(s,ASH)) && !H.nobf) return "Magus of the Candelabra endereza a Yisan"+(has(s,MV)?" y a Marvin, que lo copia con sus propios versos":"")+" (Ashaya los hace tierras): sube versos. Verso 1 Ulvenwald Tracker, verso 3 Shaman of Forgotten Ways, y en el 6 Woodland Bellower trae el que falte. Pelea con Tracker hasta dejar a los rivales sin criaturas y activa Shaman (fuerza total 8): quedan en 0 vidas. Funciona a velocidad instantánea.";
+    if (has(s,YI) && has(s,MC) && has(s,ASH) && !H.nobf) { const t = ladder(s); if (t) return t; }
     return null;
   }
 
