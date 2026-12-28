@@ -5905,15 +5905,18 @@ const SHCSIM = (() => {
     if (H.totem || !has(s,SHC)) return null;
     const b = bon(s), any = total(s,"abi");
     const mv = has(s,MV), pp = has(s,PP);
-    if (mv && pp && !off(s,mv) && (!mv.t || any>=2)) return {id:"1", col:1, t:`Marvin: gira por 2 (habilidad de Shang-Chi), paga {2},{Q} (habilidad de Pili-Pala), se endereza y suma 1. Repite: maná infinito de cualquier color`};
+    if (mv && pp && !off(s,mv) && (!mv.t || any>=2)) return {id:"1", col:1, t:mv.t ? `Marvin está girado: primero paga {2},{Q} (habilidad de Pili-Pala) con el maná que tienes flotando, se endereza y suma 1. Luego gíralo por 2 (habilidad de Shang-Chi) y paga {2},{Q} otra vez. Repite: maná infinito de cualquier color` : `Marvin: gira por 2 (habilidad de Shang-Chi), paga {2},{Q} (habilidad de Pili-Pala), se endereza y suma 1. Repite: maná infinito de cualquier color`};
     const ash = has(s,ASH), rol = H.rol || H.damping;
     if (ash) {
       const q = has(s,QR), sr = has(s,SR), mg = has(s,MC);
-      if (!rol && q && !(q.u&1)) return {id:"2", t:`Ashaya y Quirion se giran por {G}; Quirion se devuelve a sí mismo y endereza a Ashaya; relánzalo por {G}. Repite: maná verde infinito`};
+      if (!rol && q && !(q.u&1)) return {id:"2", t:ash.t ? `Ashaya está girada: Quirion se devuelve a sí mismo y la endereza; gírala por maná y relánzalo por {G}. Repite: maná verde infinito` : `Ashaya y Quirion se giran por {G}; Quirion se devuelve a sí mismo y endereza a Ashaya; relánzalo por {G}. Repite: maná verde infinito`};
       if (!rol && sr && !(sr.u&2) && s.f.some(p => isCp(p) && p.c!==SR && p.c!==TOK && (out(s,p)||[0])[0]>=2) && (1+b)+Math.max(...s.f.filter(p=>isCp(p)&&p.c!==SR&&p.c!==TOK).map(p=>(out(s,p)||[0])[0]))>=3) return {id:"3", t:`Scryb Ranger se devuelve a sí mismo como Bosque para enderezar tu criatura que da 2 o más; relánzalo por {1}{G}. Repite: maná verde infinito`};
       if (mg && !mg.t) {
+        let bp = null, bn = 0; // la que más da por vuelta; si está girada, se parte pagando X=2 con maná flotante
         for (const p of s.f) { if (p.c===MC || p.c===TOK || !(isC(p.c)||isL(p.c))) continue; const o = out(s,p); if (!o) continue;
-          const okk = p.c===SHC ? b>=1 : o[0]>=3; if (okk && (!p.t || any>=2)) return {id:"4", t:`Gira ${sh(p.c)}, paga X=2 en Magus of the Candelabra para enderezarse a sí mismo y a ${sh(p.c)} (Ashaya los hace tierras). Repite: maná verde infinito, sin lanzar hechizos`}; }
+          const okk = p.c===SHC ? b>=1 : o[0]>=3, n = o[0]+o[2]+(p.t?0:.5)+(p.c===MV?0:.2); if (okk && (!p.t || any>=2) && n>bn) { bp = p; bn = n; } }
+        if (bp) { const nm = sh(bp.c), n = Math.floor(bn), mg2 = `X=2 en Magus of the Candelabra para enderezarse a sí mismo y a ${nm}`;
+          return {id:"4", t:(bp.t ? `${nm} está girada: primero paga con el maná que tienes flotando ${mg2} (Ashaya los hace tierras). Luego gira ${nm} (+${n}) y paga ${mg2} otra vez` : `Gira ${nm} (+${n}), paga ${mg2} (Ashaya los hace tierras)`).replace(/^(Shang-Chi|Marvin) está girada/,"$1 está girado")+`. Cada vuelta suma ${n-2}. Repite: maná verde infinito, sin lanzar hechizos`}; }
       }
     }
     const sab = has(s,SAB);
