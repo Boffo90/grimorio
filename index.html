@@ -5827,7 +5827,7 @@ const SHCSIM = (() => {
     else if (c===AE) g = s.f.some(q=>["Forest",DA].includes(q.c)) || has(s,YAV) ? 1 : 0;
     else if (c==="Shaman of Forgotten Ways") cr = 2;
     else if (c===SHC) r = 2;
-    else if (c===MV && !noMarvin) { let b=null, bg=0; for (const q of s.f) if (q.c!==MV && isCp(q) && q.c!==SHC && !FETCH.includes(q.c) && q.c!=="Hickory Woodlot") { const o = out(s,q,true); if (o && o[0]>bg) { bg=o[0]; b=o; } } if (b) return b; if (has(s,SHC)) r = 2; }
+    else if (c===MV && !noMarvin) { let b=null, bg=0; for (const q of s.f) if (q.c!==MV && isCp(q) && q.c!==SHC && !FETCH.includes(q.c) && q.c!=="Hickory Woodlot") { const o = out(s,q,true); if (o && o[0]>bg) { bg=o[0]; b=o; b.from=q.c; } } if (b) return b; if (has(s,SHC)) r = 2; }
     if (!g && !k && !r && !cr && isC(c) && c!==TOK && has(s,ASH)) g = 1;
     if (!g && !k && !r && !cr) return null;
     if (isCp(p)) g += bon(s);
@@ -6204,6 +6204,22 @@ const SHCSIM = (() => {
     for (const c of first) { const r = go(c,rest); if (r && (!won || infinite(r))) return r; }
     return null;
   }
+  // Por qué una fuente da ese maná: qué copia Marvin, qué cuenta y qué suman Badgermole Cub y Leyline of Abundance
+  function whyTap(e, ss){
+    for (const s of ss) {
+      const p = s && s.f.find(q=>q.id===e.id && q.c===e.c); if (!p) continue;
+      const o = out(s,p), asS = e.c===MV && e.o[2]>0, B = e.cre ? [BC,LA].filter(c=>has(s,c)) : [];
+      if (!o || (asS ? e.o[0]!==B.length : o.some((n,i)=>n!==e.o[i]))) continue;
+      const tot = e.o[0]+e.o[1]+e.o[2]+e.o[3], base = tot-B.length, src = asS ? SHC : e.c===MV ? o.from||MV : e.c;
+      const what = src===SHC ? `${base} solo para habilidades` : [PT,EA,WC].includes(src) ? `${base} por tus elfos` : src===CD || (src===CR && base>1) ? `${base} por tus criaturas` : src===KA ? `${base} por tu devoción al verde`
+        : src===FR && base>1 ? `${base} por tener una criatura de fuerza 4 o más` : src===JT && p.v ? `${base} por su nivel` : e.o[3] ? `${base} solo para criaturas` : isC(src) && has(s,ASH) && !FIX[src] && e.o[0]-B.length===1 && !e.o[1] && ![FR,AE,JT].includes(src) ? "1 porque Ashaya la hace Bosque" : "";
+      if (!what && !B.length && e.c!==MV) return "";
+      if (src===SHC && e.c===SHC && !B.length) return "";
+      const m = what || `${base} de su habilidad`;
+      return `${sh(e.c)} da ${tot}: ` + [e.c===MV && src!==MV ? `copia la habilidad de ${sh(src)} (${m})` : m, ...B.map(c=>`1 verde por ${c}`)].join(" + ");
+    }
+    return "";
+  }
   const explain = end => { const a = landFirst(end); return (a && explain_(a)) || explain_(end); };
   function explain_(end){
     const ch = []; for (let x=end; x; x=x.par) ch.unshift(x);
@@ -6211,7 +6227,7 @@ const SHCSIM = (() => {
     const srcs = [], fl = [], out_ = []; let bad = false;
     root.init.forEach((n,i) => { for (let j=0;j<n;j++) fl.push({k:KS[i], src:{c:"extra", on:1}}); });
     const units = o => o.flatMap((n,i) => Array(n).fill(KS[i]));
-    const addTap = (e,i) => srcs.push({id:e.id, c:e.c, u:units(e.o), on:0, i, cre:e.cre, vol:VOL.includes(e.c) || e.c===MV});
+    const addTap = (e,i) => srcs.push({id:e.id, c:e.c, u:units(e.o), on:0, i, w:whyTap(e,[ch[i-1],ch[i]]), cre:e.cre, vol:VOL.includes(e.c) || e.c===MV});
     const isTap = x => x.at && x.ev.slice(0,x.evN).some(e=>e.k!=="pay") && !x.ev.slice(0,x.evN).some(e=>e.k==="pay") && /^(Gira |Exilia |Sacrifica Lotus|Marvin copia a Shang-Chi: \+|Orochi Leafcaller convierte)/.test(x.at);
     const act = src => { src.on = 1; src.u.forEach(k => fl.push({k, src})); (src.via||[]).forEach(v=>v.on=1); };
     // ¿hace falta el maná de src para lo que viene desde el paso i?
@@ -6230,7 +6246,7 @@ const SHCSIM = (() => {
       if (i===0) { evs.forEach(e=>e.k==="tap"&&addTap(e,0)); return; }
       const A = evs.slice(0,x.evN), B = evs.slice(x.evN);
       if (isTap(x)) { A.forEach(e => { if (e.k==="tap") addTap(e,i); else if (e.k==="conv") { const us = []; const before = new Set(srcs.filter(q=>q.on)); for (let j=0;j<e.n;j++) take("r",i,us); const via = [...new Set(us)].filter(q=>q.c!=="extra" && !before.has(q)); via.forEach(q=>q.on=2);
-          srcs.push({id:-1, c:[...new Set(us.map(q=>sh(q.c)))].join(" y ")+" con Orochi Leafcaller", u:Array(e.n).fill("g"), on:0, i, via, conv:1}); } }); B.forEach(e=>e.k==="tap"&&addTap(e,i)); return; }
+          srcs.push({id:-1, c:[...new Set(us.map(q=>sh(q.c)))].join(" y ")+" con Orochi Leafcaller", u:Array(e.n).fill("g"), on:0, i, via, w:via.map(q=>q.w).filter(Boolean).join(". "), conv:1}); } }); B.forEach(e=>e.k==="tap"&&addTap(e,i)); return; }
       const prev = ch[i-1], pre = [], used = [];
       const touched = q => { const pa = prev.f.find(p=>p.id===q.id), pb = x.f.find(p=>p.id===q.id); return pa && pa.t && (!pb || !pb.t); };
       srcs.forEach(q => { if (!q.on && !q.dead && q.id>0 && touched(q)) { if (needed(q,i)) { act(q); q.nw = i; pre.push(q); } else q.dead = 1; } });
@@ -6245,7 +6261,7 @@ const SHCSIM = (() => {
       const preG = {}; pre.forEach(q=>{ const k = sh(q.c); (preG[k]=preG[k]||[0,0]); preG[k][0]++; preG[k][1]+=q.u.length; });
       const preT = Object.entries(preG).map(([k,[n,u]])=>`${n>1?n+" ":""}${k} (+${u})`).join(", ");
       const left = {}; fl.forEach(f=>left[f.k]=(left[f.k]||0)+1);
-      if (x.at || pays.length || preT) out_.push({t:x.at||"", pay:pays, pre:preT, left, i, tut:tutorOf(x.at)});
+      if (x.at || pays.length || preT) out_.push({t:x.at||"", why:[...new Set(srcs.filter(q=>q.on && q.nw===i && q.w).map(q=>q.w))], pay:pays, pre:preT, left, i, tut:tutorOf(x.at)});
     });
     if (bad) return null;
     // estado real: lo que no usaste queda sin girar
@@ -6432,8 +6448,8 @@ function nowHTML(){
 function seqSet(c){ SEQ.cur = c; SEQ.pick = c.s; SEQ.ex = c.ex; SEQ.raw = c.raw; if (c.p1!==null && c.p1!==undefined) { SEQ.pct = Math.round(100*c.p1); SEQ.odds = c.exact!==false && c.n ? {w:c.w, n:c.n, outs:c.outs} : null; } }
 const seqHateTxt = h => [["totem","Cursed Totem/Linvala"],["nullrod","Null Rod/Collector Ouphe"],["nobf","Grafdigger's Cage/Containment Priest"],["torpor","Torpor Orb"],["rol","Rule of Law"],["drannith","Drannith Magistrate"],["agent","Opposition Agent"],["thalia","Thalia"],["damping","Damping Sphere"],["blind","Blind Obedience"],["steal","robo de permanentes (Shang-Chi robado no vuelve a la zona de mando)"]].filter(([k])=>h[k]).map(([,n])=>n).join(", ");
 // Pasos como se juegan: qué haces y con qué lo pagas
-const fmtLeft = l => [l.g?`${l.g} verde`:"", l.c?`${l.c} incoloro`:"", l.r?`${l.r} solo para habilidades`:"", l.cr?`${l.cr} solo para criaturas`:""].filter(Boolean).join(", ");
-function stepLi(x){ return `<li>${x.pre?`<span class="pay">Antes gira ${esc(x.pre)}: después ya no podrás usarlo.</span>`:""}<b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${fmtLeft(x.left)?`<span class="pay fl">Te queda flotando: ${esc(fmtLeft(x.left))}</span>`:""}</li>`; }
+const fmtLeft = l => [l.g?`${l.g} verde`:"", l.c?`${l.c} incoloro`:"", l.r?`${l.r} solo para activar habilidades de criaturas`:"", l.cr?`${l.cr} solo para criaturas`:""].filter(Boolean).join(", ");
+function stepLi(x){ return `<li>${x.pre?`<span class="pay">Antes gira ${esc(x.pre)}: después ya no podrás usarlo.</span>`:""}<b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${(x.why||[]).map(w=>`<span class="pay">↳ ${esc(w)}</span>`).join("")}${fmtLeft(x.left)?`<span class="pay fl">Te queda flotando: ${esc(fmtLeft(x.left))}</span>`:""}</li>`; }
 const stepTx = x => `${x.pre?`(antes gira ${x.pre}) `:""}${x.t}${x.pay.length?` [paga con ${x.pay.join(" + ")}]`:""}`;
 function solLi(raw){ const e = SHCSIM.explain(raw); return e ? e.steps.map(stepLi).join("") : SHCSIM.steps(raw).map(x=>`<li>${esc(x)}</li>`).join(""); }
 const seqName = c => { const p = (c.ex?c.ex.steps:[]).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
