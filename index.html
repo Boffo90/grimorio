@@ -352,6 +352,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pay{display:block;color:var(--muted);font-size:13px}.pay.fl{color:var(--gold)}.seqbox li b{font-weight:600}.seqbox ol li{margin:8px 0}.xtra{border:1px dashed var(--gold);border-radius:8px;padding:8px 10px}
 .sopts{display:grid;gap:6px;margin-top:10px}.sopt{display:block;text-align:left;font:inherit;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.sopt b{display:block;font-size:14px}.sopt span{font-size:13px;color:var(--muted)}.sopt[aria-pressed="true"]{border-color:var(--lapis);box-shadow:inset 3px 0 0 var(--lapis)}
 .seqbox .row{margin-top:8px;align-items:center}
+#p-rep textarea{width:100%;margin-top:6px;font:inherit;font-size:14px}#rep-out{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px}#rep-msg{align-self:center}
 .brk{display:block;margin-top:4px;font:inherit;font-size:13px;color:var(--lapis);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer}
 .brkbox{border:1px solid var(--lapis);border-radius:10px;padding:10px 12px;margin-top:6px;background:var(--paper)}.brkbox p:first-child{margin-top:0}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bchip{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}.bchip[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:var(--paper)}
@@ -3358,6 +3359,14 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <h3 style="margin:16px 0 8px">Líneas</h3>
           <div class="status" id="lines"></div>
         </div>
+        <details class="panel" id="p-rep">
+          <summary><h3>Reportar un error</h3></summary>
+          <p class="small">Copia todo lo que hay en la mesa ahora: cartas, plan, planes anteriores, mulligan y rivales. Pégalo en el chat con Claude.</p>
+          <label class="small" for="rep-in">Qué pasó o qué esperabas (opcional)</label>
+          <textarea id="rep-in" rows="2" placeholder="Ej.: me prometió infinito en turno 3 pero sin remate"></textarea>
+          <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="rep-copy">Copiar reporte</button><span class="small" id="rep-msg" role="status"></span></div>
+          <textarea id="rep-out" rows="6" readonly hidden aria-label="Reporte"></textarea>
+        </details>
         <details class="panel" id="p-odds" hidden>
           <summary><h3>Probabilidades</h3></summary>
           <div id="odds"></div>
@@ -6221,7 +6230,7 @@ const SHCSIM = (() => {
     }
     // infinito sin remate directo: con ese maná, ¿lo que queda en mesa y mano encuentra uno?
     if (o.deep && win && !win.ou) { infs.sort((a,b)=>a[0].n-b[0].n); const vs = new Set();
-      for (const [s,inf] of infs) { if (Date.now()-t0 > lim+3000) break; const k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.u||"")+(p.t?"*":"")+(p.v||"")).sort().join()+(s.land?1:0); if (vs.has(k)) continue; vs.add(k);
+      let tried = 0; for (const [s,inf] of infs) { if (Date.now()-t0 > lim+3000 || (o.mi && tried>=o.mi)) break; const k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.u||"")+(p.t?"*":"")+(p.v||"")).sort().join()+(s.land?1:0); if (vs.has(k)) continue; vs.add(k); tried++;
         const ou = findOut(s,inf); if (ou) { win = {s, inf, ou, rank:100-s.n, d0:win.d0}; break; } if (o.slice && Date.now()-tk > o.slice) { yield; tk = Date.now(); } } }
     return {win, ends:[...ends.values()].sort((a,b)=>b.e-a.e)};
   }
@@ -6242,8 +6251,12 @@ const SHCSIM = (() => {
     if (seat>1 && s.h.includes("Gemstone Caverns")) { rmH(s,"Gemstone Caverns"); const w = worst(s,()=>true); if (w) { rmH(s,w); s.ex.push(w); } s.f.push({c:"Gemstone Caverns",t:0,s:0,u:0,v:1}); }
     if (s.h.includes(LA)) { rmH(s,LA); s.f.push({c:LA,t:0,s:0,u:0,v:0}); }
     const ch = s.h.includes("Chancellor of the Tangle"), T = o.turns||4; let first = 1;
-    for (let t=1;t<=T;t++) { s = untap(s); draw(s,rnd); if (t===1 && ch) s.g = 1; if (first) s.g1 = 1; const r = play(s,{width:o.width||14,depth:o.depth||16},rnd); const e = r.win ? r.win.s : r.ends[0].s; if (sc===9 && has(e,SHC)) sc = t; if (r.win) return {t, sc, ou:!!r.win.ou}; if (e.sp) first = 0; s = e; s.g1 = 0; }
-    return {t:9, sc};
+    let ti = 9; // ti: primer infinito; con o.fin sigue hasta tener además un remate (w)
+    for (let t=1;t<=T;t++) { s = untap(s); draw(s,rnd); if (t===1 && ch) s.g = 1; if (first) s.g1 = 1; const r = play(s,{width:o.width||14,depth:o.depth||16},rnd); const e = r.win ? r.win.s : r.ends[0].s; if (sc===9 && has(e,SHC)) sc = t;
+      if (r.win) { const ou = !!r.win.ou || (o.fin && !!findOut(r.win.s,r.win.inf)); if (ti===9) ti = t; if (!o.fin || ou) return {t:ti, w:ou?t:9, sc, ou}; }
+      if (e.sp) first = 0; s = e; s.g1 = 0; }
+    if (ti<9) return {t:ti, w:9, sc};
+    return {t:9, w:9, sc};
   }
   const dropWorst = h => { const w = worst({...blank(),h},()=>true) || h[0]; h.splice(h.indexOf(w),1); return w; };
   // Reescribe una solución como se juega: cada paso dice con qué se paga y solo gira lo que usa
@@ -6495,8 +6508,19 @@ function seqPlan(run, hate, ends){
     if (!P.done) { if (P.stage !== st) { if (!SEQ.sel) seqSet(P.best); seqRender(true); } setTimeout(chunk, 0); return; }
     SEQ.hz = P.hz===3 ? "tres" : "dos"; SEQ.opts = P.C; SEQ.done = 1; seqSet(P.best); seqRender(); tutStart(); nowStart(run);
     const R = P.refine(), n0 = R.js.length; (function fine(){ if (run !== seqRun || !SEQ || SEQ.win) return; if (R.js.length) { const t1 = performance.now(); SHCSIM.setHate(hate); while (R.js.length && performance.now()-t1 < 25) R.js.shift()(); setTimeout(fine, 10); return; }
-      if (!n0) { SEQ.fine = 1; return; } R.end(); SEQ.fine = 1; SEQ.opts = P.C; if (SEQ.sel) { const c = SEQ.cur; if (!P.C.includes(c)) return; seqSet(c); } else seqSet(P.best); seqRender(); })();
+      if (!n0) { SEQ.fine = 1; outPct(run,hate); return; } R.end(); SEQ.fine = 1; SEQ.opts = P.C; if (SEQ.sel) { const c = SEQ.cur; if (!P.C.includes(c)) return; seqSet(c); } else seqSet(P.best); seqRender(); outPct(run,hate); })();
   })();
+}
+// De los robos que dan maná infinito, ¿con cuántos además rematas?
+function outPct(run, hate){
+  const C = (SEQ.opts||[]).filter(c=>c.p1>.005), js = []; if (!C.length) return; let used = 0;
+  C.forEach(c => { const u = SHCSIM.untap(c.s); c.ow = 0; c.on = 0; c.L.forEach(([k,m]) => js.push(() => { const w = SHCSIM.turn(SHCSIM.withCard(u,k),{width:60,depth:28,ms:400,more:2,deep:1,mi:4}).win; if (w) { c.on += m; if (w.ou) c.ow += m; } })); });
+  (function go(){ if (run!==seqRun || !SEQ || SEQ.win) return; SHCSIM.setHate(hate); const t0 = performance.now(); while (js.length && performance.now()-t0 < 25) js.shift()(); used += performance.now()-t0;
+    if (js.length && used < 20000) { setTimeout(go, 5); return; }
+    C.forEach(c => { if (c.on) c.po = c.p1*c.ow/c.on; });
+    // si otra opción llega casi igual al infinito pero con más remate, va primero
+    if (!SEQ.sel && !js.length) { const v = c => (c.v||0) - .35*(c.p1-(c.po===undefined?c.p1:c.po)), b = C.reduce((a,c)=>v(c)>v(a)+.02?c:a, SEQ.cur && C.includes(SEQ.cur) ? SEQ.cur : C[0]); if (b!==SEQ.cur) { SEQ.opts = [b].concat(SEQ.opts.filter(c=>c!==b)); seqSet(b); BRK = null; } }
+    seqRender(); })();
 }
 // En el turno de un rival: ¿conviene usar algo a velocidad instantánea ahora? (Yisan, Chord, Worldly Tutor…)
 function nowStart(run){
@@ -6635,6 +6659,36 @@ function pbHTML(){
   const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>Plan B:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
     + (z.pact ? `<p class="xtra"><b>Summoner's Pact:</b> debes pagar {2}{G}{G} en tu próximo upkeep o pierdes. <button type="button" class="btn sm" id="pact-ok">Ya lo pagué</button></p>` : "");
 }
+// ---- Reporte de errores: lo que hay en la mesa y los últimos planes, listo para pegar en el chat ----
+const BUILD = "2026-12-28 · reporte", REP_KEY = "grimorio-reporte"; let REP = {plans:[], mulls:[], errs:[]};
+try { const r = JSON.parse(localStorage.getItem(REP_KEY)||"null"); if (r && r.plans && r.mulls && r.errs) REP = r; } catch(e) {}
+const repSave = () => { try { localStorage.setItem(REP_KEY, JSON.stringify(REP)); } catch(e) {} };
+const repNow = () => new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const repTxt = el => el ? el.innerText.split("\n").map(x=>x.trim()).filter(x=>x && !/^(✋ )?Me frenaron|^Hecho: pasar|^Ya bajé tierra$|^Compara:$/.test(x)).join("\n") : "";
+function repState(){ const {zones, log, opps, ...r} = S; return {...r, zones:{[S.deck]:Z()}, opps:(opps||[]).map(({open,...o})=>o), log:(log||[]).slice(-12), mull:$("#mm-n")?+$("#mm-n").value:0}; }
+function repPlan(){ const t = repTxt($("#seq")); if (!t) return; const z = Z(), k = JSON.stringify([S.deck,S.round,S.active,S.mana,S.landed,z]), p = REP.plans, e = {h:repNow(), k, t}; if (p.length && (p[p.length-1].k===k || p[p.length-1].t===t)) p[p.length-1] = e; else p.push(e); while (p.length>5) p.shift(); repSave(); }
+function repMull(cards, n, t){ const k = S.deck+"|"+n+"|"+cards.join("|"), m = REP.mulls; if (m.length && m[m.length-1].k===k) m.pop(); m.push({h:repNow(), k, n, cards, t}); while (m.length>3) m.shift(); repSave(); }
+const repErr = m => { REP.errs.push(repNow()+" "+String(m).slice(0,400)); while (REP.errs.length>6) REP.errs.shift(); repSave(); };
+addEventListener("error", e => { if (e.message) repErr((e.error&&e.error.stack)||e.message); }); addEventListener("unhandledrejection", e => repErr("promesa: "+((e.reason&&(e.reason.stack||e.reason.message))||e.reason)));
+function buildReport(){
+  const z = Z(), L = [], tap = tappedL().slice(), fld = z.field.map(c => { const i = tap.indexOf(c); if (i>=0) { tap.splice(i,1); return c+" (girada)"; } return c; }), cur = repTxt($("#seq")), note = $("#rep-in").value.trim();
+  L.push("=== REPORTE GRIMORIO ("+BUILD+") ===", new Date().toLocaleString("es-CL")); if (note) L.push("QUÉ PASÓ: "+note);
+  L.push(`MAZO: ${D().name||S.deck} · ronda ${S.round} · soy seat ${S.seat} · turno de seat ${S.active}${S.active===S.seat?" (yo)":""} · vida ${S.life} · maná flotando: ${TRN().inf?"infinito":S.mana||"nada"} · ${S.landed?"ya bajé tierra":"sin bajar tierra"}`);
+  [["MANO",z.hand],["CAMPO",fld],["CEMENTERIO",z.grave],["EXILIO",z.exile],["TOPE",z.top],["ROBADAS",z.stolen]].forEach(([n,a])=>{ if (a && a.length) L.push(`${n} (${a.length}): ${a.join("; ")}`); });
+  const op = S.opps.filter(o=>o.name||o.text||(o.tags||[]).length); if (op.length) L.push("RIVALES: "+op.map(o=>`${o.name||"?"}${o.alive?"":" (eliminado)"}${(o.tags||[]).length?" ["+o.tags.join(", ")+"]":""}${o.text?": "+o.text:""}`).join(" | "));
+  L.push("", "--- PLAN QUE MUESTRA AHORA ---", cur||"(vacío)"); if ((SEQ&&!SEQ.done)||(DSEQ&&!DSEQ.done)) L.push("(todavía calculando)");
+  const k = JSON.stringify([S.deck,S.round,S.active,S.mana,S.landed,z]);
+  REP.plans.filter(p=>p.k!==k && p.t!==cur).slice(-3).reverse().forEach((p,i)=>L.push("", `--- PLAN ANTERIOR ${i+1} (${p.h}) ---`, p.t, "MESA: "+p.k));
+  REP.mulls.slice(-2).reverse().forEach(m=>L.push("", `--- MULLIGAN (${m.h}, mulligans: ${m.n}) ---`, "Mano: "+m.cards.join("; "), m.t));
+  if (REP.errs.length) L.push("", "--- ERRORES ---", ...REP.errs);
+  L.push("", "DATOS: "+JSON.stringify(repState())); return L.join("\n");
+}
+$("#rep-copy").addEventListener("click", async () => {
+  const t = buildReport(), o = $("#rep-out"), m = $("#rep-msg"); o.value = t; o.hidden = false; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch(e) { o.focus(); o.select(); o.setSelectionRange(0,t.length); try { ok = document.execCommand("copy"); } catch(e2) {} }
+  m.textContent = ok ? "Copiado: pégalo en el chat." : "No pude copiar solo: mantén presionado el texto, elige todo y copia.";
+});
+
 function seqRender(pending){
   const box = $("#seq"); box.style.opacity = "";
   const q = SEQ, ex = q.ex, n = ex ? ex.steps.length : SHCSIM.steps(q.raw||q.pick).length, ht = seqHateTxt(q.hate), when = q.mine ? "este turno" : "en tu próximo turno", P = x => Math.round(100*x)+"%";
@@ -6651,11 +6705,11 @@ function seqRender(pending){
     if (pending) h += `<p class="small">${q.deep?`Buscando a fondo si puedes ganar ${when}…`:"Comparando con otras formas de jugar el turno…"}</p>`;
     else if (q.hate.totem) h += `<p>Con Cursed Totem o Linvala en mesa no hay combo: sácalo primero.</p>`;
     else {
-      h += `<p>Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : (c && c.look ? `≈${q.pct}%</b>, contando las ${c.look} cartas que robas o miras hasta entonces (sirven ${q.odds.w} de ${q.odds.n})<b>` : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`)) : `≈${q.pct}%`}</b>.${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> ${q.hate.steal?"si te roban a Shang-Chi":"si te matan a Shang-Chi"}`:""}.` : ""}</p>`;
+      h += `<p>Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : (c && c.look ? `≈${q.pct}%</b>, contando las ${c.look} cartas que robas o miras hasta entonces (sirven ${q.odds.w} de ${q.odds.n})<b>` : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`)) : `≈${q.pct}%`}</b>.${c && c.po!==undefined ? ` Con remate para ganar ahí mismo: <b>${P(c.po)}</b>.${c.p1-c.po>.2?(c.s.h.includes("Finale of Devastation")?" Ojo: muchas de esas líneas gastan Finale of Devastation en buscar la pieza y te dejan sin remate.":" Te falta remate: prioriza Finale of Devastation, Duskwatch Recruiter o un tutor."):""}` : ""}${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> ${q.hate.steal?"si te roban a Shang-Chi":"si te matan a Shang-Chi"}`:""}.` : ""}</p>`;
       if (c && c.T && c.tops && c.tops.length>1) h += `<p class="small">También te dan maná infinito el próximo turno: ${esc(c.tops.filter(t=>t!==c.s.top).slice(0,8).map(SHCSIM.sh).join(", "))}.${c.tops.length>9?" Y otras.":""}</p>`;
       else if (c && c.T && c.tops && !c.tops.length) h += `<p class="small">Ninguna carta al tope alcanza por sí sola el próximo turno; esta es la que mejor te deja.</p>`;
       if (o) { const d = (a,b) => Math.round(100*(a-b)), b0 = o[0]; let w = ""; if (ix===0 && o[1] && b0.p2!==null) { const alt = o.slice(1); if (alt.every(x=>x.p1<=b0.p1+.005)) w = b0.p1>.005 ? "Es la que más chances te da el turno siguiente." : `Ninguna llega el turno siguiente; esta rinde más a ${q.hz} turnos.`; else { const x = alt.reduce((m,y)=>y.p1>m.p1?y:m); w = `Da ${d(x.p1,b0.p1)} puntos menos el turno siguiente que la opción ${o.indexOf(x)+1}, pero ${b0.r2>x.r2+.02?`aguanta mejor una remoción (${P(b0.r2)} contra ${P(x.r2)})`:`rinde más a ${q.hz} turnos`}.`; } }
-        h += (w?`<p class="small">${w}</p>`:"") + `<div class="sopts"><span class="small">Compara:</span>${o.map((x,i)=>`<button type="button" class="sopt" data-o="${i}" aria-pressed="${x===c}"><b>${i+1}. ${esc(seqName(x))}</b><span>Próximo ${P(x.p1)}${x.p2!==null?` · en ${q.hz} ${P(x.p2)}${x.hasS?` · sin Shang-Chi ${P(x.r2)}`:""}`:""}</span></button>`).join("")}</div>`; }
+        h += (w?`<p class="small">${w}</p>`:"") + `<div class="sopts"><span class="small">Compara:</span>${o.map((x,i)=>`<button type="button" class="sopt" data-o="${i}" aria-pressed="${x===c}"><b>${i+1}. ${esc(seqName(x))}</b><span>Próximo ${P(x.p1)}${x.po!==undefined?` (con remate ${P(x.po)})`:""}${x.p2!==null?` · en ${q.hz} ${P(x.p2)}${x.hasS?` · sin Shang-Chi ${P(x.r2)}`:""}`:""}</span></button>`).join("")}</div>`; }
       h += `<p class="small">Sin contar interacción rival, salvo donde lo dice. A ${q.hz||"dos"} turnos es aproximado (±15 puntos).${q.done&&!q.fine?" Afinando los porcentajes…":""}</p>`;
     }
   }
@@ -6670,6 +6724,7 @@ function seqRender(pending){
   const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; TRN().inf = 0; renderMana(); renderManaSum(); update(); });
   box.querySelectorAll(".sopt").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; seqSet(SEQ.opts[+k]); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${n+1} pasos`; }
+  if (!pending && !BRK) repPlan();
 }
 function seqApply(L, brk){
   if (!SEQ || !SEQ.pick) return; BRK = null; if (!brk) Z().pb = null; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = s.f.filter(p=>p.c!==SHCSIM.TOK);
@@ -7089,6 +7144,7 @@ function dRender(pending){
   const x = $("#seq-clr"); if (x) x.addEventListener("click",()=>{ S.mana=""; renderMana(); renderManaSum(); update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", ()=>dApply());
   box.querySelectorAll(".sopt").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.o; DSEQ.cur = DSEQ.opts[+k]; dRender(); const f=$(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); }));
+  if (!pending && !BRK) repPlan();
 }
 function dApply(brk){ BRK = null; if (brk!==1) Z().pb = null;
   const s = DSEQ && DSEQ.cur && DSEQ.cur.s; if (!s) return; const z = Z(), f = s.f.filter(p=>p.c!==DSIM.TR), m = {}; if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true;
@@ -7241,23 +7297,23 @@ function tutText(){
   return "TUTORES CALCULADOS: " + TUT.rows.map(r => `${r.t}${r.hyp?" (NO lo tengo)":""}: ${r.win ? `${r.need?`cierra con ${r.need} de maná más`:"cierra ya"}, cadena ${tutChain(r.win.s)}` : "no cierra"}${r.tg&&r.tg[0]&&r.tg[0].n?`; mejor objetivo si no gano: ${r.tg[0].c}`:""}`).join(" | ") + (TUT.one.length?`. Cartas sueltas que me harían ganar: ${TUT.one.map(x=>x.c).join(", ")}`:"");
 }
 // Umbrales: puntaje que esperas de la siguiente mano (500 manos por tamaño en los mazos de Dack; 230, 150 y 110 en Shang-Chi)
-const SIM_CUT = {shangchi:[.56,.42,.26,.14,0], kenrith:[.44,.37,.29,.19,0], nickdack:[.365,.30,.24,.15,0]};
+const SIM_CUT = {shangchi:[0.44, 0.3, 0.17, 0.1, 0], kenrith:[.44,.37,.29,.19,0], nickdack:[.365,.30,.24,.15,0]};
 const simOK = d => d==="shangchi" || d==="kenrith" || d==="nickdack";
 const simSetup = d => { if (d!=="shangchi") { const D0 = DECKS[d]; DSIM.setup({deck:deckCards(d).filter(c=>c!==D0.commander), cmd:D0.commander, nopp:3, hate:{}}); } };
-const simNew = () => ({n:0,z:0,a:0,b:0,c:0,p:0,v:0,adn:0});
+const simNew = () => ({i3:0,i4:0,n:0,z:0,a:0,b:0,c:0,p:0,v:0,adn:0});
 function simPlay(d, h, seat, o, sd){
   const O = sd===undefined ? {} : {rnd:SHCSIM.rng(sd)};
   o.n++;
-  if (d==="shangchi") { const r = SHCSIM.goldfish(h, seat, O); if (r.t<=2) o.z++; if (r.t<=3) o.a++; if (r.t<=4) o.b++; if (r.sc<=2) o.c++; o.v += ((r.t<=3)+(r.t<=4))/2; return; }
+  if (d==="shangchi") { const r = SHCSIM.goldfish(h, seat, {...O, fin:1}); if (r.w<=2) o.z++; if (r.w<=3) o.a++; if (r.w<=4) o.b++; if (r.t<=3) o.i3++; if (r.t<=4) o.i4++; if (r.sc<=2) o.c++; o.v += ((r.w<=3)+(r.w<=4))/2 + (r.t<=4&&r.w>4?.15:0); return; } // infinito sin remate vale poco
   const r = DSIM.goldfish(h, seat, O); if (r.t<=2) o.z++; if (r.t<=3) o.a++; if (r.t<=4) { o.b++; if (r.prot) o.p++; } if (r.eng<=2) o.c++; o.v += DSIM.util(r);
 }
 function simVerdict(d, o, n){
   const val = o.v/o.n, cut = SIM_CUT[d][Math.min(n,4)], P = x => Math.round(100*x/o.n)+"%", v = val >= cut+.05 ? "keep" : val <= cut-.05 ? "mull" : "borderline";
-  const why = d==="shangchi" ? `Maná infinito en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)}. Shang-Chi en turno 2 o antes: ${P(o.c)}.`
+  const why = d==="shangchi" ? `Ganas (infinito y remate) en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)}. El infinito solo, con o sin remate: ${P(o.i3)} y ${P(o.i4)}.${(o.i4-o.b)/o.n>.15?" Ojo: a esta mano le suele faltar el remate.":""} Shang-Chi en turno 2 o antes: ${P(o.c)}.`
     : `Ganas en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)} (${o.b?Math.round(100*o.p/o.b):0}% de esas, con protección). ${d==="nickdack"?"Necropotence, Ad Nauseam u otro motor":"Motor de robo"} en turno 2 o antes: ${P(o.c)}.`;
   return {v, why, cmp:`Puntaje ${Math.round(100*val)} contra ${Math.round(100*cut)} que esperas si haces mulligan${n===0?" (el primero es gratis)":""}.`};
 }
-const SIM_PLAN = {shangchi:"Busca el infinito más rápido.", nickdack:"Plan turbo: premia ganar temprano y Necropotence o Ad Nauseam en los primeros turnos.", kenrith:"Plan midrange: premia ganar con protección y el robo temprano, y tolera un turno más."};
+const SIM_PLAN = {shangchi:"Premia ganar rápido: un infinito sin remate cuenta poco.", nickdack:"Plan turbo: premia ganar temprano y Necropotence o Ad Nauseam en los primeros turnos.", kenrith:"Plan midrange: premia ganar con protección y el robo temprano, y tolera un turno más."};
 const simWant = n => 7 - Math.max(0, n-1);
 // Mientras decides el mulligan, el plan cuenta solo las cartas que te quedas
 const lessCards = (h, out) => { const r = h.slice(); out.forEach(c => { const i = r.indexOf(c); if (i>=0) r.splice(i,1); }); return r; };
@@ -7271,7 +7327,7 @@ function simMull(cards, seat, n, id){
   if (S.round > 1) { el.innerHTML = ""; return; }
   const k = d+cards.slice().sort().join("|")+"#"+seat+"#"+n, run = ++simRun;
   const show = (o, fin) => { const el = document.getElementById(id); if (!el) return; const v = simVerdict(d,o,n), L = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[v.v];
-    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p style="margin:0 0 6px"><b>${esc(v.why)}</b></p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}<p class="small" style="margin:0 0 6px">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; };
+    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p style="margin:0 0 6px"><b>${esc(v.why)}</b></p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}<p class="small" style="margin:0 0 6px">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
   if (simCache[k]) { show(simCache[k], true); if (!mmTouch && simCache[k].bot && Z().hand.length===7) { mmPick = simCache[k].bot.slice(); renderMullBottom(); } return; }
   // qué mandar al fondo: compara todas las combinaciones con las mismas partidas y descarta las peores por etapas
   const drops = Math.max(0, cards.length - simWant(n)), N = 300; let left = drops, h = cards.slice(), o = simNew(), al = null, stage = 0;
