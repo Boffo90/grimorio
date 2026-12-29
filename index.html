@@ -5026,25 +5026,35 @@ function renderZones(){
   $("#zones").innerHTML = ZONES.filter(zShown).map(z => `<div class="zrow${z===selZone?" sel":""}${z!=="hand"&&z!=="field"&&!Z()[z].length?" none":""}" data-z="${z}"><button type="button" class="zl" data-z="${z}">${ZLABEL[z]} ${Z()[z].length}</button>${
     Z()[z].length ? Z()[z].map((c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}${z==="field"&&S.deck==="shangchi"?ebMark(c,tf[i])+(c==="Hickory Woodlot"?` (${Z().hick||2})`:""):""}${z==="field"&&bks.includes(c)?(bks.splice(bks.indexOf(c),1)," · sin habilidades"):""}</button>`).join("") : `<span class="zempty">${z==="hand"||z==="field"?"Vacío":""}</span>`}${z==="field"&&S.deck==="shangchi"&&TK().creature?`<span class="tokchip">Llanowar Elves (ficha)${TK().creature>1?" ×"+TK().creature:""}</span>`:""}</div>`).join("");
 }
-const PAL_ORDER = [["piece","Combo"],["prot","Protección"],["tutor","Tutores"],["accel","Maná"],["engine","Motores"],["other","Otras"],["land","Tierras"]];
-let landsOpen = false;
+// Lista del mazo por tipo de carta y en orden alfabético
+const PAL_ORDER = [["c","Criaturas"],["i","Instantáneos"],["s","Conjuros"],["a","Artefactos"],["e","Encantamientos"],["p","Planeswalkers"],["b","Batallas"],["l","Tierras"],["x","Otras"]];
+const TYPE_X = {b:["Invasion of Ikoria"], p:["Tezzeret, Cruel Captain"],
+  c:["Hashaton, Scarab's Fist","Dack Fayden, Helping Hand","Grand Abolisher","Leveler","Thassa's Oracle","Crystal, Inhuman Princess","Birds of Paradise","Noble Hierarch","Tinder Wall","Esper Sentinel","Faerie Mastermind","Ragavan, Nimble Pilferer","Kellan, the Fae-Blooded","The Cabbage Merchant","Tandem Lookout","Vivi Ornitier","Elvish Spirit Guide","Simian Spirit Guide","Hoarding Broodlord","Yuriko, Blade of the Mighty","Teferi, Mage of Zhalfir","Samut, Tyrant of Naktamun","Superior Spider-Man"],
+  a:["The Underworld Cookbook","Cursed Totem","Damping Sphere","Sewer-veillance Cam","Vexing Bauble"],
+  e:["Copy Enchantment","Curiosity","Jeskai Ascendancy","Keen Sense","Ophidian Eye","Sigil of Sleep","Snake Umbra","Wild Growth","Blind Obedience","Aura of Silence"],
+  s:["Grim Tutor","Careful Study","Praetor's Grasp","Toxic Deluge","Cave-In","Claim the Firstborn"],
+  i:["Angel's Grace","Trickbind","Commandeer","Misdirection","Dispel","Strix Serenade","Orim's Chant","Swords to Plowshares","Snuff Out","Deadly Rollick","Frantic Search","Banishing Knack","Emerald Charm","Gut Shot","Pyrokinesis","Retraction Helix","Snap","Tidal Bore","Sink into Stupor","Spell Snare"]};
+let TYPE_M = null;
+function typeOf(c){
+  if (!TYPE_M) { TYPE_M = {}; Object.values(NEW_CARDS).forEach(d=>Object.entries(d||{}).forEach(([k,v])=>{ if (Array.isArray(v)) TYPE_M[k] = v[0]; })); Object.entries(SHC_DATA).forEach(([k,v])=>{ TYPE_M[k] = v[0]; }); Object.entries(TYPE_X).forEach(([t,l])=>l.forEach(k=>{ TYPE_M[k] = t; })); }
+  const t = TYPE_M[c] || (roleOf(S.deck,c)==="land" ? "l" : "x"); return PAL_ORDER.some(([k])=>k===t) ? t : "x";
+}
 function renderPalette(){
   const q = norm($("#pick-q").value||"");
   const d = D(), cards = deckCards(d.id);
   const match = c => !q || norm(c).includes(q) || Object.entries(d.aliases).some(([a,v]) => v===c && a.startsWith(q));
-  const groups = {}; cards.forEach(c => { if (!match(c)) return; const r = roleOf(d.id, c); (groups[r] = groups[r]||[]).push(c); });
+  const groups = {}; cards.forEach(c => { if (!match(c)) return; const r = typeOf(c); (groups[r] = groups[r]||[]).push(c); });
+  Object.values(groups).forEach(l => l.sort((a,b)=>a.localeCompare(b,"en",{ignorePunctuation:true})));
   $("#palette").innerHTML = PAL_ORDER.filter(([r]) => groups[r]).map(([r,lab]) => {
     const list = groups[r];
-    if (r==="land" && !q && !landsOpen) return `<div class="pg"><h4>Tierras</h4><div class="pb"><button type="button" class="pc" id="lands-open">Mostrar ${list.length} tierras</button></div></div>`;
-    return `<div class="pg"><h4>${lab}</h4><div class="pb">${list.map(c => { const z = zoneOf(c);
-      return `<button type="button" class="pc r-${r}${z?" inz":""}" data-c="${esc(c)}">${esc(c.split(",")[0])}${maxCopies(c)>1?`<span class="zb">${copiesIn(c)}/${maxCopies(c)} +</span>`:z?`<span class="zb">${ZSHORT[z]}</span>`:""}</button>`; }).join("")}</div></div>`;
+    return `<div class="pg"><h4>${lab} <span class="small">${list.length}</span></h4><div class="pb">${list.map(c => { const z = zoneOf(c);
+      return `<button type="button" class="pc${z?" inz":""}" data-c="${esc(c)}">${esc(c.split(",")[0])}${maxCopies(c)>1?`<span class="zb">${copiesIn(c)}/${maxCopies(c)} +</span>`:z?`<span class="zb">${ZSHORT[z]}</span>`:""}</button>`; }).join("")}</div></div>`;
   }).join("") || `<p class="small">Nada coincide. Enter la añade igual con ese nombre.</p>`;
 }
 function renderCards(){ $("#pick-cam").hidden = !(sampleNs||apiMode); renderZSeg(); renderZones(); renderPalette(); renderManaSum(); }
 function renderZone(){ renderCards(); }
 $("#zseg").addEventListener("click", e => { const b = e.target.closest("button[data-z]"); if (!b) return; selZone = b.dataset.z; renderCards(); });
 $("#palette").addEventListener("click", e => {
-  if (e.target.closest("#lands-open")) { landsOpen = true; renderPalette(); return; }
   const b = e.target.closest(".pc[data-c]"); if (!b) return;
   const c = b.dataset.c, z = zoneOf(c);
   if (maxCopies(c) > 1) addCopy(c, selZone);
@@ -5744,7 +5754,7 @@ function syncGamebar(){
   $("#tax").value = ((S.tax||{})[S.deck])||0; $("#deck").value=S.deck; $("#seat").value=String(S.seat); $("#round").value=S.round; $("#active").value=String(S.active); $("#sick").checked=!!S.sick;
   renderSeatSeg(); renderPod(); renderSetupSum();
 }
-$("#deck").addEventListener("change", e => { S.deck = e.target.value; S.mana = ""; selZone = "hand"; landsOpen = false; syncGamebar(); fillDatalist(); renderCards(); renderMana(); renderSteps(); renderOpps(); $("#mesa-eyebrow").textContent = D().short; convo=[]; update(); });
+$("#deck").addEventListener("change", e => { S.deck = e.target.value; S.mana = ""; selZone = "hand"; syncGamebar(); fillDatalist(); renderCards(); renderMana(); renderSteps(); renderOpps(); $("#mesa-eyebrow").textContent = D().short; convo=[]; update(); });
 $("#sick").addEventListener("change", e => { S.sick = e.target.checked; update(); });
 $("#esc").addEventListener("change", e => { S.escape = e.target.checked; update(); });
 $("#flex").addEventListener("change", e => { S.flex = e.target.value; const m = (S.side||{}).hashaton; if (m) delete m[S.flex]; renderPod(); fillDatalist(); renderCards(); renderSetupSum(); update(); });
@@ -7680,11 +7690,12 @@ function simMull(cards, seat, n, id){
 const canType = () => matchMedia("(hover:hover)").matches;
 const phase = () => S.kept || S.round>1 || Z().field.length ? "game" : "mull";
 let lastPh = "";
+{ const p = $("#p-pal"); try { p.open = localStorage.getItem("grimorio-lista") !== "0"; } catch(e) { p.open = true; } p.addEventListener("toggle", () => { try { localStorage.setItem("grimorio-lista", p.open?"1":"0"); } catch(e) {} }); }
 function renderPhase(){
   const v = $("#view-mesa"), ph = phase(), sd = S.deck==="shangchi" || DDECK(); v.dataset.ph = ph; v.dataset.sd = sd ? 1 : 0;
   $("#btn-remull").hidden = !(S.kept && S.round===1 && !Z().field.length);
   $("#riv-sum").textContent = S.opps.map(o=>o.name.split(",")[0]).filter(Boolean).join(" · ");
-  if (lastPh !== ph+S.deck) { lastPh = ph+S.deck; $("#p-rivales").open = ph==="mull"; $("#p-notes").open = !sd; $("#p-pal").open = !canType(); if (ph==="mull") selZone = "hand"; }
+  if (lastPh !== ph+S.deck) { lastPh = ph+S.deck; $("#p-rivales").open = ph==="mull"; $("#p-notes").open = !sd; if (ph==="mull") selZone = "hand"; }
 }
 function update(){
   save(); renderPhase(); renderHate();
