@@ -366,6 +366,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ohd .step output{font-size:15px;min-width:32px}
 .ostop{font-size:13px;margin:8px 0 0;padding:6px 9px;border-radius:6px;background:var(--lapis-soft)}
 .ostop b{color:var(--lapis)}
+#p-hate #hate-prev:empty{display:none}#p-hate .pick{margin-top:10px}
 .otags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
 .otags .ol{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:2px}
 .tg{font:inherit;font-size:12.5px;font-weight:600;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -3324,7 +3325,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
             <input id="pick-q" placeholder="Escribe varias seguidas con 3 letras: pri mys fin 2 for" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
             <div id="pick-prev" aria-live="polite"></div>
             <div class="prow"><label class="btn sm" id="pick-cam" for="pick-photo" hidden>📷 Foto de mi mano</label><input id="pick-photo" type="file" accept="image/*" capture="environment" hidden><span class="small" id="pick-msg"></span></div>
-            <p class="small keys"><kbd>R</kbd> robo · <kbd>2</kbd> al campo · <kbd>3</kbd> cementerio · <kbd>4</kbd> exilio · <kbd>H</kbd> hecho · <kbd>T</kbd> bajé tierra · <kbd>N</kbd> pasar turno · <kbd>Z</kbd> deshacer</p>
+            <p class="small keys"><kbd>R</kbd> robo · <kbd>2</kbd> al campo · <kbd>3</kbd> cementerio · <kbd>4</kbd> exilio · <kbd>O</kbd> obstáculo · <kbd>H</kbd> hecho · <kbd>T</kbd> bajé tierra · <kbd>N</kbd> pasar turno · <kbd>Z</kbd> deshacer</p>
           </div>
           <div class="palette" id="palette"></div>
           <div class="quick">
@@ -3360,6 +3361,13 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
       </div>
 
       <div class="side">
+        <div class="panel" id="p-hate">
+          <h3>Obstáculos <span class="small">· letra O</span></h3>
+          <div class="otags" id="hate-on"></div>
+          <div class="pick"><input id="hate-q" placeholder="Escribe el obstáculo: hig noo, 3 age" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Agregar o quitar un obstáculo"></div>
+          <div class="otags" id="hate-prev" aria-live="polite"></div>
+        </div>
+
         <div class="panel" id="p-plan">
           <h3>Plan</h3>
           <label class="chk esc" id="esc-row"><input type="checkbox" id="esc"> Me contrarrestaron el trigger de Thassa y Leveler ya exilió mi biblioteca</label>
@@ -5020,6 +5028,7 @@ document.addEventListener("keydown", e => {
   const tag = (e.target.tagName||"").toLowerCase(); if (["input","textarea","select"].includes(tag)) return;
   if (e.key === "n" || e.key === "N") { e.preventDefault(); $("#btn-next").click(); }
   else if (["1","2","3","4"].includes(e.key)) { e.preventDefault(); selZone = ZONES[+e.key-1]; renderCards(); drawKey = true; $("#pick-q").focus(); }
+  else if (/^[oO]$/.test(e.key)) { e.preventDefault(); $("#hate-q").focus(); }
   else if (/^[hH]$/.test(e.key)) { const b = $("#seq-apply") || $("#now-apply") || $("#dnow-apply"); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[tT]$/.test(e.key)) { const b = $("#seq-land"); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[zZ]$/.test(e.key)) { e.preventDefault(); undo(); }
@@ -5031,6 +5040,10 @@ $("#pick-q").addEventListener("keydown", e => {
   if (e.key !== "Enter") return; e.preventDefault(); if (!$("#pick-q").value.trim()) { drawKey = false; $("#pick-q").blur(); return; } qAdd();
 });
 $("#pick-q").addEventListener("blur", () => { drawKey = false; });
+$("#hate-q").addEventListener("input", () => { hAlt = 0; hatePrev(); });
+$("#hate-q").addEventListener("keydown", e => { if (e.key==="Escape") { $("#hate-q").value = ""; hatePrev(); $("#hate-q").blur(); } else if (e.key==="Enter") { e.preventDefault(); if ($("#hate-q").value.trim()) hateAdd(); else $("#hate-q").blur(); } });
+$("#hate-prev").addEventListener("click", e => { if (e.target.closest("[data-alt]")) { hAlt++; hatePrev(); $("#hate-q").focus(); } });
+$("#hate-on").addEventListener("click", e => { const b = e.target.closest("[data-hk]"); if (!b) return; const t = S.opps[+b.dataset.hi].tags, j = t.indexOf(b.dataset.hk); if (j>=0) t.splice(j,1); renderOpps(); update(); });
 // Menú de una carta en zona
 let menu = null;
 function closeMenu(){ if (menu) { menu.remove(); menu = null; } }
@@ -5264,6 +5277,31 @@ function oppTagKeys(o){
   return [...new Set([...kit, ...inList, ...QUICK_HATE[d.id]])].filter(k => d.hate.some(h=>h[0]===k));
 }
 const tagsOpen = [false,false,false];
+// ---- Obstáculos: se escriben una vez y valen para toda la mesa ----
+let hAlt = 0;
+const hateDefault = () => { const k = oppSeats().indexOf(S.active); if (k>=0 && S.opps[k].alive) return k; const a = S.opps.findIndex(o=>o.alive); return a<0?0:a; };
+function hateFind(q){
+  const w = norm(q).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean); if (!w.length) return [];
+  return D().hate.map(([k]) => { const l = hateLabel(D(),k), a = norm(l+" "+k).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean); if (!w.every(x=>a.some(y=>y.startsWith(x)))) return null; return {k, l, v:(a[0].startsWith(w[0])?2:0)+(QUICK_HATE[S.deck]&&QUICK_HATE[S.deck].includes(k)?3:0)}; }).filter(Boolean).sort((a,b)=>b.v-a.v);
+}
+// [{t, i, l, k, n}] : i = rival; sin número va al rival del turno
+function hateParse(v){
+  const r = []; let seat = null;
+  const put = (t,i) => { const l = hateFind(t); r.push({t, i, l:l.length?l[r.length?0:hAlt%l.length]:null, n:l.length}); };
+  v.split(/[,;]+/).forEach(p => { let q = p.trim(); seat = null; const m = q.match(/^s?([1-4])\s+(.*)$/i) || q.match(/^(.*?)\s+s?([1-4])$/i); if (m) { const d = /^[1-4]$/.test(m[1]) ? 1 : 2, k = oppSeats().indexOf(+m[d]); if (k>=0) { seat = k; q = m[3-d]; } } if (!q) return;
+    const i = seat===null ? hateDefault() : seat; if (hateFind(q).length || !/\s/.test(q)) put(q,i); else q.split(/\s+/).forEach(t=>put(t,i)); });
+  return r;
+}
+function renderHate(){
+  const box = $("#hate-on"); if (!box) return; const st = oppSeats(), d = D(), on = S.opps.flatMap((o,i)=>o.alive?(o.tags||[]).map(k=>({i,k})):[]);
+  box.innerHTML = on.length ? on.map(({i,k})=>`<button type="button" class="tg" aria-pressed="true" data-hi="${i}" data-hk="${esc(k)}" title="Quitar">S${st[i]} · ${esc(hateLabel(d,k))} ×</button>`).join("") : `<span class="small">Ninguno. Presiona O, escribe unas letras y Enter.</span>`;
+}
+function hatePrev(){ const st = oppSeats(), v = $("#hate-q").value; $("#hate-prev").innerHTML = v.trim() ? hateParse(v).map(x => x.l ? `<button type="button" class="tg" data-alt="1"${x.n>1?` title="Toca para cambiarlo"`:""}>${S.opps.some(o=>o.alive&&(o.tags||[]).includes(x.l.k))?"Quitar ":`S${st[x.i]} · `}${esc(x.l.l)}${x.n>1?" ⇄":""}</button>` : `<span class="small">No conozco “${esc(x.t)}” para este mazo.</span>`).join("") : ""; }
+function hateAdd(){
+  const r = hateParse($("#hate-q").value), bad = r.filter(x=>!x.l).map(x=>x.t);
+  r.filter(x=>x.l).forEach(x => { const has = S.opps.filter(o=>o.alive&&(o.tags||[]).includes(x.l.k)); if (has.length) has.forEach(o=>o.tags.splice(o.tags.indexOf(x.l.k),1)); else { const o = S.opps[x.i]; o.tags = (o.tags||[]).concat(x.l.k); } });
+  hAlt = 0; $("#hate-q").value = bad.join(", "); hatePrev(); renderOpps(); update(); if (!bad.length) $("#hate-q").blur();
+}
 function quickOppNames(){
   const used = S.opps.map(o=>o.name.trim()).filter(Boolean);
   const top = CMDR_DB.slice().sort((a,b)=>(a.top||99)-(b.top||99)).slice(0,8).map(e=>e.n);
@@ -5283,17 +5321,17 @@ function renderOpps(){
         <button type="button" class="stag${S.active===seats[i]?" act":""}" data-act="${seats[i]}" title="Darle el turno">S${seats[i]}</button>
         <input class="oname" id="on${i}" list="cmdrs" placeholder="Comandante (kinnan, tivit…)" value="${esc(o.name.split(" + ")[0])}" autocomplete="off" aria-label="Comandante del Seat ${seats[i]}">
         <button type="button" class="tg pbtn" id="opb${i}" title="Agregar partner o compañero"${o.name.includes(" + ")||partnerOpen[i]?" hidden":""}>+ partner</button>
-        <div class="step" id="ols${i}" aria-label="Vida"></div>
         <button type="button" class="out" id="oa${i}">${o.alive?"Fuera":"Volvió"}</button>
       </div>
       ${o.name.trim() ? "" : `<div class="otags qpick"><span class="ol">Rápido</span>${quickOppNames().map(n=>`<button type="button" class="tg" data-pick="${esc(n)}">${esc(n.split(",")[0])}</button>`).join("")}</div>`}
       <div class="prow"${o.name.includes(" + ")||partnerOpen[i]?"":" hidden"} id="opr${i}"><input class="oname op2" id="on2${i}" list="cmdrs" placeholder="Partner o compañero (tymna, thrasios…)" value="${esc(o.name.split(" + ").slice(1).join(" + "))}" autocomplete="off" aria-label="Partner del Seat ${seats[i]}"></div>
       <div class="ostopw" id="oi${i}"></div>
-      <div class="otags"><span class="ol">Abierto</span>${[0,1,2,3].map(v=>`<button type="button" class="tg mo" data-open="${v}" aria-pressed="${o.open===v}">${v===3?"3+":v}</button>`).join("")}</div>
       <div class="otags"><span class="ol">En mesa</span>${keys.filter(k => tagsOpen[i] || o.tags.includes(k) || lst.includes(k) || (o._kit||[]).includes(k) || (!(o._kit||[]).length && QUICK_HATE[d.id].indexOf(k) > -1 && QUICK_HATE[d.id].indexOf(k) < 4)).map(k=>`<button type="button" class="tg${lst.includes(k)?" inl":""}" data-tag="${esc(k)}" aria-pressed="${o.tags.includes(k)}" title="${lst.includes(k)?"Está en su lista":""}">${esc(hateLabel(d,k))}</button>`).join("")}<button type="button" class="tg more" data-more="${i}">${tagsOpen[i]?"Menos":"+ más"}</button></div>
-      <details><summary>Notas, lista y captura${o.text||n?" · con datos":""}</summary>
+      <details><summary>Notas, lista, vida y maná abierto${o.text||n?" · con datos":""}</summary>
         <div class="fld" style="margin-top:6px"><label for="ot${i}">Su mesa ahora</label><textarea id="ot${i}" placeholder="Cartas clave, cartas en mano…">${esc(o.text)}</textarea></div>
         <div class="fld"><label for="ox${i}">Lista (Moxfield → Export → Copy as plain text) <span class="cnt">${n?`· ${n} líneas`:"· opcional"}</span></label><textarea id="ox${i}" placeholder="1 Sol Ring&#10;1 Kinnan, Bonder Prodigy&#10;…" style="min-height:90px">${esc(o.list||"")}</textarea></div>
+        <div class="fld"><label>Vida</label><div class="step" id="ols${i}" aria-label="Vida"></div></div>
+        <div class="otags"><span class="ol">Abierto</span>${[0,1,2,3].map(v=>`<button type="button" class="tg mo" data-open="${v}" aria-pressed="${o.open===v}">${v===3?"3+":v}</button>`).join("")}</div>
         <div class="shot"><label for="of${i}">Captura:</label><input id="of${i}" type="file" accept="image/*"><span id="op${i}"></span></div>
         <div id="oif${i}"></div>
       </details>`;
@@ -5751,7 +5789,7 @@ function goCheck(lines){
   const early = S.round === 1 && S.seat === 1 && mine;
   if (!grn.length && !early) {
     const tb = S.opps.map((o,i)=>({o,i})).filter(({o}) => o.alive && (((o.tags||[]).includes("trickbind")) || cmdrLookup(o.name).some(h=>h.n==="Tivit, Seller of Secrets")) && (o.open==null || o.open>=2));
-    if (tb.length) yel.push(`Seat ${tb.map(({i})=>seats[i]).join(", ")} puede tener Trickbind (${tb[0].o.open==null?"no marcaste su maná abierto":"2 o más abiertos"}): te contrarresta a Thassa sin respuesta.`);
+    if (tb.length) yel.push(`Seat ${tb.map(({i})=>seats[i]).join(", ")} puede tener Trickbind (${tb[0].o.open==null?"mira si tiene 2 manás abiertos":"2 o más abiertos"}): te contrarresta a Thassa sin respuesta.`);
     const st2 = tagged("stifle").concat(tagged("tidebinder")); if (st2.length) yel.push(`Seat ${[...new Set(st2)].join(", ")} puede tener Stifle o Tishana's Tidebinder.`);
   }
   if (usesDack) {
@@ -7542,7 +7580,7 @@ function simMull(cards, seat, n, id){
   }, 200);
 }
 function update(){
-  save();
+  save(); renderHate();
   const {lines, flags} = evaluate();
   const lineHTML = l => {
     const cls = l.n===0 ? "ready" : (l.n===1 ? "one" : "far");
@@ -7781,7 +7819,7 @@ function stateText(){
   const order = [1,2,3,4].map(s => `S${s}=${seatName(s)}${s===S.seat?" (YO)":""}${seatAlive(s)?"":" (eliminado)"}`).join(", ");
   const opp = S.opps.map((o,i) => {
     const tg = (o.tags||[]).map(k => hateLabel(d,k));
-    let s = `Seat ${seats[i]}${o.name?" ("+o.name+")":""}${o.alive?"":" [ELIMINADO]"} · vida ${o.life}${o.open!=null?` · maná abierto: ${o.open===3?"3 o más":o.open}`:""}${tg.length?` · en mesa: ${tg.join(", ")}`:""}: ${o.text||"(sin datos)"}${shots[i]?" [captura adjunta]":""}`;
+    let s = `Seat ${seats[i]}${o.name?" ("+o.name+")":""}${o.alive?"":" [ELIMINADO]"} ${o.life!==40?` · vida ${o.life}`:""}${o.open!=null?` · maná abierto: ${o.open===3?"3 o más":o.open}`:""}${tg.length?` · en mesa: ${tg.join(", ")}`:""}: ${o.text||"(sin datos)"}${shots[i]?" [captura adjunta]":""}`;
     cmdrLookup(o.name).forEach(h => { s += `\n  Ficha ${h.n} (${h.c}, ${h.t}): ${h.plan} Stax: ${h.s||"?"} Cómo frenarlo: ${h.stop}`; });
     if (!cmdrLookup(o.name).length && o.sf && o.sf.q === o.name) o.sf.cards.forEach(c => { s += `\n  Texto de ${c.n} (${c.mc}, ${c.tl}): ${c.ot}`; });
     if (o.list) s += `\n  Lista pegada (puede estar recortada):\n  ${o.list.replace(/\n+/g," | ").slice(0,3500)}`;
