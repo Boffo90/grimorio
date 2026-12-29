@@ -306,6 +306,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .zrow .zempty{font-size:12.5px;color:var(--muted)}
 .cchip{cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:5px 9px}
 .cchip:hover{border-color:var(--lapis)}
+.pick .prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#pick-prev{display:flex;gap:6px;flex-wrap:wrap}#pick-prev:not(:empty){margin-top:8px}#pick-prev button{font:inherit;font-size:14px;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}#pick-prev button.amb{border-style:dashed;border-color:var(--ink)}#pick-prev button.no{opacity:.65;text-decoration:line-through}
 .pick input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .palette{margin-top:10px;display:grid;gap:10px;max-height:46vh;overflow:auto;padding-right:2px}
 .pg h4{margin:0 0 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
@@ -3318,7 +3320,9 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           </div>
           <div class="zones" id="zones"></div>
           <div class="pick">
-            <input id="pick-q" list="cards" placeholder="Filtra, escribe o pega varias separadas por coma (led, fow, dt)" autocomplete="off" enterkeyhint="done">
+            <input id="pick-q" placeholder="Escribe varias seguidas con 3 letras: pri mys fin 2 for" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+            <div id="pick-prev" aria-live="polite"></div>
+            <div class="prow"><label class="btn sm" id="pick-cam" for="pick-photo" hidden>📷 Foto de mi mano</label><input id="pick-photo" type="file" accept="image/*" capture="environment" hidden><span class="small" id="pick-msg">En el PC, la tecla R anota tu robo: R, tres letras y Enter.</span></div>
           </div>
           <div class="palette" id="palette"></div>
           <div class="quick">
@@ -4942,7 +4946,7 @@ function renderPalette(){
       return `<button type="button" class="pc r-${r}${z?" inz":""}" data-c="${esc(c)}">${esc(c.split(",")[0])}${maxCopies(c)>1?`<span class="zb">${copiesIn(c)}/${maxCopies(c)} +</span>`:z?`<span class="zb">${ZSHORT[z]}</span>`:""}</button>`; }).join("")}</div></div>`;
   }).join("") || `<p class="small">Nada coincide. Enter la añade igual con ese nombre.</p>`;
 }
-function renderCards(){ renderZSeg(); renderZones(); renderPalette(); renderManaSum(); }
+function renderCards(){ $("#pick-cam").hidden = !(sampleNs||apiMode); renderZSeg(); renderZones(); renderPalette(); renderManaSum(); }
 function renderZone(){ renderCards(); }
 $("#zseg").addEventListener("click", e => { const b = e.target.closest("button[data-z]"); if (!b) return; selZone = b.dataset.z; renderCards(); });
 $("#palette").addEventListener("click", e => {
@@ -4951,15 +4955,62 @@ $("#palette").addEventListener("click", e => {
   const c = b.dataset.c, z = zoneOf(c);
   if (maxCopies(c) > 1) addCopy(c, selZone);
   else moveCard(c, z === selZone ? null : selZone);
-  if ($("#pick-q").value) { $("#pick-q").value = ""; renderPalette(); }
+  if ($("#pick-q").value) { $("#pick-q").value = ""; qPrev(); renderPalette(); }
 });
-$("#pick-q").addEventListener("input", renderPalette);
+// ---- Anotar rápido: varias cartas seguidas con pocas letras ----
+let qAlt = {}, drawKey = false;
+function qRank(t, used){
+  const d = D(), n = norm(t), out = []; if (!n) return out;
+  deckCards(d.id).concat(d.commander).filter((c,i,a)=>a.indexOf(c)===i).forEach(c => {
+    const nm = norm(c), w = nm.replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean), al = Object.keys(d.aliases).filter(k=>d.aliases[k]===c); let v = 0;
+    if (al.includes(n)) v = 100; else if (nm===n) v = 110; else if (nm.startsWith(n)) v = 80; else if (n.length>1 && (w.map(x=>x[0]).join("")===n || w.filter(x=>!/^(of|the|to|in|and|a)$/.test(x)).map(x=>x[0]).join("")===n)) v = 75; else if (al.some(k=>k.startsWith(n))) v = 70; else if (w.some(x=>x.startsWith(n))) v = 60; else if (n.length>2 && nm.includes(n)) v = 30;
+    if (!v) return; const mx = maxCopies(c), have = copiesIn(c)+(used[c]||0), z = zoneOf(c);
+    if (used[c] && mx===1) return; if (mx>1 ? have>=mx : z===selZone) return;
+    if (mx===1 && selZone==="hand" && z) v -= 45; if (mx===1 && selZone!=="hand" && z==="hand") v += 45; out.push([v,c]);
+  });
+  return out.sort((x,y)=>y[0]-x[0]).map(([v,c])=>({c,v}));
+}
+// Devuelve [{t, c, n, alts}] ; null: es un filtro normal de una sola carta
+function qParse(v){
+  const names = deckCards(S.deck).map(norm), al = D().aliases, whole = norm(v), joined = x => al[x] || names.some(n=>n.includes(x));
+  const parts = /[,;\n]/.test(v) ? v.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean) : null, seg = [];
+  (parts||[v]).forEach(p => { const w = p.split(/\s+/).filter(Boolean); for (let i=0;i<w.length;) { let k = 1; for (let q=Math.min(5,w.length-i);q>1;q--) if (joined(norm(w.slice(i,i+q).join(" "))) && !/^\d+x?$/.test(w[i])) { k = q; break; } seg.push(w.slice(i,i+k).join(" ")); i += k; } });
+  const used = {}, r = []; let mul = 1;
+  seg.forEach((t,ix) => { let m = t.match(/^(\d)x?$/); if (m) { mul = +m[1]||1; return; } m = t.match(/^(\d)x?([a-zñ].*)$/i); if (m) { mul = +m[1]||1; t = m[2]; }
+    const l = qRank(t, used), key = ix+"|"+t, pick = l.length ? l[(qAlt[key]||0)%l.length] : null, near = l.length>1 && l[1].v>=l[0].v-5;
+    let n = 1; if (pick) { const mx = maxCopies(pick.c); n = mx>1 ? Math.max(1,Math.min(mul, mx-copiesIn(pick.c)-(used[pick.c]||0))) : 1; used[pick.c] = (used[pick.c]||0)+n; } r.push({t, key, c:pick&&pick.c, n, amb:near, alts:l.length}); mul = 1; });
+  r.multi = r.length>1 || seg.length>1; return r;
+}
+function qPrev(){
+  const v = $("#pick-q").value, box = $("#pick-prev"); if (!v.trim()) { box.innerHTML = ""; qAlt = {}; return; }
+  box.innerHTML = qParse(v).map(x => x.c ? `<button type="button" data-k="${esc(x.key)}" class="${x.amb?"amb":""}"${x.alts>1?` title="Toca para cambiarla"`:""}>${x.n>1?x.n+" ":""}${esc(x.c.split(",")[0])}${x.amb?" ⇄":""}</button>` : `<button type="button" class="no" disabled>${esc(x.t)}</button>`).join("");
+}
+function qPut(c, n){
+  for (let i=0;i<n;i++) { if (maxCopies(c)>1) { if (copiesIn(c)<maxCopies(c)) Z()[selZone].push(c); } else { const z = zoneOf(c); if (z===selZone) return; if (z) moveCard(c, selZone, z); else if (c===D().commander) moveCard(c, selZone); else Z()[selZone].push(c); } }
+}
+function qAdd(){
+  const v = $("#pick-q").value; if (!v.trim()) return; const r = qParse(v), bad = r.filter(x=>!x.c).map(x=>x.t);
+  // un nombre suelto que no está en tu lista se agrega tal cual, como antes
+  if (!r.multi && bad.length) { const c = canon(v); if (norm(c)===norm(v) && !zoneOf(c)) Z()[selZone].push(c); $("#pick-q").value = ""; }
+  else { r.filter(x=>x.c).forEach(x=>qPut(x.c,x.n)); $("#pick-q").value = bad.join(", "); }
+  qAlt = {}; $("#pick-msg").textContent = bad.length && r.multi ? `No reconocí: ${bad.join(", ")}.` : `Listo: ${ZLABEL[selZone]} ${Z()[selZone].length}.`;
+  qPrev(); renderCards(); update(); if (drawKey && !$("#pick-q").value) { drawKey = false; $("#pick-q").blur(); }
+}
+$("#pick-q").addEventListener("input", () => { qPrev(); const v = $("#pick-q").value; renderPalette(); if (v.trim() && qParse(v).multi) $("#palette").innerHTML = `<p class="small">Enter las agrega a ${esc(ZLABEL[selZone])}. Las marcadas con ⇄ se parecen a otra: tócalas para cambiarlas.</p>`; });
+$("#pick-prev").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; qAlt[b.dataset.k] = (qAlt[b.dataset.k]||0)+1; qPrev(); $("#pick-q").focus(); });
 $("#pick-q").addEventListener("paste", e => {
-  const t = (e.clipboardData && e.clipboardData.getData("text")) || "";
-  if (!/[\n,;]/.test(t)) return;
-  e.preventDefault();
-  t.split(/[\n,;]+/).map(x=>x.replace(/^\s*\d+x?\s+/,"")).map(canon).filter(Boolean).forEach(c => { if (maxCopies(c) > 1) { if (copiesIn(c) < maxCopies(c)) Z()[selZone].push(c); return; } const z = zoneOf(c); if (z !== selZone) { if (z) Z()[z].splice(Z()[z].indexOf(c),1); Z()[selZone].push(c); } });
-  $("#pick-q").value = ""; renderCards(); update();
+  const t = (e.clipboardData && e.clipboardData.getData("text")) || ""; if (!/[\n,;]/.test(t)) return;
+  e.preventDefault(); $("#pick-q").value = t.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).join(", "); qAdd();
+});
+// Foto de la mano: Claude lee los nombres y los deja escritos para que los confirmes
+$("#pick-photo").addEventListener("change", async e => {
+  const f = e.target.files[0], msg = $("#pick-msg"); e.target.value = ""; if (!f) return; const dk = S.deck; msg.textContent = "Leyendo la foto…";
+  try {
+    const r = await askClaude([{role:"user", content:"La foto muestra cartas de Magic de mi mano. Responde SOLO con los nombres exactos de las cartas que veas, separados por punto y coma, elegidos de esta lista. Repite una tierra tantas veces como aparezca. Si no reconoces una carta con seguridad, omítela. Si no ves ninguna, responde NADA.\n\nLISTA: "+[...new Set(deckCards(dk))].join("; ")}], {images:[f], cache:false, modelTier:"default"});
+    if (S.deck!==dk) return; const ok = String(r.text||"").split(/[;\n]+/).map(x=>x.trim().replace(/\.$/,"")).map(x=>deckCards(dk).find(c=>norm(c)===norm(x))).filter(Boolean), cnt = {}; ok.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+    if (!ok.length) { msg.textContent = "No reconocí cartas en la foto. Prueba con más luz o escríbelas."; return; }
+    selZone = "hand"; renderCards(); $("#pick-q").value = Object.entries(cnt).map(([c,n])=>(n>1?n+" ":"")+c.replace(/,/g,"")).join("; "); qPrev(); msg.textContent = `Leí ${ok.length}. Revisa y presiona Enter.`; $("#pick-q").focus();
+  } catch(err) { const c = err && err.code; msg.textContent = c==="not_granted" ? "Falta el permiso para que la página consulte a Claude." : c==="rate_limited" ? "Demasiadas consultas seguidas. Escríbelas esta vez." : "No pude leer la foto. Escríbelas esta vez."; }
 });
 // Atajos de teclado (computador): N pasa turno, 1-4 zona, / buscar
 document.addEventListener("keydown", e => {
@@ -4967,15 +5018,14 @@ document.addEventListener("keydown", e => {
   const tag = (e.target.tagName||"").toLowerCase(); if (["input","textarea","select"].includes(tag)) return;
   if (e.key === "n" || e.key === "N") { e.preventDefault(); $("#btn-next").click(); }
   else if (["1","2","3","4"].includes(e.key)) { selZone = ZONES[+e.key-1]; renderCards(); }
+  else if (e.key === "r" || e.key === "R") { e.preventDefault(); selZone = "hand"; renderCards(); drawKey = true; $("#pick-q").focus(); }
   else if (e.key === "/") { e.preventDefault(); $("#pick-q").focus(); }
 });
 $("#pick-q").addEventListener("keydown", e => {
-  if (e.key !== "Enter") return; e.preventDefault();
-  const v = $("#pick-q").value; if (!v.trim()) return;
-  v.split(/[,;]/).map(canon).filter(Boolean).forEach(c => { if (maxCopies(c) > 1) { if (copiesIn(c) < maxCopies(c)) Z()[selZone].push(c); return; } const z = zoneOf(c); if (z !== selZone) { if (z) Z()[z].splice(Z()[z].indexOf(c),1); Z()[selZone].push(c); } });
-  $("#pick-q").value = ""; renderCards(); update();
+  if (e.key==="Escape") { $("#pick-q").value = ""; drawKey = false; qPrev(); renderPalette(); $("#pick-q").blur(); return; }
+  if (e.key !== "Enter") return; e.preventDefault(); if (!$("#pick-q").value.trim()) { drawKey = false; $("#pick-q").blur(); return; } qAdd();
 });
-$("#pick-q").addEventListener("change", () => { const v = $("#pick-q").value; if (deckCards(S.deck).includes(v)) { const z = zoneOf(v); if (maxCopies(v) > 1) addCopy(v, selZone); else if (z !== selZone) moveCard(v, selZone); $("#pick-q").value=""; renderPalette(); } });
+$("#pick-q").addEventListener("blur", () => { drawKey = false; });
 // Menú de una carta en zona
 let menu = null;
 function closeMenu(){ if (menu) { menu.remove(); menu = null; } }
@@ -7556,8 +7606,8 @@ $("#btn-example").addEventListener("click", () => {
 document.querySelectorAll("a[data-deck]").forEach(a => a.addEventListener("click", () => { S.deck = a.dataset.deck; save(); loadAll(); }));
 
 /* ===================== Claude ===================== */
-let sampleNs = null, aborter = null, convo = [];
-let apiMode = false;
+var sampleNs = null; let aborter = null, convo = [];
+var apiMode = false;
 // Sitio público: Mesa y Claude quedan solo para el dueño (clave validada por /api/claude)
 const PUBLIC_SITE = /^https?:$/.test(location.protocol) && !window.claude && !/claude/i.test(location.hostname);
 const isOwner = () => { if (!PUBLIC_SITE) return true; try { return localStorage.getItem("grimorio-owner") === "1"; } catch(e) { return false; } };
