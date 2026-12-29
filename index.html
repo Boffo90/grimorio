@@ -699,6 +699,8 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 .mwhy{font-size:17px;font-weight:600;line-height:1.45;margin:10px 0 14px}.mcmp{margin:10px 0 0}
 #p-mull .obar{font-size:16px;gap:10px 14px;margin:0}#p-mull .obar .tr{height:16px;border-radius:8px}#p-mull .obar .v{font-size:19px;font-weight:700}
 .mullact{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.btn.big{font-size:16px;padding:13px 20px;min-height:50px}.btn.primary kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.8}
+#p-mull .nada{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}#p-mull .nada .tr i{background:var(--bad)}
+#p-mull .obar{grid-template-columns:128px minmax(0,1fr) auto}
 /* plan */
 #p-plan > h3{display:none}
 #view-mesa .seqbox{border:0;padding:0;background:none;margin:0}
@@ -7646,14 +7648,17 @@ const simNew = () => ({i3:0,i4:0,n:0,z:0,a:0,b:0,c:0,p:0,v:0,adn:0});
 function simPlay(d, h, seat, o, sd){
   const O = sd===undefined ? {} : {rnd:SHCSIM.rng(sd)};
   o.n++;
-  if (d==="shangchi") { const r = SHCSIM.goldfish(h, seat, {...O, fin:1}); if (r.w<=2) o.z++; if (r.w<=3) o.a++; if (r.w<=4) o.b++; if (r.t<=3) o.i3++; if (r.t<=4) o.i4++; if (r.sc<=2) o.c++; o.v += ((r.w<=3)+(r.w<=4))/2 + (r.t<=4&&r.w>4?.15:0); return; } // infinito sin remate vale poco
+  if (d==="shangchi") { o.act = h.filter(c=>SHC_ACT.has(c)).length; const r = SHCSIM.goldfish(h, seat, {...O, fin:1}); if (r.w<=2) o.z++; if (r.w<=3) o.a++; if (r.w<=4) o.b++; if (r.t<=3) o.i3++; if (r.t<=4) o.i4++; if (r.sc<=2) o.c++; o.v += ((r.w<=3)+(r.w<=4))/2 + (r.t<=4&&r.w>4?.15:0); return; } // infinito sin remate vale poco
   const r = DSIM.goldfish(h, seat, O); if (r.t<=2) o.z++; if (r.t<=3) o.a++; if (r.t<=4) { o.b++; if (r.prot) o.p++; } if (r.eng<=2) o.c++; o.v += DSIM.util(r);
 }
+// Cartas que hacen algo con el maná: tutores, motores y piezas de combo
+const SHC_ACT = new Set(["Yisan, the Wanderer Bard","Fauna Shaman","Survival of the Fittest","Formidable Speaker","Marvin, Murderous Mimic","Pili-Pala","Ashaya, Soul of the Wild","Temur Sabertooth","Green Sun's Zenith","Chord of Calling","Natural Order","Eldritch Evolution","Nature's Rhythm","Finale of Devastation","Summoner's Pact","Worldly Tutor","Shared Summons","Celestial Reunion","Archdruid's Charm","Invasion of Ikoria","Ecological Appreciation","Magus of the Order","Skyshroud Poacher","Woodland Bellower","Eladamri, Korvecdal","Duskwatch Recruiter","Crop Rotation","Sylvan Scrying","Elvish Harbinger","Regal Force"]);
 function simVerdict(d, o, n){
-  const val = o.v/o.n, cut = SIM_CUT[d][Math.min(n,4)], P = x => Math.round(100*x/o.n)+"%", v = val >= cut+.05 ? "keep" : val <= cut-.05 ? "mull" : "borderline";
-  const why = d==="shangchi" ? `Ganas (infinito y remate) en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)}. El infinito solo, con o sin remate: ${P(o.i3)} y ${P(o.i4)}.${(o.i4-o.b)/o.n>.15?" Ojo: a esta mano le suele faltar el remate.":""} Shang-Chi en turno 2 o antes: ${P(o.c)}.`
+  const nada = (o.n-o.i4)/o.n, flood = d==="shangchi" && o.act===0;
+  const val = o.v/o.n, cut = SIM_CUT[d][Math.min(n,4)], P = x => Math.round(100*x/o.n)+"%", v = val >= cut+.05 ? "keep" : val <= cut-.05 ? "mull" : "borderline", tie = v==="borderline" && n===0 && d==="shangchi" && nada>=.25;
+  const why = d==="shangchi" ? `${tie?`Empate en puntaje, pero en ${P(o.n-o.i4)} de las partidas no llegas a nada y este mulligan es gratis: cámbiala. `:""}${flood?"Le falta acción: no tiene tutor, motor ni pieza de combo, así que dependes de robarlos. ":""}Ganas (infinito y remate) en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)}. El infinito solo, con o sin remate: ${P(o.i3)} y ${P(o.i4)}.${(o.i4-o.b)/o.n>.15?" Ojo: a esta mano le suele faltar el remate.":""} Shang-Chi en turno 2 o antes: ${P(o.c)}.`
     : `Ganas en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)} (${o.b?Math.round(100*o.p/o.b):0}% de esas, con protección). ${d==="nickdack"?"Necropotence, Ad Nauseam u otro motor":"Motor de robo"} en turno 2 o antes: ${P(o.c)}.`;
-  return {v, why, cmp:`Puntaje ${Math.round(100*val)} contra ${Math.round(100*cut)} que esperas si haces mulligan${n===0?" (el primero es gratis)":""}.`};
+  return {v:tie?"mull":v, why, nada, cmp:`Puntaje ${Math.round(100*val)} contra ${Math.round(100*cut)} que esperas si haces mulligan${n===0?" (el primero es gratis)":""}.`};
 }
 const SIM_PLAN = {shangchi:"Premia ganar rápido: un infinito sin remate cuenta poco.", nickdack:"Plan turbo: premia ganar temprano y Necropotence o Ad Nauseam en los primeros turnos.", kenrith:"Plan midrange: premia ganar con protección y el robo temprano, y tolera un turno más."};
 const simWant = n => 7 - Math.max(0, n-1);
@@ -7669,7 +7674,7 @@ function simMull(cards, seat, n, id){
   if (S.round > 1) { el.innerHTML = ""; return; }
   const k = d+cards.slice().sort().join("|")+"#"+seat+"#"+n, run = ++simRun;
   const show = (o, fin) => { const el = document.getElementById(id); if (!el) return; const v = simVerdict(d,o,n), L = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[v.v];
-    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p class="mwhy">${esc(v.why)}</p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}<p class="small mcmp">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
+    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p class="mwhy">${esc(v.why)}</p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}${d==="shangchi"?`<div class="nada">${oddsBars([["Sin nada en T4",v.nada,o.n]])}</div>`:""}<p class="small mcmp">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (id==="mm-sim") { $("#mm-keep").classList.toggle("primary", v.v!=="mull"); $("#mm-next").classList.toggle("primary", v.v==="mull"); } if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
   if (simCache[k]) { show(simCache[k], true); if (!mmTouch && simCache[k].bot && Z().hand.length===7) { mmPick = simCache[k].bot.slice(); renderMullBottom(); mullBtns(); } return; }
   // qué mandar al fondo: compara todas las combinaciones con las mismas partidas y descarta las peores por etapas
   const drops = Math.max(0, cards.length - simWant(n)), N = 300; let left = drops, h = cards.slice(), o = simNew(), al = null, stage = 0;
@@ -8479,7 +8484,7 @@ function renderMesaMull(){
   const box = $("#mm-out"); if (!box) return;
   renderMullSize(); renderMullBottom();
   const r = mesaMullAnalysis();
-  mullBtns(); if (!r) { box.innerHTML = `<p class="mempty">Anota tu mano: presiona <kbd>R</kbd>, escribe tres letras por carta y Enter.</p>`; $("#mm-whyd").hidden = true; return; }
+  mullBtns(); if (!r) { $("#mm-keep").classList.add("primary"); $("#mm-next").classList.remove("primary"); box.innerHTML = `<p class="mempty">Anota tu mano: presiona <kbd>R</kbd>, escribe tres letras por carta y Enter.</p>`; $("#mm-whyd").hidden = true; return; }
   $("#mm-whyd").hidden = false;
   const v = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[r.verdict];
   const cmd = r.tbl.map(t => t.hits.length ? t.hits.map(h=>`<span class="cmdtag">S${t.seat} · ${esc(h[1])} (${esc(h[2])})</span>`).join("") : `<span class="cmdtag">S${t.seat} · ${esc(t.name||"sin comandante")}</span>`).join("");
