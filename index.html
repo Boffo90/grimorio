@@ -675,7 +675,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 .logform input{flex:1 1 180px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .empty-log{font-size:13px;color:var(--muted);padding:6px 2px}
 /* ===== Mesa: rediseño ===== */
-.mhead{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:18px;font-size:14px;margin-bottom:12px}.mhead a{color:var(--muted);text-decoration:none;font-weight:600;padding:4px 0}.mhead a:hover{color:var(--lapis)}
+.mhead{display:grid;grid-template-columns:auto 1fr auto auto auto auto;gap:18px;font-size:14px;margin-bottom:12px}.mhead a{color:var(--muted);text-decoration:none;font-weight:600;padding:4px 0}.mhead a:hover{color:var(--lapis)}
 #view-mesa .panel{border-radius:14px;padding:18px 20px}
 #view-mesa .setup{padding:10px 20px;margin-bottom:14px}
 #view-mesa .setup > summary{display:flex;align-items:baseline;gap:12px}
@@ -714,6 +714,13 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa .pdet{font-size:13px!important;color:var(--muted)}
 #view-mesa .seqbox > .row:last-child{margin-top:16px;gap:14px}#view-mesa #seq-apply,#view-mesa #now-apply,#view-mesa #dnow-apply{font-size:15.5px;padding:11px 18px}
 @media (hover:hover){#seq ol li:has(> .brk){padding-right:48px!important}#seq ol li > .brk{position:absolute;right:0;top:4px;min-height:36px;margin:0;opacity:.4;background:var(--paper)}#seq ol li > .brk .bt{display:none}#seq ol li:hover > .brk,#seq ol li > .brk:focus-visible{opacity:1;z-index:2}#seq ol li > .brk:hover .bt,#seq ol li > .brk:focus-visible .bt{display:inline}}
+/* entrenamiento */
+.lnk{font:inherit;font-weight:700;color:var(--lapis);background:none;border:0;padding:4px 0;cursor:pointer}
+#view-mesa #prac{padding:12px 20px;margin-bottom:14px;border-color:var(--gold)}.prac-h{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.prac-h .small{flex:1 1 auto}#prac-msg p{margin:8px 0 2px;font-size:15.5px;line-height:1.5}
+#prac-hide,#prac-ask,#prac-mm{display:none}#prac-hide h3{font-family:var(--f-display);font-weight:400;font-size:24px!important;margin-bottom:8px}#prac-hide .btn{margin-top:14px}#prac-ask{margin-top:14px}
+#view-mesa[data-prac=mull] :is(#mm-out,#mm-whyd){display:none}#view-mesa[data-prac=mull] #prac-mm{display:block}
+#view-mesa[data-prac=hide] #prac-hide{display:block}#view-mesa[data-prac=hide] :is(#seq,#p-notes,#tb-done,.tb-best){display:none}
+#view-mesa[data-prac=see] #prac-ask:not([hidden]){display:block}
 /* obstáculos y herramientas */
 #view-mesa #p-hate{padding:14px 20px}#p-hate h3{margin-bottom:8px}
 .mtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start;margin-top:28px}.mtools .panel,#view-mesa .mtools .panel{margin:0;padding:12px 18px}.mtools .panel[open]{grid-column:1/-1}.mtools .panel > summary h3{font-weight:600;color:var(--muted)}
@@ -724,7 +731,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
   body.mesa-on #view-mesa .mesa,body.mesa-on .tb-in{max-width:1560px}body.mesa-on .mesa-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px}
   body.mesa-on #view-mesa .side{top:16px}
 }
-@media (max-width:760px){.mhead{grid-template-columns:repeat(4,auto);gap:14px;overflow-x:auto;white-space:nowrap}.mhead span{display:none}.tb-next .btn{padding:10px 12px;font-size:14px}#tb-done kbd{display:none}.btn.big{flex:1 1 100%}}
+@media (max-width:760px){.mhead{grid-template-columns:repeat(5,auto);gap:14px;overflow-x:auto;white-space:nowrap}.mhead span{display:none}.tb-next .btn{padding:10px 12px;font-size:14px}#tb-done kbd{display:none}.btn.big{flex:1 1 100%}}
 #view-mesa .side > .panel{margin:0 0 16px}
 #view-mesa .panel p{max-width:none}
 #mesa-eyebrow{display:none}#view-mesa .setup > summary .setup-sum{font-size:14.5px;font-weight:600;color:var(--ink)}#view-mesa .setup > summary::after{margin-left:auto;align-self:center}
@@ -3356,7 +3363,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
     </div>
   </div>
   <div class="mesa">
-    <div class="mhead"><a href="#inicio">← Grimorio</a><span></span><a href="#partidas">Mis partidas</a><a href="#ajuste">Ajustar lista</a><a href="#tutorium">Tutorium</a></div>
+    <div class="mhead"><a href="#inicio">← Grimorio</a><span></span><button type="button" class="lnk" id="prac-go">Entrenar</button><a href="#partidas">Mis partidas</a><a href="#ajuste">Ajustar lista</a><a href="#tutorium">Tutorium</a></div>
     <details class="panel setup" id="p-setup">
       <summary><span class="eyebrow" id="mesa-eyebrow">Asistente de partida</span><span class="setup-sum" id="setup-sum"></span></summary>
       <div class="setup-body">
@@ -3380,6 +3387,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
       </div>
     </details>
 
+    <div class="panel" id="prac" hidden><div class="prac-h"><b>Entrenamiento</b><span class="small" id="prac-sc"></span><label class="chk"><input type="checkbox" id="prac-int" checked> Con interacción rival</label><button type="button" class="btn sm" id="prac-new">Otra mano</button><button type="button" class="btn sm" id="prac-end">Salir</button></div><div id="prac-msg" aria-live="polite"></div></div>
     <div class="mesa-grid">
       <div>
 
@@ -3419,6 +3427,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <div class="seg" id="mm-seg" aria-label="Qué mano es"></div><select id="mm-n" hidden><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><select id="mm-free" hidden><option value="1">Sí</option></select>
           <p class="small" id="mm-size"></p>
           <div id="mm-out"></div>
+          <p id="prac-mm">Decide tú primero. Después de elegir te digo qué haría el Grimorio.</p>
           <div id="mm-bottom"></div>
           <div class="mullact"><button type="button" class="btn primary big" id="mm-keep">Me quedo con esta mano <kbd>K</kbd></button><button type="button" class="btn big" id="mm-next">Mulligan <kbd>M</kbd></button></div>
           <details class="why" id="mm-whyd"><summary>Por qué, y qué trae la mesa</summary><div id="mm-why"></div>
@@ -3429,7 +3438,9 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
         <div class="panel" id="p-plan">
           <h3>Plan</h3>
           <label class="chk esc" id="esc-row"><input type="checkbox" id="esc"> Me contrarrestaron el trigger de Thassa y Leveler ya exilió mi biblioteca</label>
+          <div id="prac-hide"><h3>¿Qué jugarías?</h3><p>Piensa tu línea completa antes de mirar: tierra, orden, con qué pagas y qué buscas.</p><button type="button" class="btn primary big" id="prac-see">Ver el Plan <kbd>V</kbd></button></div>
           <div id="seq" hidden></div>
+          <div id="prac-ask"><b>¿Era tu línea?</b> <button type="button" class="btn sm" data-pa="1">Sí</button> <button type="button" class="btn sm" data-pa="0">No</button></div>
           <details class="why" id="p-notes"><summary>Avisos y líneas <span class="small" id="notes-n"></span></summary>
           <div id="plan"></div>
           <div class="flags" id="flags"></div>
@@ -5128,9 +5139,11 @@ document.addEventListener("keydown", e => {
   else if (/^[mM]$/.test(e.key) && phase()==="mull") { e.preventDefault(); $("#mm-next").click(); }
   else if (/^[lL]$/.test(e.key) && phase()==="game" && S.deck==="shangchi") { e.preventDefault(); tokElf(e.shiftKey?-1:1); }
   else if (/^[oO]$/.test(e.key)) { e.preventDefault(); $("#hate-q").focus(); }
-  else if (/^[hH]$/.test(e.key)) { const b = phase()==="game" && doneBtn(); if (b) { e.preventDefault(); b.click(); } }
+  else if (/^[hH]$/.test(e.key)) { const b = phase()==="game" && (S.prac && !S.prac.see ? $("#prac-see") : doneBtn()); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[tT]$/.test(e.key)) { const b = $("#seq-land"); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[zZ]$/.test(e.key)) { e.preventDefault(); undo(); }
+  else if (/^[vV]$/.test(e.key) && S.prac && phase()==="game") { e.preventDefault(); $("#prac-see").click(); }
+  else if ((e.key === "r" || e.key === "R") && S.prac && phase()==="game") { e.preventDefault(); const g = pracDraw(1); pracSay(`Robaste <b>${esc(g.join(", "))}</b>.`); renderCards(); update(); }
   else if (e.key === "r" || e.key === "R") { e.preventDefault(); selZone = "hand"; renderCards(); drawKey = true; $("#pick-q").focus(); }
   else if (e.key === "/") { e.preventDefault(); $("#pick-q").focus(); }
 });
@@ -5738,7 +5751,7 @@ const doneBtn = () => $("#seq-apply") || $("#now-apply") || $("#dnow-apply");
 new MutationObserver(() => { const b = !!doneBtn(); $("#tb-done").hidden = !b; $("#btn-next").classList.toggle("primary", !b); }).observe($("#seq"), {childList:true, subtree:true});
 $("#tb-done").addEventListener("click", () => { const b = doneBtn(); if (b) b.click(); });
 $("#btn-next").addEventListener("click", () => {
-  let s = S.active;
+  let s = S.active; if (S.prac) { S.round += 1; s = S.seat===1 ? 4 : S.seat-1; if (S.seat===1) S.round--; }
   for (let k=0;k<4;k++) { s = (s % 4) + 1; if (s === 1) S.round++; if (seatAlive(s)) break; }
   S.active = s; S.sick = false; $("#sick").checked = false; $("#p-setup").open = false;
   S.mana = ""; manaMinus = false; renderMana();
@@ -5746,7 +5759,7 @@ $("#btn-next").addEventListener("click", () => {
   if (s === S.seat) Z().tapped = stayTapped(); trnNext(s === S.seat);
   renderCards();
   S.opps.forEach(o => { o.open = null; });
-  S.kept = 1;
+  S.kept = 1; if (S.prac) pracTurn();
   S.log.push({r:S.round, s, t:`Empieza el turno de Seat ${s} (${seatName(s)})`, sys:true});
   syncGamebar(); renderSeatline(); renderOpps(); fillWho(); renderQlog(); renderLog(); update();
 });
@@ -6489,7 +6502,7 @@ const SHCSIM = (() => {
     let beam = [norm_({...clone(s0), deep:o.deep?1:0, f:s0.f.map(p=>p.id?p:{...p,id:++PID}), log:null, n:0, mu:0, ft:null, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], win = null;
     const seen = new Set(), ends = new Map(), infs = []; let tk = Date.now();
     const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+"|"+(s.top||"")+(s.tp?"~":"")+(s.dr||"")+(s.dg||""); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
-    const chk = s => { if (o.must && !s.mu) return false; if (o.first && !s.ft) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n - (H.rhys ? 3*((s.sp||0)-(s0.sp||0)) + (inf.cast ? (inf.net>inf.cast?12:45) : 0) : 0); if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
+    const chk = s => { if (o.must && !s.mu) return false; if (o.prot && !has(s,o.prot)) return false; if (o.first && !s.ft) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n - (H.rhys ? 3*((s.sp||0)-(s0.sp||0)) + (inf.cast ? (inf.net>inf.cast?12:45) : 0) : 0); if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
       const rc = win && H.rhys && win.inf.cast; if (win && ((win.ou && !rc) || d > (win.d0||0)+(rc ? 14 : o.more||3))) break;
@@ -6497,7 +6510,7 @@ const SHCSIM = (() => {
       for (const s of beam) {
         if (Date.now()-t0 > lim) { d = depth; break; }
         if (o.slice && Date.now()-tk > o.slice) { yield; tk = Date.now(); }
-        for (const x of expand(s)) { if (o.inst && !instOk(s,x.at)) continue; if (o.track) { if (!s.ft) { let l = x.log; for (let i=0;i<8&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u) { x.ft = u; break; } } if (x.ft) { if (o.opts) (o.opts[x.ft.t] = o.opts[x.ft.t] || new Set()).add(x.ft.c); if (o.first && (x.ft.t!==o.first.t || x.ft.c!==o.first.c)) continue; } } } const k = key(x) + (o.must?(x.mu||s.mu?1:0):"") + (o.track&&x.ft?x.ft.t+x.ft.c:""); if (seen.has(k)) continue; seen.add(k); if (o.must && !x.mu) { let l = x.log; for (let i=0;i<8&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u && u.t===o.must) x.mu = 1; } } if (chk(x)) { if (win.d0===undefined) win.d0 = d; if (win.ou) continue; } x.sc = score(x,false) + (x.mu?4:0); next.push(x); note(x); }
+        for (const x of expand(s)) { if (o.inst && !instOk(s,x.at)) continue; if (o.prot && !has(s,o.prot) && !has(x,o.prot) && (x.sp||0)>(s.sp||0) && s.h.some(c=>!x.h.includes(c)&&D(c)[0]!=="a")) continue; if (o.track) { if (!s.ft) { let l = x.log; for (let i=0;i<8&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u) { x.ft = u; break; } } if (x.ft) { if (o.opts) (o.opts[x.ft.t] = o.opts[x.ft.t] || new Set()).add(x.ft.c); if (o.first && (x.ft.t!==o.first.t || x.ft.c!==o.first.c)) continue; } } } const k = key(x) + (o.must?(x.mu||s.mu?1:0):"") + (o.track&&x.ft?x.ft.t+x.ft.c:""); if (seen.has(k)) continue; seen.add(k); if (o.must && !x.mu) { let l = x.log; for (let i=0;i<8&&l&&l!==s.log;i++,l=l.p) { const u = tutorOf(l.t); if (u && u.t===o.must) x.mu = 1; } } if (chk(x)) { if (win.d0===undefined) win.d0 = d; if (win.ou) continue; } x.sc = score(x,false) + (x.mu?4:0); next.push(x); note(x); }
       }
       next.sort((a,b)=>b.sc-a.sc); beam = next.slice(0,W);
     }
@@ -6692,7 +6705,7 @@ const SHCSIM = (() => {
     else if (how==="best") { const p = cs.filter(p=>p.c!==SHC&&p.c!==TOK).sort((a,b)=>val(b.c)-val(a.c))[0]; if (!p) return null; nm = sh(p.c); die(p); }
     else { if (!cs.length) return null; cs.forEach(die); x.f = x.f.map(p=>p.e?{...p,e:0,t:1}:p); }
     x.log = null; x.n = 0; return {s:x, nm}; }
-  return {yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, setHate:h=>{H0=H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
+  return {yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, green, setHate:h=>{H0=H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
 })();
 
 /* ---- Secuencia del turno y mulligan simulados (Shang-Chi) ---- */
@@ -6768,7 +6781,7 @@ function seqCompute(run){
   const r = SHCSIM.turn(s0, {width:260, depth:28, ms:1500, more:s0.inf?2:0});
   SEQ = {mine, hate, win:r.win, pick:null, pct:null};
   SEQ.alt = r.ends[0].s;
-  const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; seqRender(); if (w.ou) agentAlt(run, s0, hate); };
+  const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; SEQ.res = null; seqRender(); if (w.ou) { agentAlt(run, s0, hate); if (mine) robust(run, s0, hate); } };
   if (r.win && r.win.ou && !(hate.rhys && r.win.inf.cast)) { setWin(r.win); tutStart(); nowStart(run); return; }
   if (hate.totem) { SEQ.raw = r.ends[0].s; SEQ.ex = SHCSIM.explain(SEQ.raw); SEQ.pick = SEQ.ex ? SEQ.ex.s : SEQ.raw; SEQ.done = 1; seqRender(); tutStart(); return; }
   // La búsqueda rápida no encontró cómo ganar: busca a fondo, por partes, antes de darlo por imposible
@@ -6988,6 +7001,34 @@ function agentNote(q){
   if (!w.length) return q.nsOn ? `<p class="xtra"><b>Línea sin búsquedas:</b> hasta el infinito, Opposition Agent no la toca.</p>` : "";
   return `<p class="xtra"><b>Ojo con Opposition Agent (flash, {2}{B}):</b> este plan busca en ${w.length===1?`el paso ${w[0]}`:`los pasos ${w.slice(0,-1).join(", ")} y ${w[w.length-1]}`}. Si cae en respuesta, el rival elige qué carta exilia, puede jugarla, y corta las búsquedas que siguen. ${q.ns ? `<b>También ganas sin buscar.</b> <button type="button" class="btn sm" id="ns-go">Ver esa línea</button>` : `${q.ns===0?"No encontré otra línea que gane sin buscar. ":""}${z.field.includes("Dosan the Falling Leaf") && q.mine ? "Con Dosan en mesa no pueden lanzarlo en tu turno." : z.hand.includes("Dosan the Falling Leaf") ? "Si te alcanza el maná, lanza Dosan antes de buscar: no podrán lanzarlo en tu turno." : "Antes de partir, mira si algún rival con negro tiene 3 manás abiertos."}`}</p>`;
 }
+// Revisa la línea ganadora: ¿se puede partir con protección?, ¿qué paso no aguanta un counter?, ¿qué pieza no aguanta un removal?
+const PROT1 = ["Allosaurus Shepherd","Dosan the Falling Leaf"];
+function robust(run, s0, hate){
+  const alive = () => run===seqRun && SEQ && SEQ.win, js = [], w0 = SEQ.win, on = c => s0.f.some(p=>p.c===c), won = (s,ms) => { SHCSIM.setHate(hate); const w = SHCSIM.turn({...s,par:null,log:null},{width:110,depth:26,ms:ms||350,more:1}).win; return !!(w && w.ou); };
+  const starts = SEQ.ex ? SEQ.ex.steps.map(x=>x.t) : [], cand = PROT1.filter(c => s0.h.includes(c) && !on(c));
+  let swap = null; if (!SEQ.pOn) cand.forEach(c => js.push(() => { if (swap) return; const iC = starts.findIndex(t=>t.startsWith("Lanza "+c.split(",")[0])), iS = starts.findIndex(t=>/^(Lanza|Chord|Green Sun|Natural Order|Finale|Nature's|Eldritch|Celestial|Summoner|Worldly|Shared|Archdruid)/.test(t)); if (iC>=0 && iC===iS) return;
+    SHCSIM.setHate(hate); const w = SHCSIM.turn(s0,{width:420,depth:32,ms:1300,more:2,prot:c}).win; if (w && w.ou) swap = {w,c}; }));
+  const go = () => { if (!alive() || SEQ.win!==w0) return; const t0 = performance.now(); while (js.length && performance.now()-t0<30) js.shift()(); if (js.length) { setTimeout(go,0); return; } if (swap) { SEQ.win = swap.w; SEQ.pick = SEQ.raw = swap.w.s; SEQ.ex = SHCSIM.explain(swap.w.s); SEQ.pOn = swap.c; SEQ.ns = undefined; if (!BRK) seqRender(); } tests(); };
+  const tests = () => {
+    const W = SEQ.win, ex = SEQ.ex; if (!ex) return; const out = {n:0, bad:[], safe:0, kill:[], keep:0}, q = [];
+    ex.steps.forEach((x,i) => q.push(() => { const b = brkStates("s",i), sp = b && brkSpell(b); if (!sp) return; out.n++; const has = c => b.P.f.some(p=>p.c===c);
+      if (has("Dosan the Falling Leaf") || sp==="Allosaurus Shepherd" || (has("Allosaurus Shepherd") && (sp===SHC || SHCSIM.green(sp)))) { out.safe++; return; }
+      if (!won(brkCounter(b))) out.bad.push([i+1,sp]); }));
+    const lp = brkStates("s","loop"); if (lp) { const T = lp.t; [...new Set(lp.C.f.filter(p=>SHCSIM.isC(p.c)&&p.c!==SHCSIM.TOK).map(p=>p.c))].filter(c => c===SHC || T.includes(brkShort(c).split(" ")[0])).slice(0,5).forEach(c => q.push(() => { out.keep++; if (!won(brkTake(lp.C,[c],"grave").s)) out.kill.push(c); })); }
+    const run2 = () => { if (!alive() || SEQ.win!==W) return; const t0 = performance.now(); while (q.length && performance.now()-t0<30) { try { q.shift()(); } catch(e) { out.err = String(e); } } if (q.length) { setTimeout(run2,0); return; }
+      const f = ex.s; out.dos = f.f.some(p=>p.c==="Dosan the Falling Leaf"); out.veil = f.h.includes("Veil of Summer") ? (f.g>0 || f.f.some(p=>!p.t && SHCSIM.isL(p.c)) ? 1 : 2) : 0; SEQ.res = out.err ? null : out; if (out.err) console.error('robust', out.err); if (!BRK) seqRender(); };
+    setTimeout(run2,0); };
+  setTimeout(go,120);
+}
+function resNote(q){
+  const r = q.res, l = []; if (q.pOn) l.push(`Parto con <b>${esc(q.pOn.split(",")[0])}</b>: la línea gana igual y ${q.pOn===PROT1[0]?"tus hechizos verdes ya no se pueden contrarrestar":"nadie más puede lanzar hechizos en tu turno"}.`);
+  if (r) { const nm = r.bad.map(([i,c])=>`paso ${i} (${esc(brkShort(c))})`);
+    if (r.n) l.push(!r.bad.length ? `<b>Aguanta un counter</b> en cualquiera de sus ${r.n===1?"hechizos":r.n+" hechizos"}${r.safe===r.n?": no te pueden responder con uno":": si te frenan uno, igual ganas este turno"}.` : `<b>Punto débil ante un counter:</b> ${nm.join(", ")}. ${r.n-r.bad.length?`Los demás hechizos los aguantas. `:""}Si tienes protección, guárdala para ${r.bad.length>1?"esos pasos":"ese paso"}.`);
+    if (r.keep && r.dos) l.push("Con Dosan en mesa tampoco pueden lanzar removal en tu turno: cuídate solo de habilidades.");
+    else if (r.keep) l.push(r.kill.length ? `<b>Ante un removal en el loop:</b> te corta el turno si cae sobre ${esc(r.kill.map(brkShort).join(", "))}${r.kill.length<r.keep?"; con las otras piezas te recuperas":""}.` : "<b>Aguanta un removal</b> sobre cualquier pieza del loop.");
+    if (r.veil) l.push(r.veil===1 ? "Te queda maná para Veil of Summer: úsala en respuesta al primer counter azul o negro." : "Ojo: esta línea no te deja maná para Veil of Summer."); }
+  return l.length ? `<p class="xtra">${l.join(" ")}</p>` : "";
+}
 // Busca una línea que gane igual sin buscar en la biblioteca
 function agentAlt(run, s0, hate){
   if (hate.agent || !SEQ || !SEQ.win || !maybeBlack() || !/<b>Ojo/.test(agentNote(SEQ))) return;
@@ -7064,7 +7105,7 @@ function seqRender(pending){
   const li = ex ? stp.map((x,i)=>brkLi(stepLi(x), bk, "s", i, x.t)).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
   const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + rhysNote(q) + oneNote(q) + ansNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + resNote(q) + rhysNote(q) + oneNote(q) + ansNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
@@ -7090,13 +7131,14 @@ function seqRender(pending){
   box.innerHTML = nowHTML() + h; brkBind(box); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
   const l = $("#seq-land"); if (l) l.addEventListener("change", e => { S.landed = e.target.checked; update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", () => seqApply());
-  { const g = $("#ns-go"); if (g) g.addEventListener("click", () => { const w = SEQ.ns; SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.nsOn = 1; SEQ.ex = SHCSIM.explain(w.s); seqRender(); }); }
+  { const g = $("#ns-go"); if (g) g.addEventListener("click", () => { const w = SEQ.ns; SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.nsOn = 1; SEQ.res = null; SEQ.pOn = null; SEQ.ex = SHCSIM.explain(w.s); seqRender(); }); }
   const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; TRN().inf = 0; renderMana(); renderManaSum(); update(); });
   box.querySelectorAll(".sopt").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; seqSet(SEQ.opts[+k]); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${n+1} pasos`; }
   if (!pending && !BRK) repPlan();
 }
 function seqApply(L, brk){
+  if (S.prac && !brk && SEQ && SEQ.win) { pracAdd("win"); pracSay(`<b>✓ Ganas en el turno ${S.round}.</b> Repasa el orden y el remate, y reparte otra mano.`); }
   if (!SEQ || !SEQ.pick) return; BRK = null; if (!brk) Z().pb = null; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = blkBack(s.f.filter(p=>p.c!==SHCSIM.TOK));
   if (s.hx && SEQ.hate && SEQ.hate.cutk) { const o = S.opps.find(o=>o.alive&&(o.tags||[]).some(k=>norm(k)===SEQ.hate.cutk)); if (o) { o.tags.splice(o.tags.findIndex(k=>norm(k)===SEQ.hate.cutk),1); renderOpps(); } } // el plan ya sacó el obstáculo
   z.hand = s.h.map(frontOf); z.field = f.map(p=>p.c); z.grave = s.gy.map(frontOf); z.stolen = (s.st||[]).map(frontOf); z.exile = notStolen(s.ex.map(frontOf), z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
@@ -7706,7 +7748,7 @@ function simMull(cards, seat, n, id){
   if (S.round > 1) { el.innerHTML = ""; return; }
   const k = d+cards.slice().sort().join("|")+"#"+seat+"#"+n, run = ++simRun;
   const show = (o, fin) => { const el = document.getElementById(id); if (!el) return; const v = simVerdict(d,o,n), L = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[v.v];
-    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p class="mwhy">${esc(v.why)}</p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}${d==="shangchi"?`<div class="nada">${oddsBars([["Sin nada en T4",v.nada,o.n]])}</div>`:""}<p class="small mcmp">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (id==="mm-sim") { $("#mm-keep").classList.toggle("primary", v.v!=="mull"); $("#mm-next").classList.toggle("primary", v.v==="mull"); } if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
+    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p class="mwhy">${esc(v.why)}</p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}${d==="shangchi"?`<div class="nada">${oddsBars([["Sin nada en T4",v.nada,o.n]])}</div>`:""}<p class="small mcmp">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (id==="mm-sim") { lastMM = {h:cards.slice().sort().join(), v, fin}; $("#mm-keep").classList.toggle("primary", v.v!=="mull"); $("#mm-next").classList.toggle("primary", v.v==="mull"); } if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
   if (simCache[k]) { show(simCache[k], true); if (!mmTouch && simCache[k].bot && Z().hand.length===7) { mmPick = simCache[k].bot.slice(); renderMullBottom(); mullBtns(); } return; }
   // qué mandar al fondo: compara todas las combinaciones con las mismas partidas y descarta las peores por etapas
   const drops = Math.max(0, cards.length - simWant(n)), N = 300; let left = drops, h = cards.slice(), o = simNew(), al = null, stage = 0;
@@ -7726,6 +7768,43 @@ function simMull(cards, seat, n, id){
 // Dos momentos: decidir la mano y jugar
 const canType = () => matchMedia("(hover:hover)").matches;
 const phase = () => S.kept || S.round>1 || Z().field.length ? "game" : "mull";
+// ---- Entrenamiento: el Grimorio reparte, tú decides antes de ver la respuesta ----
+const PRAC_KEY = "grimorio-entrenar";
+const pracAll = () => { try { return JSON.parse(localStorage.getItem(PRAC_KEY)||"{}"); } catch(e) { return {}; } };
+function pracAdd(k){ const a = pracAll(), d = a[S.deck] = a[S.deck]||{}; d[k] = (d[k]||0)+1; try { localStorage.setItem(PRAC_KEY, JSON.stringify(a)); } catch(e) {} }
+let lastMM = null;
+const PEV = {shangchi:["high noon","cursed totem","opposition agent","torpor orb","null rod","rhystic","grafdigger","damping sphere"], kenrith:["high noon","grafdigger","rest in peace","opposition agent","drannith","rhystic","null rod","torpor orb"], nickdack:["high noon","grafdigger","rest in peace","opposition agent","drannith","rhystic","null rod","torpor orb"]};
+function pracLib(){ // biblioteca real: la lista menos todo lo que ya viste
+  const z = Z(), seen = {}; ZONES.forEach(zn=>(z[zn]||[]).forEach(c=>{ const k = S.deck==="shangchi"?frontOf(c):c; seen[k]=(seen[k]||0)+1; })); (z.stolen||[]).forEach(c=>{ seen[c]=(seen[c]||0)+1; });
+  const l = []; (S.deck==="shangchi"?SHCSIM.DECK():deckCards(S.deck)).filter(c=>c!==D().commander).forEach(c=>{ if (seen[c]) seen[c]--; else l.push(c); }); return l; }
+function pracDraw(n){ const got = []; for (let i=0;i<n;i++) { const z = Z(); let c; if (z.top.length) c = z.top.shift(); else { const l = pracLib(); if (!l.length) break; c = l[Math.floor(Math.random()*l.length)]; } z.hand.push(c); got.push(c); } return got; }
+const pracSay = t => { S.prac.msg = t; };
+function pracDeal(keep){
+  const deck = S.deck, int = $("#prac-int").checked; if (!keep) { S = blank(); S.deck = deck; S.seat = 1+Math.floor(Math.random()*4); S.active = 1; loadAll(); resetMull(); }
+  S.prac = {see:0, int, msg:""}; $("#p-setup").open = false; Z().hand = []; pracDraw(7); lastMM = null; pracSay(`Eres Seat ${S.seat}. ¿Te quedas con esta mano?`); renderCards(); update(); window.scrollTo(0,0);
+}
+// Compara tu decisión con el veredicto calculado
+function pracJudge(kept){
+  const h = Z().hand.slice(), n = +$("#mm-n").value; if (!lastMM || lastMM.h!==h.slice().sort().join() || !lastMM.fin) return `${kept?"Te quedaste":"Hiciste mulligan"} antes de que terminara el cálculo: esta no cuenta.`;
+  const v = lastMM.v, tie = v.v==="borderline", ok = tie || (kept ? v.v==="keep" : v.v==="mull"); pracAdd("mm"); if (ok) pracAdd("mmok");
+  return `<b>${tie?"Mano límite: las dos sirven.":ok?"✓ Coincides con el Grimorio.":`✗ El Grimorio ${v.v==="keep"?"se quedaba":"hacía mulligan"}.`}</b> ${esc(h.map(c=>c.split(",")[0]).join(", "))}. ${esc(v.why)}`;
+}
+function pracTurn(){ // hasta tu próximo turno: algo pasa en la mesa y robas
+  const p = S.prac, z = Z(); let ev = "";
+  if (p.int && S.round>1 && Math.random()<.45) {
+    const pool = PEV[S.deck]||PEV.shangchi, on = hateOn(), l = pool.filter(k=>!on.some(t=>t.includes(k)) && D().hate.some(h=>h[0]===k||h[0].includes(k)));
+    const cre = z.field.filter(c=>S.deck==="shangchi" ? SHCSIM.isC(c)&&!SHCSIM.isL(c) : DTYPE(c)==="c"||c===D().commander);
+    if (cre.length && (Math.random()<.5 || on.length>=2 || !l.length)) { const c = cre[Math.floor(Math.random()*cre.length)], cm = c===D().commander; if (cm) { z.field.splice(z.field.indexOf(c),1); S.tax = S.tax||{}; S.tax[S.deck] = (S.tax[S.deck]||0)+1; } else moveCard(c,"grave","field"); ev = `Un rival destruyó <b>${esc(c.split(",")[0])}</b>${cm?" (vuelve a la zona de mando, cuesta {2} más)":""}. `; }
+    else if (l.length) { const k = l[Math.floor(Math.random()*l.length)], key = D().hate.find(h=>h[0]===k||h[0].includes(k))[0], a = S.opps.map((o,i)=>i).filter(i=>S.opps[i].alive), i = a[Math.floor(Math.random()*a.length)]; S.opps[i].tags = (S.opps[i].tags||[]).concat(key); ev = `Un rival bajó <b>${esc(hateLabel(D(),key))}</b>. `; }
+  }
+  const g = pracDraw(1); p.see = 0; pracSay(`${ev}Turno ${S.round}: robaste <b>${esc(g.join(", "))}</b>.`); renderOpps();
+}
+function renderPrac(){
+  const p = S.prac, v = $("#view-mesa"); $("#prac").hidden = !p; v.dataset.prac = !p ? "" : phase()==="mull" ? "mull" : S.active!==S.seat ? "wait" : p.see ? "see" : "hide"; if (!p) return;
+  const a = pracAll()[S.deck]||{}; $("#prac-sc").textContent = [a.mm?`Mulligans ${a.mmok||0} de ${a.mm}`:"", a.ln?`Líneas ${a.lnok||0} de ${a.ln}`:"", a.win?`Victorias ${a.win}`:""].filter(Boolean).join(" · ");
+  $("#prac-msg").innerHTML = p.msg ? `<p>${sym(p.msg)}</p>` : ""; $("#prac-ask").hidden = !(p.see===1); $("#btn-next").innerHTML = "Mi próximo turno →";
+}
+const sym = t => t.replace(/\{2\}/g,"2");
 let lastPh = "";
 { const p = $("#p-pal"); try { p.open = localStorage.getItem("grimorio-lista") !== "0"; } catch(e) { p.open = true; } p.addEventListener("toggle", () => { try { localStorage.setItem("grimorio-lista", p.open?"1":"0"); } catch(e) {} }); }
 function renderPhase(){
@@ -7735,7 +7814,7 @@ function renderPhase(){
   if (lastPh !== ph+S.deck) { lastPh = ph+S.deck; $("#p-rivales").open = ph==="mull"; $("#p-notes").open = !sd; if (ph==="mull") selZone = "hand"; }
 }
 function update(){
-  save(); renderPhase(); renderHate();
+  save(); renderPhase(); renderPrac(); renderHate();
   const {lines, flags} = evaluate();
   const lineHTML = l => {
     const cls = l.n===0 ? "ready" : (l.n===1 ? "one" : "far");
@@ -8531,8 +8610,16 @@ function renderMesaMull(){
 }
 function mullBtns(){ const n = +$("#mm-n").value, b = mmBottom(n), h = Z().hand.length, k = $("#mm-keep"), m = $("#mm-next");
   k.disabled = !h || (b>0 && h===7 && (!mmPick || mmPick.length!==b)); k.innerHTML = `${b && h===7 ? `Me quedo y mando ${b} al fondo` : "Me quedo con esta mano"} <kbd>K</kbd>`; m.hidden = n>=4; m.innerHTML = `Mulligan${n<4?` a ${7-mmBottom(n+1)}`:""} <kbd>M</kbd>`; }
-$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) Z().hand = lessCards(hand,mmPick); mmPick = null; mmTouch = false; S.kept = 1; save(); renderCards(); update(); window.scrollTo(0,0); });
-$("#mm-next").addEventListener("click", () => { const n = +$("#mm-n").value; if (n>=4) return; $("#mm-n").value = String(n+1); Z().hand = []; mmPick = null; mmTouch = false; selZone = "hand"; save(); renderMullSeg(); renderCards(); update(); if (canType()) { drawKey = true; $("#pick-q").focus(); } });
+$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const pj = S.prac ? pracJudge(true) : ""; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) Z().hand = lessCards(hand,mmPick); mmPick = null; mmTouch = false; S.kept = 1; if (S.prac) { S.prac.msg = pj; const mt = S.seat; while (S.active!==mt) S.active++; S.prac.see = 0; const g = pracDraw(1); S.prac.msg += `<br>Tu turno 1: robaste <b>${esc(g.join(", "))}</b>.`; syncGamebar(); renderSeatline(); } save(); renderCards(); update(); window.scrollTo(0,0); });
+$("#mm-next").addEventListener("click", () => { const n = +$("#mm-n").value; if (n>=4) return; const pj = S.prac ? pracJudge(false) : ""; $("#mm-n").value = String(n+1); Z().hand = []; if (S.prac) { pracDraw(7); S.prac.msg = pj; } mmPick = null; mmTouch = false; selZone = "hand"; save(); renderMullSeg(); renderCards(); update(); if (canType() && !S.prac) { drawKey = true; $("#pick-q").focus(); } });
+$("#prac-go").addEventListener("click", () => { if (!S.prac && (Z().hand.length||Z().field.length) && !confirmPrac()) return; pracDeal(); });
+// Tu partida anotada se guarda y vuelve al salir del entrenamiento
+function confirmPrac(){ try { localStorage.setItem("grimorio-antes", JSON.stringify(S)); } catch(e) {} return true; }
+$("#prac-new").addEventListener("click", () => pracDeal());
+$("#prac-end").addEventListener("click", () => { let b = null; try { b = JSON.parse(localStorage.getItem("grimorio-antes")||"null"); localStorage.removeItem("grimorio-antes"); } catch(e) {} const deck = S.deck; S = b || blank(); if (!b) S.deck = deck; delete S.prac; loadAll(); if (!b) resetMull(); $("#p-setup").open = false; $("#btn-next").textContent = "Pasar turno →"; update(); });
+$("#prac-int").addEventListener("change", e => { if (S.prac) S.prac.int = e.target.checked; });
+$("#prac-see").addEventListener("click", () => { if (S.prac) { S.prac.see = 1; update(); } });
+$("#prac-ask").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b || !S.prac) return; pracAdd("ln"); if (b.dataset.pa==="1") pracAdd("lnok"); S.prac.see = 2; update(); });
 $("#btn-remull").addEventListener("click", () => { S.kept = 0; update(); $("#p-setup").open = false; });
 ["mm-n","mm-free"].forEach(id => $("#"+id).addEventListener("change", renderMesaMull));
 $("#mm-ai").addEventListener("click", async () => {
