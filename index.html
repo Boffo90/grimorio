@@ -6061,7 +6061,10 @@ const SHCSIM = (() => {
   const val = c => c[0]==="∅" ? .3 : c === "Forest" ? 1 : VAL[c] ?? (isL(c) ? 1.2 : D(c)[0] === "c" ? 3 : 5);
   const PW = {[SHC]:2,[CD]:2,[EA]:2,[FS]:2,[DU]:2,[BC]:2,[ASH]:4,[SAB]:4,[YI]:2,[SP]:2,[SK]:2,[ELA]:3,[BEL]:6,[MO]:3,[SKP]:2,"Yeva, Nature's Herald":4,[EW]:2,"Regal Force":5,[WC]:2,"Shaman of Forgotten Ways":2,"Dosan the Falling Leaf":2,"Chancellor of the Tangle":6,[MYC]:3,[MV]:2,"Disciple of Freyalise":3};
   const GP = "Generous Patron", RF = "Regal Force", DIS = "Disciple of Freyalise", OUT = "Once Upon a Time", LIB = "Sylvan Library", REC = "Elvish Reclaimer", HALF = "Delighted Halfling", GLEG = [YI,ASH,ELA,"Dosan the Falling Leaf","Yeva, Nature's Herald"];
-  let H = {}, nodes = 0, PID = 0;
+  let H = {}, H0 = {}, nodes = 0, PID = 0;
+  // H.off: cómo queda la mesa si destruyes el obstáculo H.cut (s.hx = ya lo destruiste en esta línea)
+  const sw = s => { H = s.hx && H0.off ? H0.off : H0; };
+  const CHO = "Chomping Changeling", BOS = "Boseiju, Who Endures", ACH = "Archdruid's Charm", canCut = s => H0.off && !s.hx;
 
   const clone = s => ({...s, h:s.h.slice(), f:s.f.slice(), gy:s.gy.slice(), ex:s.ex.slice()});
   const has = (s,c) => { for (const p of s.f) if (p.c===c) return p; return null; };
@@ -6151,12 +6154,12 @@ const SHCSIM = (() => {
   // Delighted Halfling: su maná puede ser verde si es para un legendario
   const payLeg = (x, G, gen) => { if (x.hf && x.g+x.cr<G && x.c>0) { x.c--; x.hf = 0; if (x.ev) x.ev.push({k:"pay", n:[0,1,0,0]}); G--; } return pay(x,G,gen,"cre"); };
   const total = (s,kind) => s.g + s.c + (kind==="cre"?s.cr:0) + (kind==="abi"?s.r:0);
-  const enter = (s,c,x={}) => { s.f.push({c, id:++PID, t:H.blind&&isC(c)?1:0, s:1, u:0, v:0, ...x}); if (c===BC && !H.torpor && s.f.some(p=>!p.e && (isL(p.c)||p.l))) s.etb = (s.etb||[]).concat(BC); if (c===HB && !H.torpor && !H.agent) s.etb = (s.etb||[]).concat(HB); if (!H.torpor) { if (c===GP) s.dr = (s.dr||0)+2; else if (c===RF) s.dr = (s.dr||0)+s.f.filter(p=>isC(p.c)&&(p.c===TOK||green(p.c))).length; else if (c===DIS) s.etb = (s.etb||[]).concat(DIS); } };
+  const enter = (s,c,x={}) => { if (c===CHO && canCut(s) && !H.torpor) s.hx = 1; s.f.push({c, id:++PID, t:H.blind&&isC(c)?1:0, s:1, u:0, v:0, ...x}); if (c===BC && !H.torpor && s.f.some(p=>!p.e && (isL(p.c)||p.l))) s.etb = (s.etb||[]).concat(BC); if (c===HB && !H.torpor && !H.agent) s.etb = (s.etb||[]).concat(HB); if (!H.torpor) { if (c===GP) s.dr = (s.dr||0)+2; else if (c===RF) s.dr = (s.dr||0)+s.f.filter(p=>isC(p.c)&&(p.c===TOK||green(p.c))).length; else if (c===DIS) s.etb = (s.etb||[]).concat(DIS); } };
   // Entra sin lanzarse (tutor al campo): deja pendiente su habilidad de entrada
   const put = (s,c) => { enter(s,c); if (!H.torpor && [SP,BEL,EW].includes(c)) s.etb = (s.etb||[]).concat(c); };
   const rmH = (s,c) => { const i = s.h.indexOf(c); if (i<0) return false; s.h.splice(i,1); return true; };
-  const worst = (s, pred, not) => { let b=null, bv=99; for (const c of s.h) if (c!==not && pred(c)) { let v = val(c); if (cnt(s.h,c)>1) v -= .5; if (isL(c) && c!==CR && !s.land && s.h.filter(isL).length===1) v += 4; if (v<bv) { bv=v; b=c; } } return b; };
-  const targets = (s,pred) => H.agent ? [] : K.filter(c => inLib(s,c) && pred(c));
+  const isAns = (s,c) => !!(H0.ans && !s.hx && H0.ans.includes(c)), worst = (s, pred, not) => { const nA = H0.ans ? s.h.filter(c=>isAns(s,c)).length : 0; let b=null, bv=99; for (const c of s.h) if (c!==not && pred(c)) { let v = val(c); if (nA && isAns(s,c)) v += nA>1 ? 2 : 20; /* la única respuesta al obstáculo se descarta al final */ if (cnt(s.h,c)>1) v -= .5; if (isL(c) && c!==CR && !s.land && s.h.filter(isL).length===1) v += 4; if (v<bv) { bv=v; b=c; } } return b; };
+  const targets = (s,pred) => { if (H.agent) return []; const l = K.filter(c => inLib(s,c) && pred(c)); if (canCut(s) && !H.torpor && !K.includes(CHO) && inLib(s,CHO) && pred(CHO)) l.unshift(CHO); return l; };
   const bf = () => !H.nobf;
   const okN_ = s => !(H.rol && s.sp) && !(H.ds && (s.sp||0)>(s.cs||0)); // ¿puedes lanzar un hechizo que no sea criatura?
   // Elfos que puede buscar Elvish Harbinger, los mejores primero
@@ -6165,7 +6168,7 @@ const SHCSIM = (() => {
   // Para Yisan sirve cualquier criatura del verso, no solo las piezas de siempre
   let ALLC = null;
   const yTargets = (s,v) => { if (H.agent) return []; ALLC = ALLC || [...new Set(DECK())].filter(c=>D(c)[0]==="c"&&!K.includes(c)&&c!=="Elvish Spirit Guide"); const r = targets(s,y=>y!==DA&&D(y)[1]===v); let el = 0;
-    for (const c of ALLC) if (D(c)[1]===v && inLib(s,c)) { if (["Llanowar Elves","Elvish Mystic","Fyndhorn Elves"].includes(c) && el++) continue; r.push(c); } return r; };
+    for (const c of ALLC) if (D(c)[1]===v && inLib(s,c) && !r.includes(c)) { if (["Llanowar Elves","Elvish Mystic","Fyndhorn Elves"].includes(c) && el++) continue; r.push(c); } return r; };
   // ¿Se puede hacer en el turno de un rival?
   const YEVA = "Yeva, Nature's Herald";
   const instOk = (s,t) => { if (!t) return true; if (/^(Baja |Sube de nivel|Magus of the Order |Eladamri |Chrome Mox|Green Sun|Natural Order|Eldritch|Nature's Rhythm|Invasion|Finale|Celestial|Sylvan Scrying)/.test(t)) return false;
@@ -6176,7 +6179,7 @@ const SHCSIM = (() => {
 
   // ¿Este estado ya tiene maná infinito? Devuelve {id,t} con cómo arrancarlo
   // Con Rhystic Study rival, primero los infinitos que no lanzan hechizos
-  function infinite(s){ return (H.rhys && infinite_(s,1)) || infinite_(s,0); }
+  function infinite(s){ sw(s); return (H.rhys && infinite_(s,1)) || infinite_(s,0); }
   function infinite_(s, nocast){
     if (H.totem || !has(s,SHC)) return null;
     const b = bon(s), any = total(s,"abi");
@@ -6214,7 +6217,7 @@ const SHCSIM = (() => {
     return null;
   }
   // Remate con Yisan sin límite (A: quién lo activa y sus versos): mira mesa, mano, biblioteca y cementerio, y reparte los versos que quedan
-  function finish(s, A){
+  function finish(s, A){ sw(s);
     const UT = "Ulvenwald Tracker", SF = "Shaman of Forgotten Ways", GRN = [UT,SF,EW,DU];
     const slot = (used,k) => { const a = A.filter(a=>a.v<k && !used.includes(a.n+k)).sort((x,y)=>y.v-x.v)[0]; return a && {a,k}; };
     // formas de traer c: [pasos, versos usados]
@@ -6247,7 +6250,7 @@ const SHCSIM = (() => {
     return `Duskwatch Recruiter ({2}{G}) sin límite: encuentra todas tus criaturas${L.length?`, incluidas ${L.map(sh).join(", ")}`:""}.${G.length?` ${G.map(sh).join(" y ")} está${G.length>1?"n":""} en tu cementerio: recupéral${G.length>1?"os":"o"} con Eternal Witness${G.length>1?" y Temur Sabertooth, que la devuelve para usarla otra vez":""}.`:""}`;
   }
   // Remate disponible con maná infinito
-  function outlet(s, inf){
+  function outlet(s, inf){ sw(s);
     const inH = c => s.h.includes(c), cr1 = s.h.some(c=>D(c)[0]==="c");
     if (inH(FIN) && !H.nobf && okN_(s)) return "Finale of Devastation con X ≥ 10: tu mesa gana +X/+X y prisa. Ataca.";
     if (inf.id==="1" && has(s,YI) && !H.nobf && !H.agent) { const t = finish(s,[{n:"Marvin",v:has(s,MV).v||0}]); if (t) return "Marvin copia a Yisan (los versos se cuentan en Marvin) y Pili-Pala lo endereza. "+t; }
@@ -6267,7 +6270,7 @@ const SHCSIM = (() => {
     // Marvin + Pili-Pala no se gastan: con Formidable Speaker o Seeker, Marvin además endereza toda tu mesa
     if (inf.id==="1") { const all = has(s0,SP)||has(s0,SK); x0.f = x0.f.map(p=>({...p, t:all||p.c===MV?0:p.t})); }
     for (let d=0; d<7 && beam.length; d++) { const next = [];
-      for (const s of beam) for (const x of expand(s)) { x.g = 60; const k = x.h.slice().sort().join()+"|"+x.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")).sort().join()+(x.land?1:0)+(x.etb&&x.etb.length?"!":"")+(okN_(x)?"":"%"); if (seen.has(k)) continue; seen.add(k);
+      for (const s of beam) for (const x of expand(s)) { x.g = 60; const k = x.h.slice().sort().join()+"|"+x.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")).sort().join()+(x.land?1:0)+(x.etb&&x.etb.length?"!":"")+(sw(x),okN_(x)?"":"%")+(x.hx?"X":""); if (seen.has(k)) continue; seen.add(k);
         const ok = inf.id==="1" && has(x,MV) && has(x,PP), ou = !(x.etb&&x.etb.length) && outlet(x, ok?inf:{id:"x"}); if (ou) return `${steps(x).filter(t=>!/^Gira /.test(t)).join(". ")}. ${ou}`; x.sc = val2(x); next.push(x); }
       next.sort((a,b)=>b.sc-a.sc); beam = next.slice(0,40); }
     return null;
@@ -6283,7 +6286,7 @@ const SHCSIM = (() => {
     return m;
   }
   const WT0 = {b1:1.278,b2:0.4,m:0.75,cap:11.412,t:1.703,sh:5,cr:0.462,h:0.107,cp:0.836,ms:0.3,ht:1.155,dr:1.2,dg:.35,lb:1.5}; let WT = WT0;
-  function score(s, nextTurn){
+  function score(s, nextTurn){ sw(s);
     const M = potential(s, nextTurn), shg = has(s,SHC);
     let best=0, second=0, yok=null;
     const top = s.top && has(s,ELA) ? s.top : null;
@@ -6298,13 +6301,14 @@ const SHCSIM = (() => {
       if (v>best) { second=best; best=v; } else if (v>second) second=v;
     }
     let t=0; for (const c of TUT) { if (s.h.includes(c)) t += 1.1*WT.ht; const p = has(s,c); if (p) t += (c===SP? .4 : (nextTurn||!p.t) ? 2.2 : 1.2); }
-    return best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + (s.dr||0)*WT.dr + (s.dg||[]).reduce((a,n)=>a+n,0)*WT.dg + s.h.length*WT.h + (has(s,LIB)?WT.lb:0) - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
+    const an = H0.ans && !s.hx ? s.h.some(c=>isAns(s,c)) : 0, hv = (H0.cw||0) * (s.hx ? 1 : an ? .5 : 0) + (an && !H0.off ? 1.5 : 0); // sacar el obstáculo vale; guardar la respuesta también
+    return hv + best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + (s.dr||0)*WT.dr + (s.dg||[]).reduce((a,n)=>a+n,0)*WT.dg + s.h.length*WT.h + (has(s,LIB)?WT.lb:0) - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
   }
-  const key = s => s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.dr?"d"+s.dr:"") + (s.dg?"g"+s.dg.join("."):"") + (s.hf?"h":"") + (H.rol&&s.sp?"%":"") + (H.ds&&!okN_(s)?"#":"") + (s.st&&s.st.length?"$"+s.st.length:"") + (s.tp?"~":"") + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
+  const key = s => (sw(s), s.hx?"X":"") + s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.dr?"d"+s.dr:"") + (s.dg?"g"+s.dg.join("."):"") + (s.hf?"h":"") + (H.rol&&s.sp?"%":"") + (H.ds&&!okN_(s)?"#":"") + (s.st&&s.st.length?"$"+s.st.length:"") + (s.tp?"~":"") + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
 
-  function expand(s){
+  function expand(s){ sw(s);
     const res = [];
-    const go = (text, fn) => { const x = clone(s); x.log = s.log; x.par = s; x.ev = []; x.at = null; if (fn(x) === false) return; if (text) { x.at = typeof text==="function"?text(x):text; x.log = {p:x.log, t:x.at}; x.n++; } x.evN = x.ev.length; norm_(x); nodes++; res.push(x); };
+    const go = (text, fn) => { const x = clone(s); x.log = s.log; x.par = s; x.ev = []; x.at = null; if (fn(x) === false) return; if (text) { x.at = typeof text==="function"?text(x):text; if (x.hx && !s.hx && !has(s,CHO) && has(x,CHO)) x.at += x.at==="Lanza Chomping Changeling" ? `: destruye ${H0.cut}` : `; Chomping Changeling destruye ${H0.cut}`; x.log = {p:x.log, t:x.at}; x.n++; } x.evN = x.ev.length; sw(x); norm_(x); sw(s); nodes++; res.push(x); };
     if (s.etb && s.etb.length) {
       const c = s.etb[0], pop = x => { x.etb = s.etb.slice(1); }, nm = `${sh(c)} entra`;
       if (c===BC) { const seen = new Set(), rk = p => (p.c===CR?0:p.c==="Hickory Woodlot"&&p.v===1?1:!p.t&&out(s,p)?2:FETCH.includes(p.c)?3:4);
@@ -6401,6 +6405,10 @@ const SHCSIM = (() => {
       for (const X of [1,2,3,4,5]) if (X<=M) { const l = targets(s,y=>y!==DA&&D(y)[1]<=X).sort((a,b)=>val(b)-val(a)).slice(0,4); if (l.length<4 || !l.some(y=>D(y)[1]===X)) continue; const q = l.slice(2);
         go(`Ecological Appreciation X=${X}: pide ${l.map(sh).join(", ")}; cuento con que el rival te deje ${q.map(sh).join(" y ")}`, x => { rmH(x,"Ecological Appreciation"); if (!pay(x,1,2+X+nc,"")) return false; x.sp++; x.ex.push("Ecological Appreciation"); x.eco = 1; q.forEach(t=>put(x,t)); }); } }
     if (okN && s.h.includes(OUT)) { const free = s.g1 && !s.sp; go(`Once Upon a Time${free?" gratis":""}: mira cinco y toma una criatura o tierra`, x => { rmH(x,OUT); if (!free && !pay(x,1,1+nc,"")) return false; x.sp++; x.gy.push(OUT); x.dg = (x.dg||[]).concat(5); }); }
+    if (canCut(s)) { // respuestas que sacan el obstáculo
+      if (s.h.includes(BOS)) { const red = s.f.some(p=>p.c===SHC||GLEG.includes(p.c)) ? 1 : 0; go(`Boseiju, Who Endures (canalizar): destruye ${H0.cut}`, x => { if (!pay(x,1,1-red,"")) return false; rmH(x,BOS); x.gy.push(BOS); x.hx = 1; }); }
+      if (okN && s.h.includes(ACH)) go(`Archdruid's Charm: exilia ${H0.cut}`, x => { if (!pay(x,3,nc,"")) return false; rmH(x,ACH); x.gy.push(ACH); x.sp++; x.hx = 1; });
+    }
     if (H.totem) return res;
     // habilidades
     const mv = has(s,MV), mvOk = mv && !off(s,mv);
@@ -6512,7 +6520,7 @@ const SHCSIM = (() => {
   function play(s, o, rnd){ let r = turn(s,o); for (let i=0;i<3 && !r.win && (r.ends[0].s.dr||r.ends[0].s.dg);i++) r = turn(looks(r.ends[0].s,rnd),o); return r; }
   // Juega una mano inicial en solitario; devuelve turno del maná infinito (o 9) y turno de Shang-Chi
   function goldfish(hand, seat, o={}){
-    H = o.hate || {}; const rnd = o.rnd||Math.random; let s = blank(); s.h = hand.slice(); let sc = 9;
+    H0 = H = o.hate || {}; const rnd = o.rnd||Math.random; let s = blank(); s.h = hand.slice(); let sc = 9;
     if (seat>1 && s.h.includes("Gemstone Caverns")) { rmH(s,"Gemstone Caverns"); const w = worst(s,()=>true); if (w) { rmH(s,w); s.ex.push(w); } s.f.push({c:"Gemstone Caverns",t:0,s:0,u:0,v:1}); }
     if (s.h.includes(LA)) { rmH(s,LA); s.f.push({c:LA,t:0,s:0,u:0,v:0}); }
     const ch = s.h.includes("Chancellor of the Tangle"), T = o.turns||4; let first = 1;
@@ -6659,7 +6667,7 @@ const SHCSIM = (() => {
   }
   // Problema de práctica: juega en solitario hasta un turno ganable con tutores
   function puzzle(o={}){
-    H = {}; const rnd = Math.random, F = o.focus||null; let d = shuf(DECK(),rnd);
+    H0 = H = {}; const rnd = Math.random, F = o.focus||null; let d = shuf(DECK(),rnd);
     if (F) { d.splice(d.indexOf(F),1); d.unshift(F); }
     let s = blank(); s.h = d.slice(0,7);
     for (let t=1;t<=5;t++) {
@@ -6684,14 +6692,30 @@ const SHCSIM = (() => {
     else if (how==="best") { const p = cs.filter(p=>p.c!==SHC&&p.c!==TOK).sort((a,b)=>val(b.c)-val(a.c))[0]; if (!p) return null; nm = sh(p.c); die(p); }
     else { if (!cs.length) return null; cs.forEach(die); x.f = x.f.map(p=>p.e?{...p,e:0,t:1}:p); }
     x.log = null; x.n = 0; return {s:x, nm}; }
-  return {yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, setHate:h=>{H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
+  return {yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, setHate:h=>{H0=H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
 })();
 
 /* ---- Secuencia del turno y mulligan simulados (Shang-Chi) ---- */
 const ONE_K = ["high noon","rule of law","archon of emeria","eidolon of rhetoric","arcane laboratory","ethersworn canonist"]; // un hechizo por turno
 let SEQ = null, seqTimer = null, seqRun = 0, seqKey = "";
+// Obstáculos que puedes destruir (artefactos y encantamientos), los que más molestan primero: [marca, peso]
+const CUTS = [["cursed totem",7],["high noon",4],["rule of law",4],["eidolon of rhetoric",4],["arcane laboratory",4],["ethersworn canonist",4],["damping sphere",3],["torpor orb",3],["null rod",3],["stony silence",3],["grafdigger",3],["weathered runestone",3],["blind obedience",3],["authority of the consuls",3],["deafening silence",2],["soulless jailer",1.5],["rhystic",1.5]];
+const HATE_CRE = ["linvala","collector ouphe","containment priest","hushbringer","hushwing","archon of emeria","eidolon of rhetoric","ethersworn canonist","soulless jailer","drannith","opposition agent","thalia"];
+function hateOn(){ const a = []; S.opps.filter(o=>o.alive).forEach(o=>(o.tags||[]).forEach(k=>a.push(norm(k)))); return a; }
+const cutOf = () => { const on = hateOn(); for (const [k,w] of CUTS) { const t = on.find(x=>x.includes(k)); if (t) return {k:t, w}; } return null; };
+const cutName = k => (hateLabel(D(),k)||k).split(" / ")[0];
+// Cartas del mazo que responden a lo que hay en mesa
+function hateAns(){
+  const on = hateOn(), ae = on.some(t=>CUTS.some(([k])=>t.includes(k))), cr = on.some(t=>HATE_CRE.some(k=>t.includes(k))), l = [];
+  if (S.deck==="shangchi") { if (ae) l.push("Archdruid's Charm","Boseiju, Who Endures", ...(on.some(t=>/torpor orb|hushbringer/.test(t))?[]:["Chomping Changeling"])); if (cr) l.push("Archdruid's Charm","Ulvenwald Tracker","Legolas's Quick Reflexes","Talon Gates of Madara"); }
+  else { if (ae) l.push("Chain of Vapor","Into the Flood Maw","Culling Ritual","Boseiju, Who Endures"); if (cr) l.push("Chain of Vapor","Into the Flood Maw","Snapback","Firestorm","Culling Ritual"); }
+  return l.length ? [...new Set(l)] : null;
+}
 function shcHate(){
-  const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k => t.includes(k));
+  const h = shcHate_(), c = cutOf(), a = hateAns(); if (a) h.ans = a; if (c) { h.cut = cutName(c.k); h.cutk = c.k; h.cw = c.w; h.off = shcHate_(c.k); } return h;
+}
+function shcHate_(ex){
+  let ec = 0; const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).filter(k=>!(ex && !ec && norm(k)===ex && ++ec)).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k => t.includes(k));
   return {blk:blkOf(Z()).length>0, totem:any("cursed totem","linvala"), nullrod:any("null rod","collector ouphe","stony silence"), nobf:any("grafdigger","weathered runestone","containment priest"), jail:any("soulless jailer"), torpor:any("torpor orb","hushbringer"),
     rol:any(...ONE_K), ds:any("deafening silence"), drannith:any("drannith"), agent:any("opposition agent"), rhys:any("rhystic"), thalia:any("thalia"), damping:any("damping sphere"), blind:any("blind obedience","authority of the consuls"), steal:any(STEAL_K, ...Object.keys(STEAL).filter(k=>k!=="thieving skydiver"), "sower of temptation","treasure nabber","expropriate","blatant thievery","zealous conscripts")};
 }
@@ -6967,7 +6991,7 @@ function agentNote(q){
 // Busca una línea que gane igual sin buscar en la biblioteca
 function agentAlt(run, s0, hate){
   if (hate.agent || !SEQ || !SEQ.win || !maybeBlack() || !/<b>Ojo/.test(agentNote(SEQ))) return;
-  setTimeout(() => { if (run!==seqRun || !SEQ || !SEQ.win) return; SHCSIM.setHate({...hate, agent:true}); let w = null; try { w = SHCSIM.turn(s0,{width:300,depth:32,ms:1200,more:2}).win; } finally { SHCSIM.setHate(hate); }
+  setTimeout(() => { if (run!==seqRun || !SEQ || !SEQ.win) return; SHCSIM.setHate({...hate, agent:true, off:hate.off&&{...hate.off, agent:true}}); let w = null; try { w = SHCSIM.turn(s0,{width:300,depth:32,ms:1200,more:2}).win; } finally { SHCSIM.setHate(hate); }
     SEQ.ns = w && w.ou ? w : 0; if (!BRK) seqRender(); }, 60);
 }
 // Rivales que cambian el plan de Shang-Chi
@@ -6978,6 +7002,12 @@ function foeNote(ou){
   return h;
 }
 // Un hechizo por turno: aviso y casilla de si ya lo usaste
+function ansNote(q){
+  const h = q.hate||{}, p = q.pick; if (!h.ans || !p || !p.h || q.win || p.hx) return ""; const l = h.ans.filter(c=>p.h.includes(c)), gone = h.ans.filter(c=>Z().hand.includes(c) && !p.h.includes(c) && (q.ex?q.ex.steps:[]).some(x=>x.t.includes("descarta "+c.split(",")[0])));
+  if (gone.length) return `<p class="xtra"><b>Este plan descarta ${esc(gone.map(c=>c.split(",")[0]).join(" y "))}</b>, tu respuesta al obstáculo: no encontré una jugada mejor que la guarde. Si prefieres conservarla, no actives ese paso.</p>`;
+  if (!l.length) return "";
+  return `<p class="xtra"><b>Guardo ${esc(l.map(c=>c.split(",")[0]).join(" y "))}:</b> responde a ${esc([...new Set(hateOn().filter(k=>CUTS.concat(HATE_CRE.map(x=>[x])).some(([x])=>k.includes(x))).map(cutName))].join(", "))}. Solo la descarto si no queda otra carta o si con eso ganas.</p>`;
+}
 function oneNote(q){
   const h = q.hate||{}; if (!h.rol && !h.ds) return ""; const all = S.opps.filter(o=>o.alive).map(o=>norm((o.tags||[]).join(" ")+" "+(o.text||""))).join(" "), d = D();
   const nm = ONE_K.concat("deafening silence").filter(k=>all.includes(k)).map(k=>hateLabel(d,k)).join(", "), t = TRN(), used = h.rol ? !!t.sp : (t.sp||0)>(t.cs||0), w = h.rol ? "un hechizo" : "un hechizo que no sea criatura";
@@ -7034,7 +7064,7 @@ function seqRender(pending){
   const li = ex ? stp.map((x,i)=>brkLi(stepLi(x), bk, "s", i, x.t)).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
   const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + rhysNote(q) + oneNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + rhysNote(q) + oneNote(q) + ansNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
@@ -7068,6 +7098,7 @@ function seqRender(pending){
 }
 function seqApply(L, brk){
   if (!SEQ || !SEQ.pick) return; BRK = null; if (!brk) Z().pb = null; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = blkBack(s.f.filter(p=>p.c!==SHCSIM.TOK));
+  if (s.hx && SEQ.hate && SEQ.hate.cutk) { const o = S.opps.find(o=>o.alive&&(o.tags||[]).some(k=>norm(k)===SEQ.hate.cutk)); if (o) { o.tags.splice(o.tags.findIndex(k=>norm(k)===SEQ.hate.cutk),1); renderOpps(); } } // el plan ya sacó el obstáculo
   z.hand = s.h.map(frontOf); z.field = f.map(p=>p.c); z.grave = s.gy.map(frontOf); z.stolen = (s.st||[]).map(frontOf); z.exile = notStolen(s.ex.map(frontOf), z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
   z.tapped = f.filter(p=>p.t).map(p=>p.c); if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true; TK().creature = s.f.length - f.length;
   const y = f.find(p=>p.c==="Yisan, the Wanderer Bard"); z.verse = y ? y.v : 0;
@@ -7110,7 +7141,7 @@ const DSIM = (() => {
   let H = {}, DECKL = [], CMD = KE, NOPP = 3, PID = 1;
   const sh = c => c[0]==="∅" ? sh(bkReal(c))+" (sin habilidades)" : c === DK ? "Dack" : c === LED ? "LED" : c.split(",")[0];
   const isL = c => !!(FET[c]||DUAL[c]||CL[c]||MONO[c]) || (typeof DTYPE === "function" ? DTYPE(c) === "l" : false);
-  const val = c => VAL[c] ?? (isL(c) ? 2 : 3);
+  const val = c => (H.ans && H.ans.includes(c) ? 5 : 0) + (VAL[c] ?? (isL(c) ? 2 : 3)); // la respuesta al obstáculo no se descarta primero
   const setup = o => { H = o.hate||{}; DECKL = o.deck; CMD = o.cmd; WT = CMD===NI?WTN:WTK; NOPP = o.nopp??3; };
   const blank = () => ({h:[],f:[],gy:[],ex:[],top:null,fl:[],land:0,cmd:1,tax:0,life:40,log:null,n:0,luck:0});
   const clone = s => ({...s,h:s.h.slice(),f:s.f.slice(),gy:s.gy.slice(),ex:s.ex.slice(),fl:s.fl.slice()});
@@ -7391,7 +7422,8 @@ const DSIM = (() => {
 const DTYPE = c => ((NEW_CARDS.kenrith[c]||NEW_CARDS.nickdack[c]||[])[0]);
 const DDECK = () => S.deck==="kenrith" || S.deck==="nickdack";
 let DSEQ = null, dRun = 0, dKey = "", dTimer = null;
-function dHate(){ const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k=>t.includes(k));
+function dHate(){ const h = dHate_(), a = hateAns(); if (a) h.ans = a; return h; }
+function dHate_(){ const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k=>t.includes(k));
   return {blk:blkOf(Z()).length>0, jail:any("soulless jailer"), nogy:any("rest in peace","leyline of the void","dauthi","grafdigger","soulless jailer"), nobf:any("grafdigger","weathered runestone","containment priest"), torpor:any("torpor orb","hushbringer","hushwing"), totem:any("cursed totem"), nullrod:any("null rod","collector ouphe","stony silence"), agent:any("opposition agent"), rol:any(...ONE_K), ds:any("deafening silence"), drannith:any("drannith"), damping:any("damping sphere"), thalia:any("thalia"), rhys:any("rhystic")}; }
 const dHateTxt = h => [["jail","Soulless Jailer"],["nogy","sin cementerio"],["nobf","Grafdigger's Cage/Containment Priest"],["torpor","sin triggers de entrada"],["totem","Cursed Totem"],["nullrod","Null Rod/Ouphe"],["agent","Opposition Agent"],["rol","un hechizo por turno"],["ds","Deafening Silence"],["drannith","Drannith Magistrate"],["damping","Damping Sphere"],["thalia","Thalia"]].filter(([k])=>h[k]).map(([,n])=>n).join(", ");
 function dState(now){
@@ -7462,7 +7494,7 @@ function dLand(st, s0, end, win){
 }
 function dRender(pending){
   const q = DSEQ, box = $("#seq"); if (!q) return; box.style.opacity = ""; const when = q.mine?"este turno":"en tu próximo turno", P = x=>Math.round(100*x)+"%"; let h = "";
-  const bk = !pending && q.mine, extra = pbHTML() + oneNote(q) + agentNote(q) + pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const bk = !pending && q.mine, extra = pbHTML() + oneNote(q) + ansNote(q) + agentNote(q) + pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) { const st = dLand(DSIM.all(q.win), q.s0, q.win.s, true), pr = DSIM.protLeft(q.win.s);
     h = `<div class="seqbox win"><b class="st">✓ Puedes ganar ${when}</b>${extra}<ol>${st.map((x,i)=>brkLi(dLi(x),bk,"d",i,x.t)).join("")}${brkLi(`<li><b>${esc(q.win.t)}</b></li>`,bk,"d","fin")}</ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}${q.win.pre?", además de Silence":""}.${!pr.length&&!q.win.pre?" Si alguien tiene maná azul abierto, piensa si te conviene esperar.":""}</p>`;
     const tb = $("#tb-best"); if (tb) { tb.className = "tb-best go"; tb.textContent = `✓ Puedes ganar ${when}: ${st.length+1} pasos`; } }
