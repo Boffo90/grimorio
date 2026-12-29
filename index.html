@@ -9695,5 +9695,9 @@ wikify(); renderPortal(); renderCatalog(); setTb(); route();
 
 </script>
 
+<script>
+// La cámara solo existe en la versión de Vercel; el artifact no tiene acceso a ella
+if (/(^|\.)vercel\.app$|^localhost$/.test(location.hostname) && navigator.mediaDevices) { const s = document.createElement("script"); s.src = "/lector-mesa.js"; document.body.append(s); }
+</script>
 </body>
 </html>
