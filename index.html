@@ -674,6 +674,81 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 .logform select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .logform input{flex:1 1 180px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .empty-log{font-size:13px;color:var(--muted);padding:6px 2px}
+/* ===== Mesa: rediseño ===== */
+.mhead{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:18px;font-size:14px;margin-bottom:12px}.mhead a{color:var(--muted);text-decoration:none;font-weight:600;padding:4px 0}.mhead a:hover{color:var(--lapis)}
+#view-mesa .panel{border-radius:14px;padding:18px 20px}
+#view-mesa .setup{padding:10px 20px;margin-bottom:14px}
+#view-mesa .setup > summary{display:flex;align-items:baseline;gap:12px}
+#view-mesa .panel h3{font-size:15px}
+#view-mesa[data-ph=mull] :is(#p-plan,#p-hate,#more,.quick,#tb-done,.zrow:not([data-z=hand]),.keys){display:none}
+#view-mesa[data-ph=game] #p-mull{display:none}
+#view-mesa #zseg{display:none}
+#view-mesa .zones{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:14px}
+#view-mesa .zrow{flex:1 1 100%;border:0;background:none;padding:6px 8px;gap:6px;min-height:46px}
+#view-mesa .zrow.none{flex:0 1 auto;min-height:0;padding:2px 8px}
+#view-mesa .zrow .zl{min-width:78px}#view-mesa .zrow.none .zl{min-width:0;font-weight:600}
+#view-mesa .zrow.sel{background:var(--lapis-soft);box-shadow:none}
+#view-mesa .zrow .cchip{font-size:14.5px;padding:7px 11px;border-radius:8px;background:var(--paper)}
+.tokchip{font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px dashed var(--good);color:var(--good)}
+#view-mesa .quick{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.why{margin-top:12px}.why > summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted);padding:4px 0}.why > summary:hover{color:var(--lapis)}.why[open] > summary{margin-bottom:8px}
+/* mulligan */
+#p-mull h3{font-family:var(--f-display);font-weight:400;font-size:24px!important;margin-bottom:12px}
+#mm-size{margin:8px 0 14px}.mempty{color:var(--muted);padding:22px 0}
+#p-mull .vpill{font-size:15px;padding:5px 16px}
+.mwhy{font-size:17px;font-weight:600;line-height:1.45;margin:10px 0 14px}.mcmp{margin:10px 0 0}
+#p-mull .obar{font-size:16px;gap:10px 14px;margin:0}#p-mull .obar .tr{height:16px;border-radius:8px}#p-mull .obar .v{font-size:19px;font-weight:700}
+.mullact{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.btn.big{font-size:16px;padding:13px 20px;min-height:50px}.btn.primary kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.8}
+/* plan */
+#p-plan > h3{display:none}
+#view-mesa .seqbox{border:0;padding:0;background:none;margin:0}
+#view-mesa .seqbox.win{background:var(--gold-soft);margin:-18px -20px 0;padding:18px 20px;border-radius:14px}
+#view-mesa .seqbox + .seqbox{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+#view-mesa .seqbox b.st{font-size:24px;margin-bottom:8px}
+#view-mesa .seqbox ol{margin:12px 0 16px;padding-left:28px}#view-mesa .seqbox ol li{font-size:16px;margin:0;padding:7px 0;position:relative}#view-mesa .seqbox li::marker{color:var(--muted);font-weight:600}
+#view-mesa .seqbox .pay{font-size:14px}
+#view-mesa .seqbox .xtra{border:0;background:var(--gold-soft);padding:10px 14px}#view-mesa .seqbox.win .xtra{background:var(--paper)}
+#view-mesa .pbars .obar{font-size:15px;gap:8px 12px;margin:14px 0 6px}#view-mesa .pbars .tr{height:12px;border-radius:6px}#view-mesa .pbars .v{font-size:16px;font-weight:700}
+#view-mesa .pdet{font-size:13px!important;color:var(--muted)}
+#view-mesa .seqbox > .row:last-child{margin-top:16px;gap:14px}#view-mesa #seq-apply,#view-mesa #now-apply,#view-mesa #dnow-apply{font-size:15.5px;padding:11px 18px}
+@media (hover:hover){#seq ol li:has(> .brk){padding-right:48px!important}#seq ol li > .brk{position:absolute;right:0;top:4px;min-height:36px;margin:0;opacity:.4;background:var(--paper)}#seq ol li > .brk .bt{display:none}#seq ol li:hover > .brk,#seq ol li > .brk:focus-visible{opacity:1;z-index:2}#seq ol li > .brk:hover .bt,#seq ol li > .brk:focus-visible .bt{display:inline}}
+/* obstáculos y herramientas */
+#view-mesa #p-hate{padding:14px 20px}#p-hate h3{margin-bottom:8px}
+.mtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start;margin-top:28px}.mtools .panel,#view-mesa .mtools .panel{margin:0;padding:12px 18px}.mtools .panel[open]{grid-column:1/-1}.mtools .panel > summary h3{font-weight:600;color:var(--muted)}
+.tb-next{display:flex;gap:8px;padding:0}.tb-next .btn{padding:12px 16px;font-size:15px}
+.tb-next [hidden]{display:none}
+@media (min-width:1180px){
+  body.mesa-on{padding-left:16px!important}body.mesa-on .topbar{display:none}body.mesa-on .turnbar{left:0}
+  body.mesa-on #view-mesa .mesa,body.mesa-on .tb-in{max-width:1560px}body.mesa-on .mesa-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px}
+  body.mesa-on #view-mesa .side{top:16px}
+}
+@media (max-width:760px){.mhead{grid-template-columns:repeat(4,auto);gap:14px;overflow-x:auto;white-space:nowrap}.mhead span{display:none}.tb-next .btn{padding:10px 12px;font-size:14px}#tb-done kbd{display:none}.btn.big{flex:1 1 100%}}
+#view-mesa .side > .panel{margin:0 0 16px}
+#view-mesa .panel p{max-width:none}
+#mesa-eyebrow{display:none}#view-mesa .setup > summary .setup-sum{font-size:14.5px;font-weight:600;color:var(--ink)}#view-mesa .setup > summary::after{margin-left:auto;align-self:center}
+#view-mesa[data-ph=mull] .turnbar{display:none}
+#p-rivales > summary{margin-bottom:0}#p-rivales[open] > summary{margin-bottom:12px}
+#view-mesa .opp{border:0;padding:12px 14px}
+#view-mesa .btn kbd{margin-left:4px}
+@media (max-width:759px){.tb-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"now" "best" "next"}.tb-now{display:flex;align-items:center;gap:12px;justify-content:space-between}.tb-now .seatline{margin:0}.tb-next .btn{flex:1}}
+/* todo el ancho, tres columnas */
+#view-mesa .col3 .panel{margin:0 0 12px}#view-mesa .col3 .mtools{margin-top:0;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:1180px){
+  body.mesa-on #view-mesa .mesa,body.mesa-on .tb-in{max-width:none}
+  body.mesa-on #view-mesa{padding-left:12px;padding-right:12px}body.mesa-on .turnbar{padding-left:28px;padding-right:28px}
+  body.mesa-on #view-mesa .mesa{padding-top:10px}
+  body.mesa-on #view-mesa .mesa-grid{grid-template-rows:auto 1fr;gap:16px}
+  body.mesa-on #view-mesa .side{grid-column:2;grid-row:1 / span 2}
+}
+@media (min-width:1500px){body.mesa-on #view-mesa .mesa-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.78fr);gap:18px}body.mesa-on #view-mesa .side{grid-row:1}body.mesa-on #view-mesa .col3{grid-column:3;grid-row:1}}
+/* rivales: solo el mazo; el resto aparece al abrir sus notas */
+#view-mesa .opp{background:none;padding:4px 0}#view-mesa .opp + .opp{border-top:0}
+#view-mesa .opp:not(:has(details[open])) :is(.otags,.ostopw){display:none}
+#view-mesa .opp details{margin-top:2px}#view-mesa .opp details:not([open]) summary{font-size:12px;font-weight:500;color:var(--muted)}
+#view-mesa .opp .ohd{flex-wrap:nowrap}#view-mesa .opp .ohd .oname{flex:1 1 0}#view-mesa .opps{gap:4px}
+@media (min-width:1500px){body.mesa-on #view-mesa .mesa-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(330px,.62fr)}}
+#view-mesa .opp:not(.deadopp):not(:has(details[open])) .ohd :is(.pbtn,.out){display:none}#view-mesa .opp .ohd:has(.pbtn){flex-wrap:nowrap}#view-mesa .opp:has(details[open]) .ohd{flex-wrap:wrap}#view-mesa .opp .oname{min-width:0;width:0}
+#view-mesa .col3 .mtools .panel{margin:0;padding:9px 18px}#view-mesa .col3 .mtools .panel h3{font-size:14px}
 </style>
 
 <div class="topbar">
@@ -3275,10 +3350,11 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
     <div class="tb-in">
       <div class="tb-now"><div class="tb-row"><b id="now-text">Ronda 1 · tu turno</b><button class="btn" id="btn-undo" type="button" disabled aria-label="Deshacer" title="Deshacer">↶</button></div><div class="seatline" id="seatline" aria-label="Toca un asiento para darle el turno"></div></div>
       <a class="tb-best" id="tb-best" href="#p-plan"></a>
-      <button class="btn primary tb-next" id="btn-next" type="button">Pasar turno →</button>
+      <div class="tb-next"><button class="btn primary" id="tb-done" type="button" hidden>Hecho: a mi mesa <kbd>H</kbd></button><button class="btn primary" id="btn-next" type="button">Pasar turno →</button></div>
     </div>
   </div>
   <div class="mesa">
+    <div class="mhead"><a href="#inicio">← Grimorio</a><span></span><a href="#partidas">Mis partidas</a><a href="#ajuste">Ajustar lista</a><a href="#tutorium">Tutorium</a></div>
     <details class="panel setup" id="p-setup">
       <summary><span class="eyebrow" id="mesa-eyebrow">Asistente de partida</span><span class="setup-sum" id="setup-sum"></span></summary>
       <div class="setup-body">
@@ -3296,6 +3372,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <button class="btn pj-new" type="button">Anotar resultado</button>
           <button class="btn" id="btn-clear" type="button">Nueva partida</button>
           <button class="btn" id="btn-example" type="button">Cargar ejemplo</button>
+          <button class="btn" id="btn-remull" type="button" hidden>Volver al mulligan</button>
         </div>
         <input type="hidden" id="seat"><input type="hidden" id="active"><input type="hidden" id="round">
       </div>
@@ -3303,17 +3380,6 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 
     <div class="mesa-grid">
       <div>
-        <details class="panel" id="p-mull">
-          <summary><h3>Mano inicial · ¿keep o mulligan?</h3></summary>
-          <div class="row" style="margin-top:8px">
-            <div class="fld"><label>¿Qué mano es?</label><div class="seg" id="mm-seg"></div><select id="mm-n" hidden><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><select id="mm-free" hidden><option value="1">Sí</option></select></div>
-          </div>
-          <p class="small" id="mm-size" style="margin:8px 0 0"></p>
-          <div id="mm-out" style="margin-top:12px"></div>
-          <div id="mm-bottom"></div>
-          <div class="ai-actions"><button class="btn" id="mm-ai" type="button">Preguntar a Claude: ¿keep?</button></div>
-          <div class="ai-out" id="mm-ai-out"></div>
-        </details>
 
         <div class="panel" id="p-zonas">
           <div class="zhead">
@@ -3327,79 +3393,75 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
             <div class="prow"><label class="btn sm" id="pick-cam" for="pick-photo" hidden>📷 Foto de mi mano</label><input id="pick-photo" type="file" accept="image/*" capture="environment" hidden><span class="small" id="pick-msg"></span></div>
             <p class="small keys"><kbd>R</kbd> robo · <kbd>2</kbd> al campo · <kbd>3</kbd> cementerio · <kbd>4</kbd> exilio · <kbd>O</kbd> obstáculo · <kbd>H</kbd> hecho · <kbd>T</kbd> bajé tierra · <kbd>N</kbd> pasar turno · <kbd>Z</kbd> deshacer</p>
           </div>
-          <div class="palette" id="palette"></div>
+          <details class="why" id="p-pal"><summary>Elegir de la lista</summary><div class="palette" id="palette"></div></details>
           <div class="quick">
-            <div class="qrow"><span class="ql">Maná</span><div class="msum" id="mana-sum"></div><button class="btn sm" id="untap" type="button">Enderezar todo</button></div>
-            <div class="qrow"><span class="ql">Extra</span><div class="mana" id="mana-btns"></div><button class="btn sm" id="mana-clr" type="button">Vaciar</button></div>
+            <div class="qrow"><span class="ql">Maná</span><div class="msum" id="mana-sum"></div><button class="btn sm" id="untap" type="button">Enderezar</button></div>
             <div class="qrow"><span class="ql">Fichas</span><div class="toks" id="tok-row"></div></div>
-            <p class="small" style="margin:-2px 0 0">Las tierras y rocas del Campo se cuentan solas: una Underground Sea es U o B. Toca una fuente cuando la uses. Cada Tesoro suma un maná de cualquier color; bájalo cuando lo sacrifiques. Las fichas no se borran al pasar turno. Extra es para rituales y maná flotante, y se vacía al pasar turno.</p>
-            <div class="qrow"><span class="ql">Vida</span><div class="step" id="life-step"></div></div>
+            <div class="qrow" id="life-row"><span class="ql">Vida</span><div class="step" id="life-step"></div></div>
+            <details class="why"><summary>Maná extra, impuesto y otras fichas</summary>
+            <div class="qrow"><span class="ql">Extra</span><div class="mana" id="mana-btns"></div><button class="btn sm" id="mana-clr" type="button">Vaciar</button></div>
+            <div class="qrow"><span class="ql">Otras</span><div class="toks" id="tok-more"></div></div>
             <div class="qrow" id="tax-row"><span class="ql">Impuesto</span><div class="step" id="tax-step"></div>
               <label class="chk"><input type="checkbox" id="sick"> Entró este turno</label></div>
+            <p class="small">Las tierras y rocas del Campo se cuentan solas. Toca una fuente cuando la uses. Cada Tesoro suma un maná de cualquier color; bájalo cuando lo sacrifiques. Extra es para rituales y maná flotante, y se vacía al pasar turno.</p></details>
           </div>
           <input type="hidden" id="mana"><input type="hidden" id="life"><input type="hidden" id="tax">
         </div>
 
-        <div class="panel" id="p-rivales">
-          <h3>Rivales</h3>
-          <div class="opps" id="opps"></div>
-        </div>
 
-        <div class="panel" id="p-log">
-          <h3>Bitácora</h3>
-          <div class="row" style="margin-bottom:8px"><button class="btn pj-new" type="button">Terminó la partida: anotar resultado</button></div>
-          <div class="qlog" id="qlog"></div>
-          <form class="logform" id="log-form">
-            <label class="sr" for="log-who">Quién</label>
-            <select id="log-who"></select>
-            <label class="sr" for="log-in">Qué pasó</label>
-            <input id="log-in" placeholder="Otra cosa…" enterkeyhint="send">
-            <button class="btn" type="submit">Anotar</button>
-          </form>
-          <div class="log" id="log"></div>
-        </div>
       </div>
 
       <div class="side">
-        <div class="panel" id="p-hate">
-          <h3>Obstáculos <span class="small">· letra O</span></h3>
-          <div class="otags" id="hate-on"></div>
-          <div class="pick"><input id="hate-q" placeholder="Escribe el obstáculo: hig noo, 3 age" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Agregar o quitar un obstáculo"></div>
-          <div class="otags" id="hate-prev" aria-live="polite"></div>
+        <div class="panel" id="p-mull">
+          <h3>¿Me quedo con esta mano?</h3>
+          <div class="seg" id="mm-seg" aria-label="Qué mano es"></div><select id="mm-n" hidden><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><select id="mm-free" hidden><option value="1">Sí</option></select>
+          <p class="small" id="mm-size"></p>
+          <div id="mm-out"></div>
+          <div id="mm-bottom"></div>
+          <div class="mullact"><button type="button" class="btn primary big" id="mm-keep">Me quedo con esta mano <kbd>K</kbd></button><button type="button" class="btn big" id="mm-next">Mulligan <kbd>M</kbd></button></div>
+          <details class="why" id="mm-whyd"><summary>Por qué, y qué trae la mesa</summary><div id="mm-why"></div>
+            <div class="ai-actions"><button class="btn" id="mm-ai" type="button">Preguntar a Claude: ¿keep?</button></div>
+            <div class="ai-out" id="mm-ai-out"></div></details>
         </div>
 
         <div class="panel" id="p-plan">
           <h3>Plan</h3>
           <label class="chk esc" id="esc-row"><input type="checkbox" id="esc"> Me contrarrestaron el trigger de Thassa y Leveler ya exilió mi biblioteca</label>
           <div id="seq" hidden></div>
+          <details class="why" id="p-notes"><summary>Avisos y líneas <span class="small" id="notes-n"></span></summary>
           <div id="plan"></div>
           <div class="flags" id="flags"></div>
           <h3 style="margin:16px 0 8px">Líneas</h3>
-          <div class="status" id="lines"></div>
+          <div class="status" id="lines"></div></details>
         </div>
-        <details class="panel" id="p-rep">
-          <summary><h3>Reportar un error</h3></summary>
-          <p class="small">Copia todo lo que hay en la mesa ahora: cartas, plan, planes anteriores, mulligan y rivales. Pégalo en el chat con Claude.</p>
-          <label class="small" for="rep-in">Qué pasó o qué esperabas (opcional)</label>
-          <textarea id="rep-in" rows="2" placeholder="Ej.: me prometió infinito en turno 3 pero sin remate"></textarea>
-          <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="rep-copy">Copiar reporte</button><span class="small" id="rep-msg" role="status"></span></div>
-          <textarea id="rep-out" rows="6" readonly hidden aria-label="Reporte"></textarea>
+      </div>
+      <div class="col3">
+        <div class="panel" id="p-hate">
+          <h3>Obstáculos <span class="small">· letra O</span></h3>
+          <div class="otags" id="hate-on"></div>
+          <div class="pick"><input id="hate-q" placeholder="Escribe el obstáculo: hig noo, 3 age" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Agregar o quitar un obstáculo"></div>
+          <div class="otags" id="hate-prev" aria-live="polite"></div>
+        </div>
+        <details class="panel" id="p-rivales" open>
+          <summary><h3>Rivales</h3><span class="small" id="riv-sum"></span></summary>
+          <div class="opps" id="opps"></div>
+        </details>
+    <div class="mtools" id="more">
+        <details class="panel" id="p-tut" hidden>
+          <summary><h3>Ayuda de tutores</h3></summary>
+          <div id="tut"></div>
         </details>
         <details class="panel" id="p-odds" hidden>
           <summary><h3>Probabilidades</h3></summary>
           <div id="odds"></div>
           <div id="odds-int"></div>
         </details>
-        <details class="panel" id="p-tut" hidden>
-          <summary><h3>Ayuda de tutores</h3></summary>
-          <div id="tut"></div>
-        </details>
-        <details class="panel" id="p-guide" hidden open>
+        <details class="panel" id="p-guide" hidden>
           <summary><h3>Guía contra esta mesa</h3></summary>
           <div id="guide"></div>
         </details>
-        <div class="panel" id="ai-panel">
-          <h3>Análisis de Claude</h3>
+        <details class="panel" id="ai-panel">
+          <summary><h3>Preguntarle a Claude</h3></summary>
           <p class="small" id="ai-hint">Envío tu asiento, los turnos, tu estado, la bitácora, las listas y capturas de los rivales junto con el primer del mazo.</p>
           <div class="fld" id="api-pass-row" hidden style="margin-bottom:8px"><label for="api-pass">Clave de la app</label><input id="api-pass" type="password" autocomplete="current-password"><div class="hint">La que pusiste en APP_PASSWORD en Vercel. Se guarda en este navegador.</div></div>
           <div class="ai-actions">
@@ -3414,7 +3476,29 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
             <input id="qa-in" placeholder="¿Qué hace el Seat 3 si paso?">
             <button class="btn" type="submit">Preguntar</button>
           </form>
-        </div>
+        </details>
+        <details class="panel" id="p-log">
+          <summary><h3>Bitácora</h3></summary>
+          <div class="row" style="margin-bottom:8px"><button class="btn pj-new" type="button">Terminó la partida: anotar resultado</button></div>
+          <div class="qlog" id="qlog"></div>
+          <form class="logform" id="log-form">
+            <label class="sr" for="log-who">Quién</label>
+            <select id="log-who"></select>
+            <label class="sr" for="log-in">Qué pasó</label>
+            <input id="log-in" placeholder="Otra cosa…" enterkeyhint="send">
+            <button class="btn" type="submit">Anotar</button>
+          </form>
+          <div class="log" id="log"></div>
+        </details>
+        <details class="panel" id="p-rep">
+          <summary><h3>Reportar un error</h3></summary>
+          <p class="small">Copia todo lo que hay en la mesa ahora: cartas, plan, planes anteriores, mulligan y rivales. Pégalo en el chat con Claude.</p>
+          <label class="small" for="rep-in">Qué pasó o qué esperabas (opcional)</label>
+          <textarea id="rep-in" rows="2" placeholder="Ej.: me prometió infinito en turno 3 pero sin remate"></textarea>
+          <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="rep-copy">Copiar reporte</button><span class="small" id="rep-msg" role="status"></span></div>
+          <textarea id="rep-out" rows="6" readonly hidden aria-label="Reporte"></textarea>
+        </details>
+    </div>
       </div>
     </div>
   </div>
@@ -4867,7 +4951,7 @@ function snap(){
   if (!undoing && lastSnap && j !== lastSnap) { UNDO.push(lastSnap); if (UNDO.length > 40) UNDO.shift(); }
   lastSnap = j; const b = document.getElementById("btn-undo"); if (b) b.disabled = !UNDO.length;
 }
-function undo(){ const j = UNDO.pop(); if (!j) return; undoing = true; try { S = JSON.parse(j); const o = $("#p-setup").open, m = $("#p-mull").open; loadAll(); $("#p-setup").open = o; $("#p-mull").open = m; } finally { undoing = false; } snap(); }
+function undo(){ const j = UNDO.pop(); if (!j) return; undoing = true; try { S = JSON.parse(j); const o = $("#p-setup").open; loadAll(); $("#p-setup").open = o; } finally { undoing = false; } snap(); }
 function save(){ snap(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 const RECENT_KEY = "grimorio-rivales-recientes";
 function recentOpps(){ try { return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); } catch(e) { return []; } }
@@ -4911,7 +4995,7 @@ const addCopy = (c, to) => { if (copiesIn(c) < maxCopies(c)) Z()[to].push(c); re
 const tapFlags = () => { const left = {}; tappedL().forEach(c => left[c] = (left[c]||0)+1); return Z().field.map(c => left[c] ? (left[c]--, true) : false); };
 const notStolen = (ex, st) => { const r = ex.slice(); st.forEach(c => { const i = r.indexOf(c); if (i>=0) r.splice(i,1); }); return r; };
 const TRN = () => { const z = Z(); return z.trn = z.trn || {sum:[], used:{}, tokT:0}; };
-function trnNext(mine){ const t = TRN(); t.used = {}; t.sp = 0; t.cs = 0; t.inf = 0; t.etb = null; Z().pb = null; BRK = null; if (mine) { t.sum = []; t.tokT = 0; } }
+function trnNext(mine){ const t = TRN(); t.used = {}; t.sp = 0; t.cs = 0; t.inf = 0; t.etb = null; Z().pb = null; BRK = null; if (mine) { t.sum = []; t.tokT = 0; t.tokS = 0; } }
 // Cambia una carta de dos caras en mesa entre su cara de criatura y la de tierra
 function flipFace(c){ const z = Z(), n = SHC_BACK[c] || SHC_FRONT[c], i = z.field.indexOf(c), t = tappedL(), k = t.indexOf(c), u = TRN().sum, m = u.indexOf(c); if (!n || i<0) return; z.field[i] = n; if (k>=0) t[k] = n; if (m>=0) u.splice(m,1); renderCards(); update(); }
 function moveCard(c, to, src, asLand){
@@ -4939,8 +5023,8 @@ function renderZSeg(){
 function renderZones(){
   const bks = blkOf(Z()).map(e=>e.c), tf = tapFlags(), ebm = S.deck==="shangchi" ? ebOf(Z()).map(e=>({...e})) : [];
   const ebMark = (c,t) => { let i = ebm.findIndex(e=>e.c===c&&!!e.t===!!t); if (i<0) { const n = Z().field.filter(x=>x===c).length; if (ebm.filter(e=>e.c===c).length===n || !Z().field.some((x,j)=>x===c&&!!tf[j]===!!(ebm.find(e=>e.c===c)||{}).t)) i = ebm.findIndex(e=>e.c===c); } if (i<0) return ""; ebm.splice(i,1); return " · criatura"; };
-  $("#zones").innerHTML = ZONES.filter(zShown).map(z => `<div class="zrow${z===selZone?" sel":""}" data-z="${z}"><button type="button" class="zl" data-z="${z}">${ZLABEL[z]} ${Z()[z].length}</button>${
-    Z()[z].length ? Z()[z].map((c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}${z==="field"&&S.deck==="shangchi"?ebMark(c,tf[i])+(c==="Hickory Woodlot"?` (${Z().hick||2})`:""):""}${z==="field"&&bks.includes(c)?(bks.splice(bks.indexOf(c),1)," · sin habilidades"):""}</button>`).join("") : `<span class="zempty">${z===selZone?"Toca o arrastra cartas aquí":"—"}</span>`}</div>`).join("");
+  $("#zones").innerHTML = ZONES.filter(zShown).map(z => `<div class="zrow${z===selZone?" sel":""}${z!=="hand"&&z!=="field"&&!Z()[z].length?" none":""}" data-z="${z}"><button type="button" class="zl" data-z="${z}">${ZLABEL[z]} ${Z()[z].length}</button>${
+    Z()[z].length ? Z()[z].map((c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}${z==="field"&&S.deck==="shangchi"?ebMark(c,tf[i])+(c==="Hickory Woodlot"?` (${Z().hick||2})`:""):""}${z==="field"&&bks.includes(c)?(bks.splice(bks.indexOf(c),1)," · sin habilidades"):""}</button>`).join("") : `<span class="zempty">${z==="hand"||z==="field"?"Vacío":""}</span>`}${z==="field"&&S.deck==="shangchi"&&TK().creature?`<span class="tokchip">Llanowar Elves (ficha)${TK().creature>1?" ×"+TK().creature:""}</span>`:""}</div>`).join("");
 }
 const PAL_ORDER = [["piece","Combo"],["prot","Protección"],["tutor","Tutores"],["accel","Maná"],["engine","Motores"],["other","Otras"],["land","Tierras"]];
 let landsOpen = false;
@@ -5028,8 +5112,11 @@ document.addEventListener("keydown", e => {
   const tag = (e.target.tagName||"").toLowerCase(); if (["input","textarea","select"].includes(tag)) return;
   if (e.key === "n" || e.key === "N") { e.preventDefault(); $("#btn-next").click(); }
   else if (["1","2","3","4"].includes(e.key)) { e.preventDefault(); selZone = ZONES[+e.key-1]; renderCards(); drawKey = true; $("#pick-q").focus(); }
+  else if (/^[kK]$/.test(e.key) && phase()==="mull") { e.preventDefault(); $("#mm-keep").click(); }
+  else if (/^[mM]$/.test(e.key) && phase()==="mull") { e.preventDefault(); $("#mm-next").click(); }
+  else if (/^[lL]$/.test(e.key) && phase()==="game" && S.deck==="shangchi") { e.preventDefault(); tokElf(e.shiftKey?-1:1); }
   else if (/^[oO]$/.test(e.key)) { e.preventDefault(); $("#hate-q").focus(); }
-  else if (/^[hH]$/.test(e.key)) { const b = $("#seq-apply") || $("#now-apply") || $("#dnow-apply"); if (b) { e.preventDefault(); b.click(); } }
+  else if (/^[hH]$/.test(e.key)) { const b = phase()==="game" && doneBtn(); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[tT]$/.test(e.key)) { const b = $("#seq-land"); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[zZ]$/.test(e.key)) { e.preventDefault(); undo(); }
   else if (e.key === "r" || e.key === "R") { e.preventDefault(); selZone = "hand"; renderCards(); drawKey = true; $("#pick-q").focus(); }
@@ -5168,15 +5255,20 @@ const TK = () => { const z = Z(); z.tokens = z.tokens || {}; return z.tokens; };
 function tokenMana(){
   const t = TK(), any = "WUBRG", u = [];
   for (let i=0;i<(t.treasure||0);i++) u.push(any);
+  if (S.deck === "shangchi") for (let i=Math.max(TRN().tokT||0, blkMode(SHC) || !Z().field.includes(SHC) ? TRN().tokS||0 : 0);i<(t.creature||0);i++) u.push("G");
   if (S.deck === "cabbage" && Z().field.includes("The Cabbage Merchant")) for (let i=0;i<Math.floor((t.food||0)/2);i++) u.push(any);
   if (S.deck === "cabbage" && Z().field.includes("Jaheira, Friend of the Forest")) for (let i=0;i<(t.food||0)+(t.clue||0)+(t.treasure||0);i++) u.push("G");
   return u;
 }
 function tokenText(){ const t = TK(); return TOKENS.filter(([k]) => t[k]).map(([k,l]) => `${t[k]} ${l.toLowerCase()}`).join(", "); }
+// Fichas de criatura: las nuevas de este turno tienen mareo si no está Shang-Chi
+function tokSet(v){ const o = TK().creature||0, n = Math.max(0,v), t = TRN(); TK().creature = n; if (n>o && S.active===S.seat) t.tokS = (t.tokS||0)+n-o; t.tokS = Math.min(t.tokS||0,n); t.tokT = Math.min(t.tokT||0,n); }
+function tokElf(d){ tokSet((TK().creature||0)+d); renderTokens(); renderCards(); update(); }
 function renderTokens(){
   const box = $("#tok-row"); if (!box) return;
-  box.innerHTML = TOKENS.map(([k,l]) => `<span class="tk"><span class="tkl">${l}</span><span class="step" id="tk-${k}"></span></span>`).join("");
-  TOKENS.forEach(([k]) => stepper($("#tk-"+k), () => TK()[k]||0, v => { TK()[k] = Math.max(0, v); save(); renderManaSum(); }, [-1,1]));
+  const main = S.deck==="shangchi" ? "creature" : "treasure", one = ([k,l]) => `<span class="tk"><span class="tkl">${k==="creature"&&S.deck==="shangchi"?"Llanowar Elves":l}</span><span class="step" id="tk-${k}"></span></span>`;
+  box.innerHTML = TOKENS.filter(([k])=>k===main).map(one).join("") + (main==="creature"?`<span class="small keys"><kbd>L</kbd> suma una · <kbd>Shift</kbd>+<kbd>L</kbd> quita</span>`:""); $("#tok-more").innerHTML = TOKENS.filter(([k])=>k!==main).map(one).join("");
+  TOKENS.forEach(([k]) => stepper($("#tk-"+k), () => TK()[k]||0, v => { if (k==="creature") tokSet(v); else TK()[k] = Math.max(0, v); save(); renderZones(); renderManaSum(); }, [-1,1]));
 }
 function manaUnits(){
   const u = tokenMana();
@@ -5327,7 +5419,7 @@ function renderOpps(){
       <div class="prow"${o.name.includes(" + ")||partnerOpen[i]?"":" hidden"} id="opr${i}"><input class="oname op2" id="on2${i}" list="cmdrs" placeholder="Partner o compañero (tymna, thrasios…)" value="${esc(o.name.split(" + ").slice(1).join(" + "))}" autocomplete="off" aria-label="Partner del Seat ${seats[i]}"></div>
       <div class="ostopw" id="oi${i}"></div>
       <div class="otags"><span class="ol">En mesa</span>${keys.filter(k => tagsOpen[i] || o.tags.includes(k) || lst.includes(k) || (o._kit||[]).includes(k) || (!(o._kit||[]).length && QUICK_HATE[d.id].indexOf(k) > -1 && QUICK_HATE[d.id].indexOf(k) < 4)).map(k=>`<button type="button" class="tg${lst.includes(k)?" inl":""}" data-tag="${esc(k)}" aria-pressed="${o.tags.includes(k)}" title="${lst.includes(k)?"Está en su lista":""}">${esc(hateLabel(d,k))}</button>`).join("")}<button type="button" class="tg more" data-more="${i}">${tagsOpen[i]?"Menos":"+ más"}</button></div>
-      <details><summary>Notas, lista, vida y maná abierto${o.text||n?" · con datos":""}</summary>
+      <details><summary>Notas y más${o.text||n?" · con datos":""}</summary>
         <div class="fld" style="margin-top:6px"><label for="ot${i}">Su mesa ahora</label><textarea id="ot${i}" placeholder="Cartas clave, cartas en mano…">${esc(o.text)}</textarea></div>
         <div class="fld"><label for="ox${i}">Lista (Moxfield → Export → Copy as plain text) <span class="cnt">${n?`· ${n} líneas`:"· opcional"}</span></label><textarea id="ox${i}" placeholder="1 Sol Ring&#10;1 Kinnan, Bonder Prodigy&#10;…" style="min-height:90px">${esc(o.list||"")}</textarea></div>
         <div class="fld"><label>Vida</label><div class="step" id="ols${i}" aria-label="Vida"></div></div>
@@ -5630,6 +5722,9 @@ $("#log-form").addEventListener("submit", e => {
   S.log.push({r:S.round, s:+$("#log-who").value, t}); $("#log-in").value = ""; renderLog(); save();
 });
 $("#btn-undo").addEventListener("click", undo);
+const doneBtn = () => $("#seq-apply") || $("#now-apply") || $("#dnow-apply");
+new MutationObserver(() => { const b = !!doneBtn(); $("#tb-done").hidden = !b; $("#btn-next").classList.toggle("primary", !b); }).observe($("#seq"), {childList:true, subtree:true});
+$("#tb-done").addEventListener("click", () => { const b = doneBtn(); if (b) b.click(); });
 $("#btn-next").addEventListener("click", () => {
   let s = S.active;
   for (let k=0;k<4;k++) { s = (s % 4) + 1; if (s === 1) S.round++; if (seatAlive(s)) break; }
@@ -5639,7 +5734,7 @@ $("#btn-next").addEventListener("click", () => {
   if (s === S.seat) Z().tapped = stayTapped(); trnNext(s === S.seat);
   renderCards();
   S.opps.forEach(o => { o.open = null; });
-  if (S.round > 1) $("#p-mull").open = false;
+  S.kept = 1;
   S.log.push({r:S.round, s, t:`Empieza el turno de Seat ${s} (${seatName(s)})`, sys:true});
   syncGamebar(); renderSeatline(); renderOpps(); fillWho(); renderQlog(); renderLog(); update();
 });
@@ -5649,7 +5744,7 @@ function syncGamebar(){
   $("#tax").value = ((S.tax||{})[S.deck])||0; $("#deck").value=S.deck; $("#seat").value=String(S.seat); $("#round").value=S.round; $("#active").value=String(S.active); $("#sick").checked=!!S.sick;
   renderSeatSeg(); renderPod(); renderSetupSum();
 }
-$("#deck").addEventListener("change", e => { S.deck = e.target.value; S.mana = ""; selZone = "hand"; landsOpen = false; syncGamebar(); fillDatalist(); renderCards(); renderMana(); renderSteps(); renderOpps(); $("#mesa-eyebrow").textContent = D().short+" · asistente de partida"; convo=[]; update(); });
+$("#deck").addEventListener("change", e => { S.deck = e.target.value; S.mana = ""; selZone = "hand"; landsOpen = false; syncGamebar(); fillDatalist(); renderCards(); renderMana(); renderSteps(); renderOpps(); $("#mesa-eyebrow").textContent = D().short; convo=[]; update(); });
 $("#sick").addEventListener("change", e => { S.sick = e.target.checked; update(); });
 $("#esc").addEventListener("change", e => { S.escape = e.target.checked; update(); });
 $("#flex").addEventListener("change", e => { S.flex = e.target.value; const m = (S.side||{}).hashaton; if (m) delete m[S.flex]; renderPod(); fillDatalist(); renderCards(); renderSetupSum(); update(); });
@@ -6604,7 +6699,7 @@ function shcState(now){
   s.h = lessCards(z.hand,mullDrop()).filter(c=>SHC_DATA[c]); s.gy = z.grave.slice(); s.ex = z.exile.concat(z.stolen); s.st = z.stolen.slice(); s.top = (z.top||[])[0]||null; s.not = (z.top||[]).slice(1);
   s.f = z.field.filter(c=>SHC_DATA[c]||c===SHC).map((c,i) => ({c, t:tf[z.field.indexOf(c)]?1:0, s:0, u:0, v:c==="Yisan, the Wanderer Bard"?(z.verse||0):c==="Joraga Treespeaker"?(z.jor?1:0):c==="Gemstone Caverns"?(z.luck?1:0):c==="Hickory Woodlot"?(z.hick||2):0}));
   const left = {}; tappedL().forEach(c=>left[c]=(left[c]||0)+1); s.f.forEach(p => { p.t = left[p.c] ? (left[p.c]--, 1) : 0; });
-  for (let i=0;i<(TK().creature||0);i++) s.f.push({c:SHCSIM.TOK, t:i<(TRN().tokT||0)?1:0, s:0, u:0, v:0});
+  for (let i=0;i<(TK().creature||0);i++) s.f.push({c:SHCSIM.TOK, t:i<(TRN().tokT||0)?1:0, s:i>=(TK().creature||0)-(TRN().tokS||0)?1:0, u:0, v:0});
   { const sm = TRN().sum.slice(), us = TRN().used; s.f.forEach(p => { const k = sm.indexOf(p.c); if (k>=0) { p.s = 1; sm.splice(k,1); } if (us[p.c]) p.u = us[p.c]; }); }
   if (S.round===1 && !s.gy.length && !s.f.some(p=>!SHCSIM.isL(p.c)&&p.c!=="Leyline of Abundance")) s.g1 = 1;
   ebOf(z).forEach(e => { const p = s.f.find(q=>q.c===e.c&&!q.e&&!!q.t===!!e.t) || s.f.find(q=>q.c===e.c&&!q.e); if (p) p.e = 1; });
@@ -6703,7 +6798,7 @@ function nowHTML(){
   const w = SEQ.now; if (!w) return ""; const P = x => Math.round(100*x)+"%";
   return `<div class="seqbox${w.win?" win":""}"><b class="st">${w.win?"✓ Maná infinito ahora, en el turno rival":"Ahora, en el turno rival"}</b><ol>${w.ex.steps.map((x,i)=>brkLi(stepLi(x),1,"n",i,x.t)).join("")}${w.win?brkLi(`<li><b>${esc(w.win.inf.t)}.</b></li>`,w.win.inf.id!=="x","n","loop"):""}</ol>`
     + (w.win ? `<p><b>Remate:</b> ${/^(Marvin copia a Yisan|Magus of the Candelabra endereza).*velocidad instantánea/.test(w.win.ou||"")?esc(w.win.ou):"asegúrate de tener uno a velocidad instantánea. Si no, espera a tu turno."}</p>${brkHTML("n","ou")}` : `${w.base===1 ? "<p>Ya llegas al infinito en tu próximo turno sin esto. Hacerlo ahora adelanta la cadena, pero muestra la jugada antes.</p>" : `<p>Maná infinito en tu próximo turno: <b>${P(w.p)}</b>, contra ${P(w.base)} si no haces nada ahora.</p>`}<p class="small">Todo se puede hacer a velocidad instantánea. Lo ideal es el paso final del rival anterior a ti: enderezas enseguida y expones menos.</p>`)
-    + `<div class="row"><button type="button" class="btn sm" id="now-apply">Hecho: pasar a mi mesa</button></div></div>`;
+    + `<div class="row"><button type="button" class="btn sm primary" id="now-apply">Hecho: pasar a mi mesa</button></div></div>`;
 }
 function seqSet(c){ SEQ.cur = c; SEQ.pick = c.s; SEQ.ex = c.ex; SEQ.raw = c.raw; if (c.p1!==null && c.p1!==undefined) { SEQ.pct = Math.round(100*c.p1); SEQ.odds = c.exact!==false && c.n ? {w:c.w, n:c.n, outs:c.outs} : null; } }
 const seqHateTxt = h => [["totem","Cursed Totem/Linvala"],["nullrod","Null Rod/Collector Ouphe"],["nobf","Grafdigger's Cage/Containment Priest"],["jail","Soulless Jailer"],["torpor","Torpor Orb"],["rol","un hechizo por turno"],["ds","Deafening Silence"],["drannith","Drannith Magistrate"],["agent","Opposition Agent"],["thalia","Thalia"],["damping","Damping Sphere"],["blind","Blind Obedience"],["steal","robo de permanentes (Shang-Chi robado no vuelve a la zona de mando)"]].filter(([k])=>h[k]).map(([,n])=>n).join(", ");
@@ -6770,7 +6865,7 @@ function brkTake(C, sel, d){
 }
 function brkHTML(src, i){
   const B = BRK && BRK.src===src && String(BRK.i)===String(i) ? BRK : null;
-  if (!B) return `<button type="button" class="brk" data-src="${src}" data-i="${i}">✋ ${i==="ou"?"Me frenaron el remate":"Me frenaron aquí"}</button>`;
+  if (!B) return `<button type="button" class="brk" data-src="${src}" data-i="${i}" title="Me frenaron aquí">✋ <span class="bt">${i==="ou"?"Me frenaron el remate":"Me frenaron aquí"}</span></button>`;
   const b = brkStates(src,i); if (!b) return "";
   const chip = (k,v,l,on) => `<button type="button" class="bchip" data-${k}="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`, spell = b.P && brkSpell(b);
   const kinds = [["counter","Counter"],["removal","Removal"],["robo","Me lo robaron"],["blank","Perdió sus habilidades"]].concat((S.deck==="shangchi"?shcHate():dHate()).agent ? [] : [["agent","Opposition Agent"]]);
@@ -6936,7 +7031,8 @@ function seqRender(pending){
     if (pending) h += `<p class="small">${q.deep?`Buscando a fondo si puedes ganar ${when}…`:"Comparando con otras formas de jugar el turno…"}</p>`;
     else if (q.hate.totem) h += `<p>Con Cursed Totem o Linvala en mesa no hay combo: sácalo primero.</p>`;
     else {
-      h += `<p>Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : (c && c.look ? `≈${q.pct}%</b>, contando las ${c.look} cartas que robas o miras hasta entonces (sirven ${q.odds.w} de ${q.odds.n})<b>` : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`)) : `≈${q.pct}%`}</b>.${c && c.po!==undefined ? ` Con remate para ganar ahí mismo: <b>${P(c.po)}</b>.${c.p1-c.po>.2?(c.s.h.includes("Finale of Devastation")?" Ojo: muchas de esas líneas gastan Finale of Devastation en buscar la pieza y te dejan sin remate.":" Te falta remate: prioriza Finale of Devastation, Duskwatch Recruiter o un tutor."):""}` : ""}${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> ${q.hate.steal?"si te roban a Shang-Chi":"si te matan a Shang-Chi"}`:""}.` : ""}</p>`;
+      if (c && q.pct!==null) h += `<div class="pbars">${oddsBars([[q.mine?"Infinito, próximo turno":"Infinito, turno después",q.pct/100,0]].concat(c.po!==undefined?[["…y con remate",c.po,0]]:[], c.p2!==null&&c.p2!==undefined?[[`En ${q.hz} turnos`,c.p2,0]]:[], c.p2!==null&&c.p2!==undefined&&c.hasS?[["…sin Shang-Chi",c.r2,0]]:[]))}</div>`;
+      h += `<p class="pdet">Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : (c && c.look ? `≈${q.pct}%</b>, contando las ${c.look} cartas que robas o miras hasta entonces (sirven ${q.odds.w} de ${q.odds.n})<b>` : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`)) : `≈${q.pct}%`}</b>.${c && c.po!==undefined ? ` Con remate para ganar ahí mismo: <b>${P(c.po)}</b>.${c.p1-c.po>.2?(c.s.h.includes("Finale of Devastation")?" Ojo: muchas de esas líneas gastan Finale of Devastation en buscar la pieza y te dejan sin remate.":" Te falta remate: prioriza Finale of Devastation, Duskwatch Recruiter o un tutor."):""}` : ""}${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> ${q.hate.steal?"si te roban a Shang-Chi":"si te matan a Shang-Chi"}`:""}.` : ""}</p>`;
       if (c && c.T && c.tops && c.tops.length>1) h += `<p class="small">También te dan maná infinito el próximo turno: ${esc(c.tops.filter(t=>t!==c.s.top).slice(0,8).map(SHCSIM.sh).join(", "))}.${c.tops.length>9?" Y otras.":""}</p>`;
       else if (c && c.T && c.tops && !c.tops.length) h += `<p class="small">Ninguna carta al tope alcanza por sí sola el próximo turno; esta es la que mejor te deja.</p>`;
       if (o) { const d = (a,b) => Math.round(100*(a-b)), b0 = o[0]; let w = ""; if (ix===0 && o[1] && b0.p2!==null) { const alt = o.slice(1); if (alt.every(x=>x.p1<=b0.p1+.005)) w = b0.p1>.005 ? "Es la que más chances te da el turno siguiente." : `Ninguna llega el turno siguiente; esta rinde más a ${q.hz} turnos.`; else { const x = alt.reduce((m,y)=>y.p1>m.p1?y:m); w = `Da ${d(x.p1,b0.p1)} puntos menos el turno siguiente que la opción ${o.indexOf(x)+1}, pero ${b0.r2>x.r2+.02?`aguanta mejor una remoción (${P(b0.r2)} contra ${P(x.r2)})`:`rinde más a ${q.hz} turnos`}.`; } }
@@ -6947,7 +7043,7 @@ function seqRender(pending){
   if (!q.mine) h += `<p class="small">No es tu turno: cuento tu mesa enderezada${(Z().top||[]).length?` y que robas ${esc(Z().top[0].split(",")[0])}`:", sin tu próximo robo"}.</p>`;
   if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
   if (q.pick.pact) h += `<p class="small">Usa Summoner's Pact: si no ganas, pagas {2}{G}{G} en tu próximo upkeep o pierdes.</p>`;
-  h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && n ?`<button type="button" class="btn sm" id="seq-apply">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
+  h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && n ?`<button type="button" class="btn sm primary" id="seq-apply" data-k="H">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
   if (!pending && q.mine && !q.win && SHCSIM.yLeft(q.pick)) h = h.replace('<div class="row">', '<p class="small">Te queda maná para otra activación de Yisan. Si no la usas ahora, hazla en el turno de un rival: es a velocidad instantánea.</p><div class="row">');
   box.innerHTML = nowHTML() + h; brkBind(box); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
   const l = $("#seq-land"); if (l) l.addEventListener("change", e => { S.landed = e.target.checked; update(); });
@@ -6963,7 +7059,7 @@ function seqApply(L, brk){
   z.hand = s.h.map(frontOf); z.field = f.map(p=>p.c); z.grave = s.gy.map(frontOf); z.stolen = (s.st||[]).map(frontOf); z.exile = notStolen(s.ex.map(frontOf), z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
   z.tapped = f.filter(p=>p.t).map(p=>p.c); if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true; TK().creature = s.f.length - f.length;
   const y = f.find(p=>p.c==="Yisan, the Wanderer Bard"); z.verse = y ? y.v : 0;
-  { const j = f.find(p=>p.c==="Joraga Treespeaker"), t = TRN(); z.jor = j&&j.v ? 1 : 0; t.sum = f.filter(p=>p.s&&SHCSIM.isC(p.c)).map(p=>p.c); t.used = {}; f.forEach(p => { if (p.u) t.used[p.c] = p.u; }); t.tokT = s.f.filter(p=>p.c===SHCSIM.TOK&&p.t).length; }
+  { const j = f.find(p=>p.c==="Joraga Treespeaker"), t = TRN(); z.jor = j&&j.v ? 1 : 0; t.sum = f.filter(p=>p.s&&SHCSIM.isC(p.c)).map(p=>p.c); t.used = {}; f.forEach(p => { if (p.u) t.used[p.c] = p.u; }); t.tokT = s.f.filter(p=>p.c===SHCSIM.TOK&&p.t).length; t.tokS = s.f.filter(p=>p.c===SHCSIM.TOK&&p.s).length; }
   z.eb = f.filter(p=>p.e).map(p=>({c:p.c,t:p.t?1:0})); const hk = f.find(p=>p.c==="Hickory Woodlot"); z.hick = hk ? hk.v||2 : 2;
   TRN().sp = s.sp||0; TRN().cs = s.cs||0; TRN().inf = s.inf ? 1 : 0; TRN().etb = s.etb && s.etb.length ? s.etb.slice() : null; if (s.pact) z.pact = 1;
   S.mana = (L===undefined || brk) && !s.inf ? manaToStr({G:s.g, C:s.c}) : ""; S.landed = L===undefined ? !!s.land : L; if (s.tax!==undefined) { S.tax = S.tax||{}; if ((S.tax.shangchi||0)!==s.tax) { S.tax.shangchi = s.tax; $("#tax").value = s.tax; } } renderMana(); renderSteps(); renderCards(); update();
@@ -7340,7 +7436,7 @@ function dNow(run){
 function dNowHTML(){
   const w = DSEQ.now; if (!w) return ""; const P = x=>Math.round(100*x)+"%";
   if (w.win) { const pr = DSIM.protLeft(w.win.s); return `<div class="seqbox win"><b class="st">✓ Puedes ganar ahora, en el turno rival</b><ol>${DSIM.steps(w.win.s).map((x,i)=>brkLi(dLi(x),1,"m",i,x.t)).join("")}${brkLi(`<li><b>${esc(w.win.t)}</b></li>`,1,"m","fin")}</ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}.</p><p class="small">Todo es a velocidad instantánea. Conviene cuando los rivales ya gastaron su maná.</p></div>`; }
-  const c = w.c; return `<div class="seqbox"><b class="st">Ahora, en el paso final del rival anterior a ti</b><ol>${DSIM.steps(c.s).map((x,i)=>brkLi(dLi(x),1,"m",i,x.t)).join("")}</ol><p>Ganas en tu próximo turno <b>≈${P(c.w/c.n)}</b> de las veces (con protección ${P(c.pw/c.n)}), contra ${P(w.base.w/w.base.n)} si no haces nada ahora.</p>${c.adn?`<p class="small">Revela hasta quedar cerca de 13 vidas. En el turno de un rival no descartas al final: llegas a tu turno con todas las cartas.</p>`:""}${c.adn?"":`<div class="row"><button type="button" class="btn sm" id="dnow-apply">Hecho: pasar a mi mesa</button></div>`}</div>`;
+  const c = w.c; return `<div class="seqbox"><b class="st">Ahora, en el paso final del rival anterior a ti</b><ol>${DSIM.steps(c.s).map((x,i)=>brkLi(dLi(x),1,"m",i,x.t)).join("")}</ol><p>Ganas en tu próximo turno <b>≈${P(c.w/c.n)}</b> de las veces (con protección ${P(c.pw/c.n)}), contra ${P(w.base.w/w.base.n)} si no haces nada ahora.</p>${c.adn?`<p class="small">Revela hasta quedar cerca de 13 vidas. En el turno de un rival no descartas al final: llegas a tu turno con todas las cartas.</p>`:""}${c.adn?"":`<div class="row"><button type="button" class="btn sm primary" id="dnow-apply">Hecho: pasar a mi mesa</button></div>`}</div>`;
 }
 const DCN = {W:"blanco",U:"azul",B:"negro",R:"rojo",G:"verde",X:"de cualquier color",C:"incoloro"};
 const dLi = x => `<li><b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${Object.keys(x.left).length?`<span class="pay fl">Te queda flotando: ${Object.entries(x.left).map(([k,n])=>`${n} ${DCN[k]||k}`).join(", ")}</span>`:""}</li>`;
@@ -7362,7 +7458,8 @@ function dRender(pending){
     h = `<div class="seqbox"><b class="st">${st.length?`${ix>0?`Opción ${ix+1}`:"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${st.length?`<ol>${st.map((x,i)=>brkLi(dLi(x),bk,"d",i,x.t)).join("")}</ol>`:""}${un.length?`<p class="small">Te quedan sin girar: ${esc(un.join(", "))}.</p>`:""}`;
     if (pending) h += `<p class="small">Comparando con otras formas de jugar el turno…</p>`;
     else { if (c.p0||c.nx) h += `<p>${c.adn?"Después de resolver Ad Nauseam":"Con lo que robes"}, ganas <b>este mismo turno ≈${P(c.p0)}</b> de las veces${c.pp0?` (${P(c.pp0)} con protección)`:""}. ${c.adn?`Contando también tu turno siguiente: <b>≈${P(c.nx)}</b>. Revela hasta quedar cerca de 10 vidas; si no ganas hoy, tienes que sobrevivir una vuelta con poca vida.`:"Agrega a tu mano lo que robes y te recalculo."}</p>`;
-      if (c.p1!==null) h += `<p>Ganas ${q.mine?"en tu turno siguiente":"un turno después"} con <b>${c.n===1?(c.w?"la carta que tienes en el tope":"ninguna carta: la del tope no alcanza"):c.nec?`≈${P(c.p1)} de las veces, pagando vida a Necropotence hasta quedar en 10`:c.n?`${c.w} de las ${c.n} cartas que puedes robar (${P(c.p1)})`:`≈${P(c.p1)} de los robos${c.fl?", contando las cartas de este turno":""}`}</b>${c.w||(c.fl&&c.p1)?`, y ${c.n===1?(c.pw?"con protección":"sin protección"):`con protección en ${P(c.pp)}`}`:""}.</p>`;
+      if (c.p1!==null && c.n!==1) h += `<div class="pbars">${oddsBars([[q.mine?"Ganas el próximo turno":"Ganas un turno después",c.p1,0],["…con protección",c.pp||0,0]])}</div>`;
+      if (c.p1!==null) h += `<p class="pdet">Ganas ${q.mine?"en tu turno siguiente":"un turno después"} con <b>${c.n===1?(c.w?"la carta que tienes en el tope":"ninguna carta: la del tope no alcanza"):c.nec?`≈${P(c.p1)} de las veces, pagando vida a Necropotence hasta quedar en 10`:c.n?`${c.w} de las ${c.n} cartas que puedes robar (${P(c.p1)})`:`≈${P(c.p1)} de los robos${c.fl?", contando las cartas de este turno":""}`}</b>${c.w||(c.fl&&c.p1)?`, y ${c.n===1?(c.pw?"con protección":"sin protección"):`con protección en ${P(c.pp)}`}`:""}.</p>`;
       if (c.s.gy.includes(DSIM.DK) && !q.s0.gy.includes(DSIM.DK)) h += `<p class="small">Ojo: Dack queda en el cementerio una vuelta, expuesto a Bojuka Bog, Soul-Guide Lantern o Endurance. Si Entomb sigue en tu mano, también puedes lanzarlo en el paso final del rival anterior a ti.</p>`;
       if (q.one.length) h += `<p><b>Con una de estas en la mano ganarías ahora:</b> ${esc(q.one.map(DSIM.sh).slice(0,14).join(", "))}${q.one.length>14?` y ${q.one.length-14} más`:""}.</p>`;
       if (o && o.length>1 && o.some(x=>Math.abs(x.p1-o[0].p1)>.004||Math.abs((x.pp||0)-(o[0].pp||0))>.004||(x.p0||0)!==(o[0].p0||0))) h += `<div class="sopts"><span class="small">Compara:</span>${o.map((x,i)=>`<button type="button" class="sopt" data-o="${i}" aria-pressed="${x===c}"><b>${i+1}. ${esc(dName(x))}</b><span>${x.p0||x.nx?`Este turno ≈${P(x.p0)}${x.nx?` · o el siguiente ≈${P(x.nx)}`:""}${x.p1!==null?" · ":""}`:""}${x.p1!==null?`Próximo ${P(x.p1)} · con protección ${P(x.pp)}`:""}</span></button>`).join("")}</div>`;
@@ -7373,7 +7470,7 @@ function dRender(pending){
   const nopp = S.opps.filter(o=>o.alive).length; if (nopp<3) h += `<p class="small">Quedan ${nopp} rivales: Dack no revela todas tus criaturas y no lo cuento como victoria segura. Leveler directo o Thassa + Consultation sí.</p>`;
   if (q.hate && q.hate.rhys) h += `<p class="small"><b>Rhystic Study rival:</b> cada hechizo de este plan le da una carta si no pagas {1}. Si te sobra maná, págalo primero en los hechizos que buscan o reaniman.</p>`;
   const ht = dHateTxt(q.hate); if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
-  h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && !q.win && DSIM.steps(q.cur.s).length?`<button type="button" class="btn sm" id="seq-apply">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
+  h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && !q.win && DSIM.steps(q.cur.s).length?`<button type="button" class="btn sm primary" id="seq-apply" data-k="H">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
   box.innerHTML = dNowHTML() + h; brkBind(box); const na = $("#dnow-apply"); if (na) na.addEventListener("click", () => { const L = S.landed; DSEQ.cur = {s:DSEQ.now.c.s}; dApply(); S.landed = L; S.mana = ""; renderMana(); update(); });
   const l = $("#seq-land"); if (l) l.addEventListener("change",e=>{ S.landed = e.target.checked; update(); });
   const x = $("#seq-clr"); if (x) x.addEventListener("click",()=>{ S.mana=""; renderMana(); renderManaSum(); update(); });
@@ -7562,8 +7659,8 @@ function simMull(cards, seat, n, id){
   if (S.round > 1) { el.innerHTML = ""; return; }
   const k = d+cards.slice().sort().join("|")+"#"+seat+"#"+n, run = ++simRun;
   const show = (o, fin) => { const el = document.getElementById(id); if (!el) return; const v = simVerdict(d,o,n), L = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[v.v];
-    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p style="margin:0 0 6px"><b>${esc(v.why)}</b></p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}<p class="small" style="margin:0 0 6px">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
-  if (simCache[k]) { show(simCache[k], true); if (!mmTouch && simCache[k].bot && Z().hand.length===7) { mmPick = simCache[k].bot.slice(); renderMullBottom(); } return; }
+    el.innerHTML = `<span class="vpill ${L[0]}">${L[1]}${fin?"":"…"}</span>${o.bot&&o.bot.length?`<p style="margin:0 0 6px"><b>Manda al fondo: ${esc(o.bot.map(c=>c.split(",")[0]).join(", "))}.</b></p>`:""}<p class="mwhy">${esc(v.why)}</p>${oddsBars([["Turno 2",o.z/o.n,o.n],["Turno 3",o.a/o.n,o.n],["Turno 4",o.b/o.n,o.n]])}<p class="small mcmp">${esc(v.cmp)} ${SIM_PLAN[d]} ${o.n} partidas simuladas en solitario, sin interacción rival: contra mesas lentas o con mucho stax, valora más tu protección de lo que dice aquí.</p>`; if (fin && id==="mm-sim") repMull(cards, n, repTxt(el)); };
+  if (simCache[k]) { show(simCache[k], true); if (!mmTouch && simCache[k].bot && Z().hand.length===7) { mmPick = simCache[k].bot.slice(); renderMullBottom(); mullBtns(); } return; }
   // qué mandar al fondo: compara todas las combinaciones con las mismas partidas y descarta las peores por etapas
   const drops = Math.max(0, cards.length - simWant(n)), N = 300; let left = drops, h = cards.slice(), o = simNew(), al = null, stage = 0;
   if (drops) { const seen = new Set(); al = []; (function rec(a,out){ if (out.length===drops) { const key = out.slice().sort().join("|"); if (!seen.has(key)) { seen.add(key); al.push({bot:out, q:lessCards(cards,out), o:simNew()}); } return; } for (let i=a;i<cards.length;i++) rec(i+1,out.concat(cards[i])); })(0,[]); }
@@ -7579,8 +7676,18 @@ function simMull(cards, seat, n, id){
     if (!left && o.n >= 30) show(o, false); else if (left) el.innerHTML = `<p class="small">Comparando qué conviene mandar al fondo…</p>`; setTimeout(chunk, 0);
   }, 200);
 }
+// Dos momentos: decidir la mano y jugar
+const canType = () => matchMedia("(hover:hover)").matches;
+const phase = () => S.kept || S.round>1 || Z().field.length ? "game" : "mull";
+let lastPh = "";
+function renderPhase(){
+  const v = $("#view-mesa"), ph = phase(), sd = S.deck==="shangchi" || DDECK(); v.dataset.ph = ph; v.dataset.sd = sd ? 1 : 0;
+  $("#btn-remull").hidden = !(S.kept && S.round===1 && !Z().field.length);
+  $("#riv-sum").textContent = S.opps.map(o=>o.name.split(",")[0]).filter(Boolean).join(" · ");
+  if (lastPh !== ph+S.deck) { lastPh = ph+S.deck; $("#p-rivales").open = ph==="mull"; $("#p-notes").open = !sd; $("#p-pal").open = !canType(); if (ph==="mull") selZone = "hand"; }
+}
 function update(){
-  save(); renderHate();
+  save(); renderPhase(); renderHate();
   const {lines, flags} = evaluate();
   const lineHTML = l => {
     const cls = l.n===0 ? "ready" : (l.n===1 ? "one" : "far");
@@ -7600,16 +7707,17 @@ function update(){
       tb.textContent = best.cage ? `⚠ Grafdigger's Cage bloquea tus líneas de Dack` : best.n===0 ? `✓ Puedes ganar: ${best.id} · ${best.name}` : `${best.id} · ${best.name} — falta ${miss.length?miss.join(", "):""}${miss.length&&best.short>0?" + ":""}${best.short>0?best.short+" maná":""}`;
     }
   }
+  if (tb && (S.deck==="shangchi"||DDECK())) { tb.textContent = ""; tb.className = "tb-best"; } // en estos mazos manda el Plan calculado
   seqSchedule();
   renderMesaMull();
   const ord = {bad:0,okf:1,info:2}; flags.sort((a,b)=>(ord[a[0]]??3)-(ord[b[0]]??3));
+  $("#notes-n").textContent = flags.length ? `(${flags.length})` : "";
   $("#flags").innerHTML = flags.map(([k,m]) => `<div class="flag ${k==="okf"?"okf":(k==="info"?"info":"")}">${esc(m)}</div>`).join("");
 }
 function loadAll(){
   syncGamebar(); $("#mana").value = S.mana||""; $("#life").value = S.life; renderMana(); renderSteps(); renderMullSeg();
   $("#p-setup").open = S.round===1 && !ZONES.some(z=>Z()[z].length) && !S.opps.some(o=>o.name);
-  $("#p-mull").open = S.round===1;
-  $("#mesa-eyebrow").textContent = D().short+" · asistente de partida";
+  $("#mesa-eyebrow").textContent = D().short;
   fillDatalist(); fillCmdrList(); renderCards(); renderOpps(); renderSeatline(); fillWho(); renderQlog(); renderLog(); update();
 }
 // Mesas guardadas: funcionan también dentro del artifact, sin enlace ni clave
@@ -7626,13 +7734,13 @@ function loadPod(P){
   S.opps = P.opps.map(o => Object.assign(blankOpp(), {name:o.name, list:o.list}));
   P.opps.forEach(o => cmdrLookup(o.name).forEach(h => pushRecent(h.n)));
   shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll();
-  resetMull(); $("#p-setup").open = false; const pm = $("#p-mull"); if (pm) pm.open = true;
+  resetMull(); $("#p-setup").open = false;
 }
 document.querySelectorAll("[data-pod]").forEach(b => b.addEventListener("click", () => loadSavedPod(+b.dataset.pod)));
 $("#btn-rematch").addEventListener("click", () => { REP.since = Date.now(); repSave();
   const keep = {deck:S.deck, seat:S.seat, flex:S.flex, side:S.side, listV:S.listV, opps:S.opps.map(o=>({name:o.name, list:o.list||"", text:"", life:40, alive:true, tags:[], open:null}))};
   S = Object.assign(blank(), keep); S.active = 1; shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll();
-  resetMull(); $("#p-setup").open = false; $("#p-mull").open = true;
+  resetMull(); $("#p-setup").open = false;
 });
 $("#btn-clear").addEventListener("click", () => { REP.since = Date.now(); repSave(); const deck=S.deck, seat=S.seat; S = blank(); S.deck=deck; S.seat=seat; S.active=1; shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll(); resetMull(); });
 $("#btn-example").addEventListener("click", () => {
@@ -8353,29 +8461,31 @@ function renderMullBottom(){
   if (!mmPick || mmPick.length>b || lessCards(hand,mmPick).length !== 7-mmPick.length) { mmPick = suggestBottom(S.deck, hand, b); mmTouch = false; }
   const mk = mmPick.slice(), isOn = c => { const i = mk.indexOf(c); if (i<0) return false; mk.splice(i,1); return true; };
   box.innerHTML = `<h4>Al fondo (${mmPick.length}/${b})</h4><p class="small">Marqué lo que yo mandaría. Toca para cambiar.</p>
-    <div class="mmb">${hand.map(c => `<button type="button" class="mmc${isOn(c)?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-    <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="mm-keep" ${mmPick.length===b?"":"disabled"}>Keep: mandar ${b} al fondo</button></div>`;
-  box.querySelectorAll(".mmc").forEach(x => x.addEventListener("click", () => { const c = x.dataset.c; mmTouch = true; if (x.classList.contains("on")) mmPick.splice(mmPick.indexOf(c),1); else if (mmPick.length < b) mmPick.push(c); renderMullBottom(); seqSchedule(); }));
-  const kb = $("#mm-keep"); if (kb) kb.addEventListener("click", () => { Z().hand = lessCards(hand,mmPick); mmPick = null; mmTouch = false; save(); renderCards(); update(); renderMesaMull(); });
+    <div class="mmb">${hand.map(c => `<button type="button" class="mmc${isOn(c)?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+  box.querySelectorAll(".mmc").forEach(x => x.addEventListener("click", () => { const c = x.dataset.c; mmTouch = true; if (x.classList.contains("on")) mmPick.splice(mmPick.indexOf(c),1); else if (mmPick.length < b) mmPick.push(c); renderMullBottom(); mullBtns(); seqSchedule(); }));
 }
 function renderMesaMull(){
   const box = $("#mm-out"); if (!box) return;
   renderMullSize(); renderMullBottom();
   const r = mesaMullAnalysis();
-  if (!r) { box.innerHTML = `<p class="small">Carga al menos 5 cartas en Mano para evaluar.</p>`; return; }
+  mullBtns(); if (!r) { box.innerHTML = `<p class="mempty">Anota tu mano: presiona <kbd>R</kbd>, escribe tres letras por carta y Enter.</p>`; $("#mm-whyd").hidden = true; return; }
+  $("#mm-whyd").hidden = false;
   const v = {keep:["keep","Keep"],mull:["mull","Mulligan"],borderline:["ok","Límite"]}[r.verdict];
   const cmd = r.tbl.map(t => t.hits.length ? t.hits.map(h=>`<span class="cmdtag">S${t.seat} · ${esc(h[1])} (${esc(h[2])})</span>`).join("") : `<span class="cmdtag">S${t.seat} · ${esc(t.name||"sin comandante")}</span>`).join("");
   const tnotes = r.tbl.flatMap(t=>t.hits.map(h=>`S${t.seat} ${h[1]}: ${h[3]}`));
   box.innerHTML = (S.round>1?`<p class="small">Ya vas en la ronda ${S.round}: esto evalúa tu mano actual como si fuera la inicial.</p>`:"") + `${simOK(S.deck) ? `<div id="mm-sim"></div>` : `<span class="vpill ${v[0]}">${v[1]}</span>
-    <p style="margin:0 0 6px"><b>${esc(r.why)}</b></p>`}
-    ${r.a.plans.length?`<h4>Plan</h4><ul>${r.a.plans.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
+    <p style="margin:0 0 6px"><b>${esc(r.why)}</b></p>`}`;
+  $("#mm-why").innerHTML = `${r.a.plans.length?`<h4>Plan</h4><ul>${r.a.plans.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
     <h4>Tu mano</h4><ul>${r.a.reasons.map(p=>`<li>${esc(p)}</li>`).join("")}${r.a.risks.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
     <h4>La mesa</h4><div>${cmd||'<span class="small">Escribe el comandante de cada rival en la sección Rivales.</span>'}</div>
-    ${tnotes.length||r.notes.length?`<ul>${r.notes.map(p=>`<li><b>${esc(p)}</b></li>`).join("")}${tnotes.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
-    ${+$("#mm-n").value < 4 ? `<div class="row" style="margin-top:10px"><button type="button" class="btn" id="mm-next">Mulligan: vaciar la mano (siguiente: ${MM_LABEL[+$("#mm-n").value+1]})</button></div>` : ""}`;
+    ${tnotes.length||r.notes.length?`<ul>${r.notes.map(p=>`<li><b>${esc(p)}</b></li>`).join("")}${tnotes.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}`;
   if (simOK(S.deck)) simMull(Z().hand, S.seat, +$("#mm-n").value, "mm-sim");
-  const nb = $("#mm-next"); if (nb) nb.addEventListener("click", () => { $("#mm-n").value = String(+$("#mm-n").value + 1); Z().hand = []; mmPick = null; save(); renderMullSeg(); renderCards(); update(); renderMesaMull(); });
 }
+function mullBtns(){ const n = +$("#mm-n").value, b = mmBottom(n), h = Z().hand.length, k = $("#mm-keep"), m = $("#mm-next");
+  k.disabled = !h || (b>0 && h===7 && (!mmPick || mmPick.length!==b)); k.innerHTML = `${b && h===7 ? `Me quedo y mando ${b} al fondo` : "Me quedo con esta mano"} <kbd>K</kbd>`; m.hidden = n>=4; m.innerHTML = `Mulligan${n<4?` a ${7-mmBottom(n+1)}`:""} <kbd>M</kbd>`; }
+$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) Z().hand = lessCards(hand,mmPick); mmPick = null; mmTouch = false; S.kept = 1; save(); renderCards(); update(); window.scrollTo(0,0); });
+$("#mm-next").addEventListener("click", () => { const n = +$("#mm-n").value; if (n>=4) return; $("#mm-n").value = String(n+1); Z().hand = []; mmPick = null; mmTouch = false; selZone = "hand"; save(); renderMullSeg(); renderCards(); update(); if (canType()) { drawKey = true; $("#pick-q").focus(); } });
+$("#btn-remull").addEventListener("click", () => { S.kept = 0; update(); $("#p-setup").open = false; });
 ["mm-n","mm-free"].forEach(id => $("#"+id).addEventListener("change", renderMesaMull));
 $("#mm-ai").addEventListener("click", async () => {
   if (!aiReady()) return;
@@ -8504,7 +8614,7 @@ function route(){
   if ((view === "mesa" || view === "ajuste" || view === "partidas") && !isOwner()) view = "lock";
   if (view === "ajuste") renderAjuste();
   if (view === "partidas") pjRender();
-  VIEWS.forEach(v => document.getElementById("view-"+v).hidden = v !== view);
+  VIEWS.forEach(v => document.getElementById("view-"+v).hidden = v !== view); document.body.classList.toggle("mesa-on", view==="mesa");
   const tab = (view === "mazo" || DECK_VIEWS.some(x=>x[0]===view)) ? "mazos" : view;
   document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.tab===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   const names = {inicio:"",elegir:"Elige tu mazo",mazos:"Mazos",meta:"Meta",combos:"Combos",politica:"Política",glosario:"Glosario",reglas:"Reglas e interacciones",mulligan:"Mulligan",mesa:"Mesa",ajuste:"Ajustar lista",partidas:"Mis partidas",lock:"Mesa"};
