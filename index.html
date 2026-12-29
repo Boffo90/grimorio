@@ -4533,7 +4533,7 @@ DECKS.shangchi = {
     ["containment priest","Containment Priest: lo que entra sin lanzarse se exilia (GSZ, Chord, Natural Order, Yisan). Lanza las piezas desde la mano."],
     ["torpor orb","Torpor Orb / Hushbringer: sin triggers de entrada (Formidable Speaker, Eternal Witness, Woodland Bellower). Los combos de maná no dependen de entrar."],
     ["drannith","Drannith Magistrate: no lanzas a Shang-Chi desde la zona de mando. Ulvenwald Tracker o Archdruid's Charm."],
-    ["opposition agent","Opposition Agent: se queda con tus búsquedas. Usa Duskwatch, Eladamri o combos ya armados."],
+    ["opposition agent","Opposition Agent: se queda con tus búsquedas. Usa Duskwatch, Eladamri o combos ya armados; sácalo con Tracker, Archdruid's Charm (modo daño), Legolas o Talon Gates."],
     ["tidebinder","Tishana's Tidebinder: contrarresta una activación (Yisan, Sabertooth, Fauna) y le quita las habilidades a esa criatura."],
     ["stifle","Stifle o Trickbind: frenan activaciones de Yisan o Sabertooth, no las de maná."],
     ["rule of law","Rule of Law / Archon of Emeria: un hechizo por turno. Yisan y Fauna Shaman son habilidades: tus líneas siguen."],
@@ -6525,7 +6525,7 @@ function seqCompute(run){
   const r = SHCSIM.turn(s0, {width:260, depth:28, ms:1500, more:s0.inf?2:0});
   SEQ = {mine, hate, win:r.win, pick:null, pct:null};
   SEQ.alt = r.ends[0].s;
-  const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; seqRender(); };
+  const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; seqRender(); if (w.ou) agentAlt(run, s0, hate); };
   if (r.win && r.win.ou && !(hate.rhys && r.win.inf.cast)) { setWin(r.win); tutStart(); nowStart(run); return; }
   if (hate.totem) { SEQ.raw = r.ends[0].s; SEQ.ex = SHCSIM.explain(SEQ.raw); SEQ.pick = SEQ.ex ? SEQ.ex.s : SEQ.raw; SEQ.done = 1; seqRender(); tutStart(); return; }
   // La búsqueda rápida no encontró cómo ganar: busca a fondo, por partes, antes de darlo por imposible
@@ -6661,7 +6661,7 @@ function brkHTML(src, i){
   if (!B) return `<button type="button" class="brk" data-src="${src}" data-i="${i}">✋ ${i==="ou"?"Me frenaron el remate":"Me frenaron aquí"}</button>`;
   const b = brkStates(src,i); if (!b) return "";
   const chip = (k,v,l,on) => `<button type="button" class="bchip" data-${k}="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`, spell = b.P && brkSpell(b);
-  const kinds = [["counter","Counter"],["removal","Removal"],["robo","Me lo robaron"],["blank","Perdió sus habilidades"]];
+  const kinds = [["counter","Counter"],["removal","Removal"],["robo","Me lo robaron"],["blank","Perdió sus habilidades"]].concat((S.deck==="shangchi"?shcHate():dHate()).agent ? [] : [["agent","Opposition Agent"]]);
   let h = `<div class="brkbox"><p><b>¿Qué pasó?</b></p><div class="bchips">${kinds.map(([k,l])=>chip("k",k,l,B.k===k)).join("")}</div>`, ok = false;
   if (B.k==="counter") {
     if (b.P) { h += `<p>${spell ? `Counterearon <b>${esc(brkShort(spell))}</b>. ${spell===D().commander?"Vuelve a la zona de mando y cuesta {2} más.":"Va al cementerio."}` : "Counterearon la habilidad o el trigger (Trickbind, Stifle…)."} El maná y los costos ya están pagados.</p>`; ok = true; }
@@ -6670,6 +6670,9 @@ function brkHTML(src, i){
       if (!l.length && b.loop) { h += `<p>Este infinito usa solo habilidades. Si te frenaron una (Trickbind, Stifle…), seguimos con lo que te queda en mesa.</p>`; ok = true; }
       else if (!l.length) h += `<p>No te quedan cartas en la mano que te puedan counterear en este remate. Si sacaron una pieza, usa Removal.</p>`;
       else { if (!B.sel.length && nm(l[0])<999) B.sel = [l[0]]; h += `<p>¿Qué te counterearon?</p><div class="bchips">${l.map(c=>chip("c",c,brkShort(c),B.sel.includes(c))).join("")}</div>`; ok = B.sel.length>0; } }
+  } else if (B.k==="agent") {
+    const g = brkAgent(b).got, op = agentOpps(); if (!B.sel.length && op.length===1) B.sel = [String(op[0].i)];
+    h += `<p>${g.length?`El rival exilia <b>${esc(g.map(brkShort).join(", "))}</b> y puede jugarla${g.length>1?"s":""}. Lo que pagaste ya está pagado.`:b.P?"Este paso no busca: lo cuento como resuelto.":"Cuento todo lo anterior como resuelto."} Desde ahora el plan no busca más.</p><p>¿Quién lo bajó?</p><div class="bchips">${op.map(({o,i})=>chip("c",String(i),`Seat ${oppSeats()[i]}${o.name?" · "+o.name:""}`,B.sel.includes(String(i)))).join("")}</div>`; ok = B.sel.length>0;
   } else if (B.k) {
     const l = [...new Set(b.C.f.map(p=>p.c))].filter(c=>c!==SHCSIM.TOK && c!==DSIM.TR), nm = c => { const k = b.t.indexOf(brkShort(c)); return (DTYPE(c)==="l"?2000:0)+(k<0?999:k); }; l.sort((x,y)=>nm(x)-nm(y));
     h += `<p>¿Qué ${B.k==="robo"?"te robaron":B.k==="blank"?"perdió sus habilidades":"te sacaron"}? Marca todo lo que corresponda.</p><div class="bchips">${l.map(c=>chip("c",c,brkShort(c),B.sel.includes(c))).join("")}</div>`;
@@ -6684,7 +6687,7 @@ function brkBind(box){
   box.querySelectorAll(".brk").forEach(b=>b.addEventListener("click",()=>{ BRK = {src:b.dataset.src, i:b.dataset.i, k:null, sel:[], d:"grave"}; if (/^\d+$/.test(BRK.i)) BRK.i = +BRK.i; re(".brkbox .bchip"); }));
   box.querySelectorAll(".bchip").forEach(b=>b.addEventListener("click",()=>{ const x = b.dataset; let f = "";
     if (x.k) { BRK.k = x.k; BRK.sel = []; f = `.bchip[data-k="${x.k}"]`; } else if (x.d) { BRK.d = x.d; f = `.bchip[data-d="${x.d}"]`; }
-    else if (x.c) { const one = BRK.k==="counter", k = BRK.sel.indexOf(x.c); if (one) BRK.sel = [x.c]; else if (k>=0) BRK.sel.splice(k,1); else BRK.sel.push(x.c); f = `.bchip[data-c="${CSS.escape(x.c)}"]`; } re(f); }));
+    else if (x.c) { const one = BRK.k==="counter"||BRK.k==="agent", k = BRK.sel.indexOf(x.c); if (one) BRK.sel = [x.c]; else if (k>=0) BRK.sel.splice(k,1); else BRK.sel.push(x.c); f = `.bchip[data-c="${CSS.escape(x.c)}"]`; } re(f); }));
   const g = box.querySelector("[data-go]"), c = box.querySelector("[data-x]"), u = box.querySelector("#pb-undo"), p = box.querySelector("#pact-ok");
   if (g) g.addEventListener("click", brkGo); if (c) c.addEventListener("click",()=>{ BRK = null; re(); });
   if (u) u.addEventListener("click", undo); if (p) p.addEventListener("click",()=>{ Z().pact = 0; update(); if (S.deck==="shangchi") seqRender(); });
@@ -6696,13 +6699,50 @@ function brkGo(){
     if (b.P) { const sp = brkSpell(b); s = brkCounter(b); txt = sp ? `te counterearon ${brkShort(sp)}` : "te frenaron una habilidad"; }
     else if (B.sel.length) { const c = B.sel[0]; s = {...b.C, h:b.C.h.slice(), gy:b.C.gy.slice(), f:b.C.f.slice()}; if (!rmA(s.h,c)) { const i = s.f.findIndex(p=>p.c===c); if (i>=0) s.f.splice(i,1); } s.gy.push(c); txt = `te counterearon ${names}`; }
     else { s = {...b.C}; txt = b.fin==="dack" ? "te frenaron el trigger de Dack" : "te frenaron la habilidad"; }
-  } else { const r = brkTake(b.C, B.sel, B.k==="robo"?"stolen":B.k==="blank"?"blank":B.d); s = r.s; notes = r.notes; txt = (B.k==="blank"?"perdió sus habilidades ":B.k==="robo"?"te robaron ":B.d==="exile"?"te exiliaron ":B.d==="hand"?"te devolvieron a la mano ":"te sacaron ")+names; }
+  } else if (B.k==="agent") { const r = brkAgent(b), o = S.opps[+B.sel[0]]; s = r.s; o.tags = (o.tags||[]).concat("opposition agent"); txt = "te bajaron Opposition Agent"+(r.got.length?` y se quedó con ${r.got.map(brkShort).join(", ")}`:""); renderOpps(); }
+  else { const r = brkTake(b.C, B.sel, B.k==="robo"?"stolen":B.k==="blank"?"blank":B.d); s = r.s; notes = r.notes; txt = (B.k==="blank"?"perdió sus habilidades ":B.k==="robo"?"te robaron ":B.d==="exile"?"te exiliaron ":B.d==="hand"?"te devolvieron a la mano ":"te sacaron ")+names; }
   if (b.ou) s.inf = 1;
   Z().pb = {t:txt+at+(notes.length?` (${notes.join(", ")})`:"")}; S.tax = S.tax||{}; if (s.tax!==undefined) S.tax[S.deck] = s.tax; $("#tax").value = S.tax[S.deck]||0;
   S.log.push({r:S.round, s:S.active, t:`Plan B: ${txt}${at}`, sys:true}); renderLog();
   const L = B.src==="n" || B.src==="m" ? S.landed : undefined; // turno rival: conserva si bajaste tierra
   if (S.deck==="shangchi") { SEQ.ex = null; SEQ.pick = s; seqApply(L, 1); } else { if (L!==undefined) s.land = L; DSEQ.cur = {s}; dApply(1); }
   const q = $("#seq"); if (q) q.scrollIntoView({block:"start"});
+}
+// Cartas que un paso saca de tu biblioteca buscando (las robadas o reveladas no cuentan)
+function srchGot(P, C, t){
+  if (/^Eladamri|robas |roba |revela|Noxious Revival|Brainstorm|del cementerio/.test(t)) return [];
+  const cmd = D().commander, all = s => s.h.concat(s.gy, s.ex, s.f.map(p=>p.c), s.top?[s.top]:[]).map(frontOf), a = all(P), r = [];
+  all(C).forEach(c => { if (c===cmd || c===SHCSIM.TOK || c===DSIM.TR) return; const i = a.indexOf(c); if (i>=0) a.splice(i,1); else r.push(c); });
+  // Woodland Bellower buscado por otra carta: si se lo quedan, su propia búsqueda no ocurre
+  return r.length>1 && r.includes("Woodland Bellower") ? ["Woodland Bellower"] : r;
+}
+// Opposition Agent en respuesta a la búsqueda: el costo está pagado y el rival exilia lo que encontraste
+function brkAgent(b){
+  if (!b.P) return {s:{...b.C}, got:[]};
+  const {P,C,t} = b, got = srchGot(P,C,t), s = {...C, h:C.h.slice(), gy:C.gy.slice(), ex:C.ex.slice(), f:C.f.slice(), st:(C.st||[]).slice()}; if (!got.length) return {s, got};
+  const old = new Set(P.f.map(p=>p.id)), out = c => { for (const z of ["h","gy","ex"]) { const n = l => l.filter(x=>frontOf(x)===c).length; if (n(s[z])>n(P[z])) { s[z].splice(s[z].map(frontOf).lastIndexOf(c),1); return; } } if (s.top && frontOf(s.top)===c) { s.top = P.top; return; } let i = -1; s.f.forEach((p,j)=>{ if (frontOf(p.c)===c && (p.id===undefined || !old.has(p.id))) i = j; }); if (i>=0) s.f.splice(i,1); };
+  if (got[0]==="Woodland Bellower") { const extra = s.f.filter(p=>!old.has(p.id)&&p.c!=="Woodland Bellower"&&!P.h.includes(p.c)&&!P.gy.includes(p.c)); extra.forEach(p=>s.f.splice(s.f.indexOf(p),1)); }
+  got.forEach(c => { out(c); s.ex.push(c); s.st.push(c); }); s.etb = P.etb; s.tp = 0; s.rd = P.rd;
+  return {s, got};
+}
+const agentOpps = () => S.opps.map((o,i)=>({o,i})).filter(({o})=>o.alive);
+// ¿Algún rival puede tener negro? (sin comandante anotado, se asume que sí)
+const maybeBlack = () => agentOpps().some(({o}) => { const h = cmdrLookup(o.name); return !h.length || h.some(e=>!e.c || e.c.includes("B")); });
+const AG_OUT = {"Ulvenwald Tracker":"Ulvenwald Tracker ({1}{G}, girar): pelea con una criatura tuya de fuerza 2 o más","Archdruid's Charm":"Archdruid's Charm en modo daño, no en modo búsqueda","Legolas's Quick Reflexes":"Legolas's Quick Reflexes en una criatura de fuerza 2 o más, y luego gírala","Talon Gates of Madara":"Talon Gates of Madara desde la mano ({4}): lo saca de fase hasta el próximo turno de su dueño, y mientras tanto buscas normal","Into the Flood Maw":0,"Chain of Vapor":0,"Snapback":0,"Firestorm":0,"Culling Ritual":0,"Otawara, Soaring City":0};
+function agentNote(q){
+  const z = Z(), st = (q.ex ? q.ex.steps : []);
+  if (q.hate && q.hate.agent) { const l = (REMOVAL[S.deck]||[]).filter(c=>c in AG_OUT && (z.hand.includes(c) || (c==="Ulvenwald Tracker" && z.field.includes(c) && !blkMode(c)))).map(c=>AG_OUT[c]||c);
+    return `<p class="xtra"><b>Opposition Agent en la mesa (3/2):</b> este plan no busca nada. ${l.length?`Puedes sacarlo con: ${esc(l.join("; "))}. Cuando salga, quítale la marca al rival y el plan vuelve a buscar.`:"No tienes a mano cómo sacarlo: pide ayuda a la mesa o espera. Si sale, quítale la marca al rival."}</p>`; }
+  if (S.deck!=="shangchi" || !q.win || !q.ex || !maybeBlack()) return "";
+  const w = []; st.forEach((x,i) => { const a = q.ex.at(x.i-1), c = q.ex.at(x.i); if (a && c && srchGot(a.s,c.s,x.t).length) w.push(i+1); });
+  if (!w.length) return q.nsOn ? `<p class="xtra"><b>Línea sin búsquedas:</b> hasta el infinito, Opposition Agent no la toca.</p>` : "";
+  return `<p class="xtra"><b>Ojo con Opposition Agent (flash, {2}{B}):</b> este plan busca en ${w.length===1?`el paso ${w[0]}`:`los pasos ${w.slice(0,-1).join(", ")} y ${w[w.length-1]}`}. Si cae en respuesta, se queda con esa carta y corta las búsquedas que siguen. ${q.ns ? `<b>También ganas sin buscar.</b> <button type="button" class="btn sm" id="ns-go">Ver esa línea</button>` : `${q.ns===0?"No encontré otra línea que gane sin buscar. ":""}${z.field.includes("Dosan the Falling Leaf") && q.mine ? "Con Dosan en mesa no pueden lanzarlo en tu turno." : z.hand.includes("Dosan the Falling Leaf") ? "Si te alcanza el maná, lanza Dosan antes de buscar: no podrán lanzarlo en tu turno." : "Antes de partir, mira si algún rival con negro tiene 3 manás abiertos."}`}</p>`;
+}
+// Busca una línea que gane igual sin buscar en la biblioteca
+function agentAlt(run, s0, hate){
+  if (hate.agent || !SEQ || !SEQ.win || !maybeBlack() || !/<b>Ojo/.test(agentNote(SEQ))) return;
+  setTimeout(() => { if (run!==seqRun || !SEQ || !SEQ.win) return; SHCSIM.setHate({...hate, agent:true}); let w = null; try { w = SHCSIM.turn(s0,{width:300,depth:32,ms:1200,more:2}).win; } finally { SHCSIM.setHate(hate); }
+    SEQ.ns = w && w.ou ? w : 0; if (!BRK) seqRender(); }, 60);
 }
 // Rivales que cambian el plan de Shang-Chi
 function foeNote(ou){
@@ -6760,7 +6800,7 @@ function seqRender(pending){
   const li = ex ? stp.map((x,i)=>brkLi(stepLi(x), bk, "s", i, x.t)).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
   const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + rhysNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + rhysNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
@@ -6785,6 +6825,7 @@ function seqRender(pending){
   box.innerHTML = nowHTML() + h; brkBind(box); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
   const l = $("#seq-land"); if (l) l.addEventListener("change", e => { S.landed = e.target.checked; update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", () => seqApply());
+  { const g = $("#ns-go"); if (g) g.addEventListener("click", () => { const w = SEQ.ns; SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.nsOn = 1; SEQ.ex = SHCSIM.explain(w.s); seqRender(); }); }
   const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; TRN().inf = 0; renderMana(); renderManaSum(); update(); });
   box.querySelectorAll(".sopt").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; seqSet(SEQ.opts[+k]); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${n+1} pasos`; }
@@ -7184,7 +7225,7 @@ function dLand(st, s0, end, win){
 }
 function dRender(pending){
   const q = DSEQ, box = $("#seq"); if (!q) return; box.style.opacity = ""; const when = q.mine?"este turno":"en tu próximo turno", P = x=>Math.round(100*x)+"%"; let h = "";
-  const bk = !pending && q.mine, extra = pbHTML() + pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const bk = !pending && q.mine, extra = pbHTML() + agentNote(q) + pregHTML() + (q.mine && q.extra ? `<p class="xtra">Partes con <b>${q.extra} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) { const st = dLand(DSIM.all(q.win), q.s0, q.win.s, true), pr = DSIM.protLeft(q.win.s);
     h = `<div class="seqbox win"><b class="st">✓ Puedes ganar ${when}</b>${extra}<ol>${st.map((x,i)=>brkLi(dLi(x),bk,"d",i,x.t)).join("")}${brkLi(`<li><b>${esc(q.win.t)}</b></li>`,bk,"d","fin")}</ol><p><b>Protección que te queda:</b> ${pr.length?esc(pr.join(", ")):"ninguna"}${q.win.pre?", además de Silence":""}.${!pr.length&&!q.win.pre?" Si alguien tiene maná azul abierto, piensa si te conviene esperar.":""}</p>`;
     const tb = $("#tb-best"); if (tb) { tb.className = "tb-best go"; tb.textContent = `✓ Puedes ganar ${when}: ${st.length+1} pasos`; } }
