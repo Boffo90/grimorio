@@ -7655,8 +7655,8 @@ function simPlay(d, h, seat, o, sd){
 const SHC_ACT = new Set(["Yisan, the Wanderer Bard","Fauna Shaman","Survival of the Fittest","Formidable Speaker","Marvin, Murderous Mimic","Pili-Pala","Ashaya, Soul of the Wild","Temur Sabertooth","Green Sun's Zenith","Chord of Calling","Natural Order","Eldritch Evolution","Nature's Rhythm","Finale of Devastation","Summoner's Pact","Worldly Tutor","Shared Summons","Celestial Reunion","Archdruid's Charm","Invasion of Ikoria","Ecological Appreciation","Magus of the Order","Skyshroud Poacher","Woodland Bellower","Eladamri, Korvecdal","Duskwatch Recruiter","Crop Rotation","Sylvan Scrying","Elvish Harbinger","Regal Force"]);
 function simVerdict(d, o, n){
   const nada = (o.n-o.i4)/o.n, flood = d==="shangchi" && o.act===0;
-  const val = o.v/o.n, cut = SIM_CUT[d][Math.min(n,4)], P = x => Math.round(100*x/o.n)+"%", v = val >= cut+.05 ? "keep" : val <= cut-.05 ? "mull" : "borderline", tie = v==="borderline" && n===0 && d==="shangchi" && nada>=.25;
-  const why = d==="shangchi" ? `${tie?`Empate en puntaje, pero en ${P(o.n-o.i4)} de las partidas no llegas a nada y este mulligan es gratis: cámbiala. `:""}${flood?"Le falta acción: no tiene tutor, motor ni pieza de combo, así que dependes de robarlos. ":""}Ganas (infinito y remate) en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)}. El infinito solo, con o sin remate: ${P(o.i3)} y ${P(o.i4)}.${(o.i4-o.b)/o.n>.15?" Ojo: a esta mano le suele faltar el remate.":""} Shang-Chi en turno 2 o antes: ${P(o.c)}.`
+  const val = o.v/o.n, cut = SIM_CUT[d][Math.min(n,4)], P = x => Math.round(100*x/o.n)+"%", v = val >= cut+.05 ? "keep" : val <= cut-.05 ? "mull" : "borderline", tie = v!=="mull" && n===0 && d==="shangchi" && nada>=.25 && val < cut+(flood?.15:.05);
+  const why = d==="shangchi" ? `${tie?`Su puntaje es parecido al de una mano nueva, y en ${P(o.n-o.i4)} de las partidas no llegas a nada. Este mulligan es gratis: cámbiala. `:""}${flood?"Le falta acción: no tiene tutor, motor ni pieza de combo, así que dependes de robarlos. ":""}Ganas (infinito y remate) en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)}. El infinito solo, con o sin remate: ${P(o.i3)} y ${P(o.i4)}.${(o.i4-o.b)/o.n>.15?" Ojo: a esta mano le suele faltar el remate.":""} Shang-Chi en turno 2 o antes: ${P(o.c)}.`
     : `Ganas en turno 3 o antes: ${P(o.a)}; en turno 4 o antes: ${P(o.b)} (${o.b?Math.round(100*o.p/o.b):0}% de esas, con protección). ${d==="nickdack"?"Necropotence, Ad Nauseam u otro motor":"Motor de robo"} en turno 2 o antes: ${P(o.c)}.`;
   return {v:tie?"mull":v, why, nada, cmp:`Puntaje ${Math.round(100*val)} contra ${Math.round(100*cut)} que esperas si haces mulligan${n===0?" (el primero es gratis)":""}.`};
 }
@@ -7685,7 +7685,7 @@ function simMull(cards, seat, n, id){
     if (run !== simRun) return; const t0 = Date.now(); simSetup(d); if (d==="shangchi") SHCSIM.setHate({});
     while (Date.now()-t0 < 40 && (left || o.n < N)) {
       if (left) { const [g,q] = ST[stage], x = al.find(y=>y.o.n<g); if (x) simPlay(d,x.q,seat,x.o,7+x.o.n*7919); else { al.sort((a,b)=>b.o.v/b.o.n-a.o.v/a.o.n); al = al.slice(0,q); if (++stage>=ST.length || al.length===1) { left = 0; h = al[0].q; o = simNew(); o.bot = al[0].bot; if (!mmTouch && Z().hand.length===7) { mmPick = o.bot.slice(); renderMullBottom(); seqSchedule(); } } } }
-      else simPlay(d,h,seat,o);
+      else simPlay(d,h,seat,o,7+o.n*7919); // mismas partidas siempre: la misma mano da el mismo veredicto
     }
     if (!left && o.n >= N) { simCache[k] = o; show(o, true); if (DDECK()) dState(); return; }
     if (!left && o.n >= 30) show(o, false); else if (left) el.innerHTML = `<p class="small">Comparando qué conviene mandar al fondo…</p>`; setTimeout(chunk, 0);
