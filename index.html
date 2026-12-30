@@ -688,6 +688,8 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa .zrow{flex:1 1 100%;border:0;background:none;padding:6px 8px;gap:6px;min-height:46px}
 #view-mesa .zrow.none{flex:0 1 auto;min-height:0;padding:2px 8px}
 #view-mesa .zrow .zl{min-width:78px}#view-mesa .zrow.none .zl{min-width:0;font-weight:600}
+.fgs{flex:1 1 100%;min-width:0;display:grid;gap:6px}.fg{display:flex;gap:8px;align-items:baseline}.fl{flex:0 0 108px;font-size:12.5px;color:var(--muted)}.fl b{color:var(--ink)}.fb{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:640px){.fg{display:block}.fl{display:block;margin-bottom:4px}}
 #view-mesa .zrow.sel{background:var(--lapis-soft);box-shadow:none}
 #view-mesa .zrow .cchip{font-size:14.5px;padding:7px 11px;border-radius:8px;background:var(--paper)}
 .tokchip{font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px dashed var(--good);color:var(--good)}
@@ -5113,7 +5115,14 @@ function renderZones(){
   const bks = blkOf(Z()).map(e=>e.c), tf = tapFlags(), ebm = S.deck==="shangchi" ? ebOf(Z()).map(e=>({...e})) : [];
   const ebMark = (c,t) => { let i = ebm.findIndex(e=>e.c===c&&!!e.t===!!t); if (i<0) { const n = Z().field.filter(x=>x===c).length; if (ebm.filter(e=>e.c===c).length===n || !Z().field.some((x,j)=>x===c&&!!tf[j]===!!(ebm.find(e=>e.c===c)||{}).t)) i = ebm.findIndex(e=>e.c===c); } if (i<0) return ""; ebm.splice(i,1); return " · criatura"; };
   $("#zones").innerHTML = ZONES.filter(zShown).map(z => `<div class="zrow${z===selZone?" sel":""}${z!=="hand"&&z!=="field"&&!Z()[z].length?" none":""}" data-z="${z}"><button type="button" class="zl" data-z="${z}">${ZLABEL[z]} ${Z()[z].length}</button>${
-    Z()[z].length ? Z()[z].map((c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}${z==="field"&&S.deck==="shangchi"?ebMark(c,tf[i])+(c==="Hickory Woodlot"?` (${Z().hick||2})`:""):""}${z==="field"&&bks.includes(c)?(bks.splice(bks.indexOf(c),1)," · sin habilidades"):""}</button>`).join("") : `<span class="zempty">${z==="hand"||z==="field"?"Vacío":""}</span>`}${z==="field"&&S.deck==="shangchi"&&TK().creature?`<span class="tokchip">Llanowar Elves (ficha)${TK().creature>1?" ×"+TK().creature:""}</span>`:""}</div>`).join("");
+    Z()[z].length ? byType(z, (c,i) => `<button type="button" class="cchip${z==="field"&&tf[i]?" tapped":""}" data-t="${z==="field"&&tf[i]?1:0}" data-c="${esc(c)}">${z==="field"&&tf[i]?"↷ ":""}${esc(c)}${z==="field"&&c==="Gemstone Caverns"&&Z().luck?" 🍀":""}${z==="field"&&S.deck==="shangchi"?ebMark(c,tf[i])+(c==="Hickory Woodlot"?` (${Z().hick||2})`:""):""}${z==="field"&&bks.includes(c)?(bks.splice(bks.indexOf(c),1)," · sin habilidades"):""}</button>`, z==="field"&&S.deck==="shangchi"&&TK().creature?`<span class="tokchip">Llanowar Elves (ficha)${TK().creature>1?" ×"+TK().creature:""}</span>`:"", tf) : `<span class="zempty">${z==="hand"||z==="field"?"Vacío":""}</span>`}</div>`).join("");
+}
+// El campo se muestra por tipo de carta, en orden alfabético y con cuántas hay de cada uno, para compararlo con la mesa real. Solo cambia la vista: el orden guardado no se toca
+function byType(z, chip, tok, tf){
+  if (z!=="field") return Z()[z].map(chip).join("");
+  const g = {}; Z().field.forEach((c,i) => { const k = c==="Dryad Arbor" ? "c" : typeOf(c); (g[k] = g[k]||[]).push([c,i]); });
+  const nt = tok ? TK().creature : 0; if (tok && !g.c) g.c = [];
+  return `<div class="fgs">${PAL_ORDER.filter(([k])=>g[k]).map(([k,lab]) => `<div class="fg"><span class="fl">${lab} <b>${g[k].length+(k==="c"?nt:0)}</b></span><div class="fb">${g[k].sort((a,b)=>a[0].localeCompare(b[0],"en",{ignorePunctuation:true}) || (tf[a[1]]?1:0)-(tf[b[1]]?1:0) || a[1]-b[1]).map(([c,i])=>chip(c,i)).join("")}${k==="c"&&tok?tok:""}</div></div>`).join("")}</div>`;
 }
 // Lista del mazo por tipo de carta y en orden alfabético
 const PAL_ORDER = [["c","Criaturas"],["i","Instantáneos"],["s","Conjuros"],["a","Artefactos"],["e","Encantamientos"],["p","Planeswalkers"],["b","Batallas"],["l","Tierras"],["x","Otras"]];
