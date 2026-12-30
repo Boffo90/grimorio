@@ -3412,7 +3412,6 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
         </div>
         <div id="pod-row" class="podbox"></div>
         <div class="row" style="margin-top:10px">
-          <button class="btn primary" data-pod="0" type="button">Mesa: Dihada · Magda · Urza</button>
           <button class="btn primary" id="btn-rematch" type="button">Revancha (misma mesa)</button>
           <button class="btn pj-new" type="button">Anotar resultado</button>
           <button class="btn" id="btn-clear" type="button">Nueva partida</button>
@@ -6153,7 +6152,7 @@ const MATCHUP = { hashaton: {
     peligro:"Azorius de artefactos: criaturas artefacto con +2/+2 y {6} para copiar un artefacto propio. Con maná infinito copia lo que quiera.",
     frena:"Counters azules. Revisa si juega Stifle, Tishana's Tidebinder, Grafdigger's Cage o Torpor Orb: si aparece Stifle, Flicker of Fate entra.",
     resp:"Cursed Totem le apaga la habilidad. Strix Serenade y Spell Snare contra sus artefactos baratos. Blind Obedience: sus artefactos entran girados.",
-    ventana:"Es el rival menos peligroso de la mesa: guarda tu interacción para Dihada y Magda."},
+    ventana:"Suele ser menos peligroso que un turbo: guarda tu interacción para los rivales más rápidos."},
   "Arcum Dagsson": {
     peligro:"Combo de artefactos. Cuando Arcum puede girarse (sin mareo, o con Lightning Greaves) y tiene una criatura artefacto, busca cualquier artefacto no criatura a velocidad de instantáneo.",
     frena:"En respuesta al trigger de Dack puede buscar Grafdigger's Cage o Torpor Orb. Es azul: espera counters gratis y quizás Stifle.",
@@ -8589,13 +8588,6 @@ function loadAll(){
   $("#mesa-eyebrow").textContent = D().short;
   fillDatalist(); fillCmdrList(); renderCards(); renderOpps(); renderSeatline(); fillWho(); renderQlog(); renderLog(); update();
 }
-// Mesas guardadas: funcionan también dentro del artifact, sin enlace ni clave
-const SAVED_PODS = [
-  {label:"Mesa: Dihada · Magda · Urza", deck:"hashaton", seat:2, flex:"Grand Abolisher",
-   side:{"Blind Obedience":"Copy Enchantment","Spell Snare":"Praetor's Grasp","Aura of Silence":"Damping Sphere"},
-   opps:[{name:"Magda, Brazen Outlaw",list:""},{name:"Urza, Prince of Kroog",list:""},{name:"Dihada, Binder of Wills",list:""}]}
-];
-function loadSavedPod(i){ if (SAVED_PODS[i]) loadPod(SAVED_PODS[i]); }
 function loadPod(P){
   const keepFlex = S.flex, keepSide = S.side;
   S = blank(); S.flex = keepFlex; S.side = keepSide; S.deck = P.deck; S.seat = P.seat; S.round = 1; S.active = 1;
@@ -8605,7 +8597,6 @@ function loadPod(P){
   shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll();
   resetMull(); $("#p-setup").open = false;
 }
-document.querySelectorAll("[data-pod]").forEach(b => b.addEventListener("click", () => loadSavedPod(+b.dataset.pod)));
 $("#btn-rematch").addEventListener("click", () => { REP.since = Date.now(); repSave();
   const keep = {deck:S.deck, seat:S.seat, flex:S.flex, side:S.side, listV:S.listV, opps:S.opps.map(o=>({name:o.name, list:o.list||"", text:"", life:40, alive:true, tags:[], open:null}))};
   S = Object.assign(blank(), keep); S.active = 1; shots.fill(null); $("#ai-out").innerHTML=""; $("#ai-meta").textContent=""; convo=[]; loadAll();
