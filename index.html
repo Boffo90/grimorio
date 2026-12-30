@@ -6128,7 +6128,7 @@ const SHCSIM = (() => {
     return [g,k,r,cr];
   }
   const ready = (s,p) => !p.t && !(isC(p.c) && p.s && !has(s,SHC));
-  const setP = (s,p,ch) => { const i = s.f.indexOf(p), q = {...p, ...ch}; s.f[i] = q; return q; };
+  const setP = (s,p,ch) => { const i = s.f.indexOf(p), q = {...p, ...ch}; if (ch.t===0 || ch.mt===undefined && !p.t) q.mt = 0; s.f[i] = q; return q; };
   // Sacrifica una tierra: si tenía earthbend, muere y vuelve girada (Hickory Woodlot, con sus contadores nuevos)
   const sacL = (s,p) => { s.f.splice(s.f.findIndex(q=>q===p||(p.id&&q.id===p.id)),1); if (p.e && !H.jail) s.f.push({c:p.c, id:++PID, t:1, s:0, u:0, l:p.l, v:p.c==="Hickory Woodlot"?2:0}); else s.gy.push(frontOf(p.c)); };
   function tapMana(s,p){ const o = out(s,p); if (!o) return false; if (s.ev) s.ev.push({k:"tap", id:p.id, c:p.c, o, cre:isCp(p)});
@@ -6136,7 +6136,7 @@ const SHCSIM = (() => {
     if (p.c===HALF) s.hf = 1;
     if (p.c==="Lotus Petal") { s.f.splice(s.f.indexOf(p),1); s.gy.push(p.c); }
     else if (p.c==="Hickory Woodlot") { const v = (p.v||2)-1; if (v<=0) sacL(s,p); else setP(s,p,{t:1,v}); }
-    else setP(s,p,{t:1});
+    else setP(s,p,{t:1, mt:isC(p.c) && !o[1] && !o[2] && !o[3] ? o[0] : 0});
     return o; }
   const SCALE = [CR,CD,PT,EA,WC,KA,FR,MV];
   const log = (s,t) => { s.log = {p:s.log, t}; s.n++; };
@@ -6488,8 +6488,10 @@ const SHCSIM = (() => {
     { const j = has(s,JT); if (j && !j.v && total(s,"abi")>=2) go("Sube de nivel a Joraga Treespeaker (da 2)", x => { if (!pay(x,1,1,"abi")) return false; setP(x,j,{v:1}); }); }
     for (const p of actors(LM)) { const d = worst(s,()=>true); if (d && val(d)<3 && total(s,"abi")) go(`${who(p,LM)}: descarta ${sh(d)}, crea una ficha Llanowar Elves`, x => { setP(x,p,{t:1}); if (!pay(x,1,0,"abi")) return false; rmH(x,d); x.gy.push(d); enter(x,TOK); }); }
     if (el && ready(s,el) && bf() && total(s,"abi")) { const two = s.f.filter(p=>p!==el&&isC(p.c)&&!p.t).sort((a,b)=>(ready(s,a)?1:0)-(ready(s,b)?1:0)||val(a.c)-val(b.c)).slice(0,2);
+      // si faltan, usa las que ya di por giradas por maná y devuelve ese maná
+      const bk = two.length<2 ? s.f.filter(p=>p!==el&&isC(p.c)&&p.t&&p.mt>0).sort((a,b)=>a.mt-b.mt).slice(0,2-two.length) : [], bm = bk.reduce((a,p)=>a+p.mt,0), two0 = two.slice(); if (bk.length && s.g>=bm+(s.r?0:1)) two.push(...bk);
       const cs = uniq.filter(c=>D(c)[0]==="c"&&D(c)[1]>=3).concat(s.top&&isC(s.top)?["^"+s.top]:[]);
-      if (two.length===2) for (let c of cs) { const ft=c[0]==="^"; if (ft) c=c.slice(1); if (H.torpor&&[SP,BEL].includes(c)) continue; go(`Eladamri (girando ${two.map(p=>sh(p.c)).join(" y ")}): pone ${sh(c)} desde ${ft?"el tope":"la mano"}`, x => { if (!pay(x,1,0,"abi")) return false; setP(x,el,{t:1}); two.forEach(p=>setP(x,p,{t:1})); if (ft) x.top=null; else rmH(x,c); put(x,c); }); } }
+      if (two.length===2) for (let c of cs) { const ft=c[0]==="^"; if (ft) c=c.slice(1); if (H.torpor&&[SP,BEL].includes(c)) continue; go(`Eladamri (girando ${two.map(p=>sh(p.c)).join(" y ")}): pone ${sh(c)} desde ${ft?"el tope":"la mano"}`, x => { if (two.length>two0.length) bk.forEach(p=>{ x.vd = 1; x.g -= p.mt; x.ev.push({k:"void", id:p.id, n:p.mt}); setP(x,p,{mt:0}); }); if (!pay(x,1,0,"abi")) return false; setP(x,el,{t:1}); two0.forEach(p=>setP(x,p,{t:1})); if (ft) x.top=null; else rmH(x,c); put(x,c); }); } }
     return res;
   }
 
@@ -6510,8 +6512,8 @@ const SHCSIM = (() => {
     const W = o.width||60, depth = o.depth||22, t0 = Date.now(), lim = o.ms||1e9;
     let beam = [norm_({...clone(s0), deep:o.deep?1:0, f:s0.f.map(p=>p.id?p:{...p,id:++PID}), log:null, n:0, mu:0, ft:null, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], win = null;
     const seen = new Set(), ends = new Map(), infs = []; let tk = Date.now();
-    const note = s => { if (s.pact || (s.etb && s.etb.length)) return; const e = score(s,true), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+"|"+(s.top||"")+(s.tp?"~":"")+(s.dr||"")+(s.dg||""); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
-    const chk = s => { if (o.must && !s.mu) return false; if (o.prot && !has(s,o.prot)) return false; if (o.first && !s.ft) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n - (H.rhys ? 3*((s.sp||0)-(s0.sp||0)) + (inf.cast ? (inf.net>inf.cast?12:45) : 0) : 0); if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
+    const note = s => { if (s.pact || (s.etb && s.etb.length) || (s.vd && !explain(s))) return; const e = score(s,true) - (H.rhys?.15:.04)*((s.sp||0)-(s0.sp||0)) - (s.hp&&!s0.hp?.3:0), k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+"|"+(s.top||"")+(s.tp?"~":"")+(s.dr||"")+(s.dg||""); const q = ends.get(k); if (!q || e>q.e+1e-6 || (e===q.e && s.n<q.s.n)) ends.set(k,{e,s}); };
+    const chk = s => { if (o.must && !s.mu) return false; if (o.prot && !has(s,o.prot)) return false; if (o.first && !s.ft) return false; if (s.vd && !explain(s)) return false; const inf = (s.eco ? null : infinite(s)) || (s.inf ? {id:"x", t:"Sigues con maná infinito flotando"} : null); if (!inf || (o.inst && !["1","4","x"].includes(inf.id))) return false; const ou = outlet(s,inf); if (o.deep && !ou && infs.length<400) infs.push([s,inf]); const rank = (ou?100:0) - s.n - .4*((s.sp||0)-(s0.sp||0)) - (H.rhys ? 3*((s.sp||0)-(s0.sp||0)) + (inf.cast ? (inf.net>inf.cast?12:45) : 0) : 0); if (!win || rank>win.rank) win = {s, inf, ou, rank}; return true; };
     note(beam[0]); chk(beam[0]);
     for (let d=0; d<depth && beam.length; d++) {
       const rc = win && H.rhys && win.inf.cast; if (win && ((win.ou && !rc) || d > (win.d0||0)+(rc ? 14 : o.more||3))) break;
@@ -6527,12 +6529,12 @@ const SHCSIM = (() => {
     if (o.deep && win && !win.ou) { infs.sort((a,b)=>a[0].n-b[0].n); const vs = new Set();
       let tried = 0; for (const [s,inf] of infs) { if (Date.now()-t0 > lim+3000 || (o.mi && tried>=o.mi)) break; const k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.u||"")+(p.t?"*":"")+(p.v||"")).sort().join()+(s.land?1:0); if (vs.has(k)) continue; vs.add(k); tried++;
         const ou = findOut(s,inf); if (ou) { win = {s, inf, ou, rank:100-s.n, d0:win.d0}; break; } if (o.slice && Date.now()-tk > o.slice) { yield; tk = Date.now(); } } }
-    { const l = [...ends.values()].sort((a,b)=>b.e-a.e), k = l.filter(e=>!e.s.hp||s0.hp); return {win, ends:k.length?k:l}; } // sin victoria, Talon Gates se guarda
+    return {win, ends:[...ends.values()].sort((a,b)=>b.e-a.e)};
   }
   const DECK = () => deckCards("shangchi").filter(c=>c!==SHC && c!=="Forest" && !SHC_SIDE.includes(c)).concat(Array(8).fill("Forest"));
   const blank = () => ({h:[],f:[],gy:[],ex:[],top:null,g:0,c:0,r:0,cr:0,land:0,sp:0,cmd:1,tax:0,eb:0,log:null,n:0});
   const shuf = (a,rnd) => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  function untap(s){ const x = clone(s); x.deep = 0; x.hp = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.inf=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.cs=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
+  function untap(s){ const x = clone(s); x.deep = 0; x.hp = 0; x.vd = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.inf=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.cs=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
   function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>frontOf(p.c)),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
   function draw(s, rnd){ if (s.tp) { s.tp = 0; const es = elves(s); s.top = es.slice(0,5).find(t=>turn(withCard(s,t),{width:10,depth:16}).win) || es[0] || null; } if (s.top) { s.h.push(s.top); s.top=null; return; } if (has(s,LIB)) { pick(s,3,()=>true,rnd); return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
   // Mira n cartas al azar de la biblioteca y se queda con la mejor que cumpla
@@ -6589,7 +6591,7 @@ const SHCSIM = (() => {
   function explain_(end, stop){
     const ch = []; for (let x=end; x; x=x.par) ch.unshift(x);
     const root = ch[0]; if (!root.init) return null;
-    const srcs = [], fl = [], out_ = []; let bad = false;
+    const srcs = [], fl = [], out_ = []; let bad = false; const vds = new Set(ch.flatMap(x=>(x.ev||[]).filter(e=>e.k==="void").map(e=>e.id)));
     root.init.forEach((n,i) => { for (let j=0;j<n;j++) fl.push({k:KS[i], src:{c:"extra", on:1}}); });
     const units = o => o.flatMap((n,i) => Array(n).fill(KS[i]));
     const addTap = (e,i) => srcs.push({id:e.id, c:e.c, u:units(e.o), on:0, i, w:whyTap(e,[ch[i-1],ch[i]]), cre:e.cre, vol:VOL.includes(e.c) || e.c===MV});
@@ -6598,13 +6600,13 @@ const SHCSIM = (() => {
     // ¿hace falta el maná de src para lo que viene desde el paso i?
     const needed = (src,i) => { const sup = {g:0,c:0,r:0,cr:0}, dem = {g:0,c:0,r:0,cr:0}; fl.forEach(f=>sup[f.k]++); srcs.forEach(q => { if (!q.on && !q.dead && q!==src) q.u.forEach(k=>sup[k]++); });
       for (let j=i;j<ch.length;j++) { const evs = ch[j].ev || [];
-        for (let e=0;e<evs.length;e++) { const v = evs[e]; if (v.k==="pay") v.n.forEach((n,q)=>dem[KS[q]]+=n); else if (v.k==="conv") { dem.r += v.n; } else if (v.k==="tap" && j>i) units(v.o).forEach(k=>sup[k]++);
+        for (let e=0;e<evs.length;e++) { const v = evs[e]; if (v.k==="pay") v.n.forEach((n,q)=>dem[KS[q]]+=n); else if (v.k==="void") dem.g += v.n; else if (v.k==="conv") { dem.r += v.n; } else if (v.k==="tap" && j>i) units(v.o).forEach(k=>sup[k]++);
           if (KS.some(k=>dem[k]>sup[k] && src.u.includes(k))) return true; if (v.k==="conv") sup.g += v.n; } }
       return false; };
     const dl = (src,i) => { if (src.vol) return 0; for (let j=i;j<ch.length;j++) { const a = ch[j-1], b = ch[j]; if (!a) continue; const pa = a.f.find(p=>p.id===src.id), pb = b.f.find(p=>p.id===src.id); if (pa && (!pb || (pa.t && !pb.t))) return j; } return 999; };
     const take = (k,i,used) => {
       let f = fl.findIndex(x=>x.k===k && x.src.c!=="extra"); if (f<0) f = fl.findIndex(x=>x.k===k);
-      if (f<0) { const c = srcs.filter(q=>!q.on && !q.dead && q.u.includes(k)).sort((a,b)=>dl(a,i)-dl(b,i) || (a.c==="Lotus Petal"||!a.id?1:0)-(b.c==="Lotus Petal"||!b.id?1:0) || a.u.length-b.u.length || (a.cre?1:0)-(b.cre?1:0))[0]; if (!c) { bad = true; return; } act(c); c.nw = i; f = fl.findIndex(x=>x.k===k && x.src===c); }
+      if (f<0) { const c = srcs.filter(q=>!q.on && !q.dead && q.u.includes(k)).sort((a,b)=>(vds.has(a.id)?1:0)-(vds.has(b.id)?1:0) || dl(a,i)-dl(b,i) || (a.c==="Lotus Petal"||!a.id?1:0)-(b.c==="Lotus Petal"||!b.id?1:0) || a.u.length-b.u.length || (a.cre?1:0)-(b.cre?1:0))[0]; if (!c) { bad = true; return; } act(c); c.nw = i; f = fl.findIndex(x=>x.k===k && x.src===c); }
       const u = fl.splice(f,1)[0]; used.push(u.src); };
     ch.forEach((x,i) => {
       if (bad || i>stop) return; const evs = x.ev||[];
@@ -6615,7 +6617,7 @@ const SHCSIM = (() => {
       const prev = ch[i-1], pre = [], used = [];
       const touched = q => { const pa = prev.f.find(p=>p.id===q.id), pb = x.f.find(p=>p.id===q.id); return pa && pa.t && (!pb || !pb.t || B.some(e=>e.k==="tap"&&e.id===q.id)); };
       srcs.forEach(q => { if (!q.on && !q.dead && q.id>0 && touched(q)) { if (needed(q,i)) { act(q); q.nw = i; pre.push(q); } else q.dead = 1; } });
-      A.forEach(e => { if (e.k==="pay") e.n.forEach((n,q) => { for (let j=0;j<n;j++) take(KS[q],i,used); }); else if (e.k==="tap") addTap(e,i); });
+      A.forEach(e => { if (e.k==="pay") e.n.forEach((n,q) => { for (let j=0;j<n;j++) take(KS[q],i,used); }); else if (e.k==="tap") addTap(e,i); else if (e.k==="void") { const q = srcs.slice().reverse().find(q=>q.id===e.id); if (!q || q.on) bad = true; else q.dead = q.vd = 1; } });
       // las fuentes que crecen con la mesa se giran en su momento, no después
       srcs.forEach(q => { if (q.vol && !q.on && !q.dead && q.i<i) { if (needed(q,i+1)) { act(q); q.nw = i; pre.push(q); q.late = 1; } } });
       B.forEach(e=>e.k==="tap"&&addTap(e,i));
@@ -6632,7 +6634,7 @@ const SHCSIM = (() => {
     // estado real: lo que no usaste queda sin girar
     const st = clone(stop===undefined?end:ch[stop]); st.f = st.f.slice(); st.log = null; st.par = null; st.ev = null; st.at = null; st.ft = null; st.mu = 0; st.n = 0; const un = [];
     srcs.forEach(q => { if (q.conv && !q.on) q.via.forEach(v => { if (v.on===2) { v.on = 0; } }); });
-    srcs.forEach((q,ix) => { if (q.on || q.conv) return; const lastFor = !srcs.slice(ix+1).some(z=>z.id===q.id && q.id>0); if (!lastFor) return;
+    srcs.forEach((q,ix) => { if (q.on || q.conv || q.vd) return; const lastFor = !srcs.slice(ix+1).some(z=>z.id===q.id && q.id>0); if (!lastFor) return;
       if (q.c==="Elvish Spirit Guide") { const e = st.ex.indexOf(q.c); if (e>=0) { st.ex.splice(e,1); st.h.push(q.c); } return; }
       if (q.c==="Lotus Petal") { const e = st.gy.indexOf(q.c); if (e>=0) { st.gy.splice(e,1); st.f.push({c:q.c,id:q.id,t:0,s:0,u:0,v:0}); un.push(sh(q.c)); } return; }
       if (q.c==="Hickory Woodlot" && !st.f.some(p=>p.id===q.id)) { const e = st.gy.indexOf(q.c); if (e>=0) { st.gy.splice(e,1); st.f.push({c:q.c,id:q.id,t:0,s:0,u:0,v:1}); un.push(sh(q.c)); } return; }
@@ -6830,12 +6832,13 @@ function poolRun(hate, alive, next, end, prog, ctx){
 const poolOn = () => !POOL.dead && POOL.ok>0;
 // ---- Seguir el plan mientras lo ejecutas: si lo que moviste calza con un paso, no se recalcula ----
 let FOL = null;
-const zcount = (h,f,g,x) => { const m = {}; [[h,"h"],[f,"f"],[g,"g"],[x,"x"]].forEach(([l,k])=>l.forEach(c=>{ const q = k+frontOf(c); m[q] = (m[q]||0)+1; })); return m; };
+// t: la carta conocida del tope; si buscaste otra, ya no es el mismo plan
+const zcount = (h,f,g,x,t) => { const m = {}; [[h,"h"],[f,"f"],[g,"g"],[x,"x"],[t?[t]:[],"t"]].forEach(([l,k])=>l.forEach(c=>{ const q = k+frontOf(c); m[q] = (m[q]||0)+1; })); return m; };
 const zsame = (a,b) => { const k = Object.keys(a); return k.length===Object.keys(b).length && k.every(x=>a[x]===b[x]); };
 const zmid = (n,a,b) => [...new Set(Object.keys(n).concat(Object.keys(a),Object.keys(b)))].every(k => { const x = n[k]||0, p = a[k]||0, q = b[k]||0; return x>=Math.min(p,q) && x<=Math.max(p,q); });
 const tagKey = () => S.opps.filter(o=>o.alive).map(o=>(o.tags||[]).map(norm)).flat().sort().join("|");
-const zNow = () => { const z = Z(); return zcount(z.hand, z.field, z.grave, z.exile.concat(z.stolen)); };
-const zOf = s => zcount(s.h, s.f.filter(p=>p.c!==SHCSIM.TOK && p.c!==DSIM.TR).map(p=>p.c), s.gy, s.ex);
+const zNow = () => { const z = Z(); return zcount(z.hand, z.field, z.grave, z.exile.concat(z.stolen), (z.top||[])[0]); };
+const zOf = s => zcount(s.h, s.f.filter(p=>p.c!==SHCSIM.TOK && p.c!==DSIM.TR).map(p=>p.c), s.gy, s.ex, s.top);
 function folSet(){
   FOL = null; const dk = !!DDECK(), q = dk ? DSEQ : SEQ; if (!q || !q.mine) return;
   try { let sn = [zNow()], fs = [], ex = null, end, n;
@@ -7129,8 +7132,9 @@ function phNote(q){
   const h = q.hate||{}, z = Z(), T = "Talon Gates of Madara"; if (S.deck!=="shangchi" || !h.ph) return ""; const nm = esc(h.ph), on = q.mine && TRN().ph===h.phk;
   if (on) return `<p class="xtra"><b>${nm} está fuera de fase este turno:</b> el plan ya no lo cuenta. Vuelve cuando su dueño enderece. <button type="button" class="btn sm" data-phz="0">No lo saqué de fase</button></p>`;
   if (q.win && q.pick && q.pick.hp) return `<p class="xtra"><b>Saca de fase a ${nm} con Talon Gates of Madara y ganas este turno.</b> ${h.phk.includes("opposition agent")?"Hazlo antes de buscar. ":""}Vuelve cuando su dueño enderece, así que tienes que cerrar ahora.</p>`;
+  if (q.mine && q.pick && q.pick.hp && q.fin) return `<p class="xtra"><b>Talon Gates of Madara saca de fase a ${nm}:</b> este turno no ganas, pero te deja mejor que guardarla${h.phk.includes("opposition agent")?", porque puedes buscar":""}. Vuelve cuando su dueño enderece.</p>`;
   if (q.mine && z.field.includes(T) && TRN().ph==="") return `<p class="xtra">Talon Gates of Madara está en mesa. <button type="button" class="btn sm" data-phz="1">Saqué de fase a ${nm} este turno</button></p>`;
-  return q.mine && !q.win && q.fin && z.hand.includes(T) ? `<p class="xtra"><b>Guarda Talon Gates of Madara:</b> sacar de fase a ${nm} este turno todavía no te da la victoria.</p>` : "";
+  return q.mine && !q.win && q.fin && z.hand.includes(T) ? `<p class="xtra"><b>Guarda Talon Gates of Madara:</b> sacar de fase a ${nm} este turno no te da la victoria ni te deja mejor.</p>` : "";
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-phz]"); if (!b) return; TRN().ph = b.dataset.phz==="1" ? phOf() : ""; FOL = null; seqKey = ""; renderCards(); update(); });
 function agentNote(q){
