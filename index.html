@@ -684,13 +684,13 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa[data-ph=mull] :is(#p-plan,#p-hate,#more,.quick,#tb-done,.zrow:not([data-z=hand]),.keys){display:none}
 #view-mesa[data-ph=game] #p-mull{display:none}
 #view-mesa #zseg{display:none}
-#view-mesa .zones{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:14px}
-#view-mesa .zrow{flex:1 1 100%;border:0;background:none;padding:6px 8px;gap:6px;min-height:46px}
-#view-mesa .zrow.none{flex:0 1 auto;min-height:0;padding:2px 8px}
-#view-mesa .zrow .zl{min-width:78px}#view-mesa .zrow.none .zl{min-width:0;font-weight:600}
+#view-mesa .zones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#view-mesa .zrow{flex:1 1 100%;border:1px solid color-mix(in srgb,var(--muted) 45%,var(--line));background:none;padding:8px 10px;gap:6px;min-height:46px}
+#view-mesa .zrow.none{flex:1 1 0;min-height:0;padding:4px 10px;justify-content:center}
+#view-mesa .zrow .zl{min-width:98px}#view-mesa .zrow.none .zl{min-width:0;font-weight:600}
 .fgs{flex:1 1 100%;min-width:0;display:grid;gap:6px}.fg{display:flex;gap:8px;align-items:baseline}.fl{flex:0 0 108px;font-size:12.5px;color:var(--muted)}.fl b{color:var(--ink)}.fb{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:640px){.fg{display:block}.fl{display:block;margin-bottom:4px}}
-#view-mesa .zrow.sel{background:var(--lapis-soft);box-shadow:none}
+#view-mesa .zrow.sel{background:var(--lapis-soft);border-color:var(--lapis);box-shadow:none}
 #view-mesa .zrow .cchip{font-size:14.5px;padding:7px 11px;border-radius:8px;background:var(--paper)}
 .tokchip{font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px dashed var(--good);color:var(--good)}
 #view-mesa .quick{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
