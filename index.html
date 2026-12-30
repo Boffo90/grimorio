@@ -6322,7 +6322,7 @@ const SHCSIM = (() => {
     }
     let t=0; for (const c of TUT) { if (s.h.includes(c)) t += 1.1*WT.ht; const p = has(s,c); if (p) t += (c===SP? .4 : (nextTurn||!p.t) ? 2.2 : 1.2); }
     const an = H0.ans && !s.hx ? s.h.some(c=>isAns(s,c)) : 0, hv = (H0.cw||0) * (s.hx ? 1 : an ? .5 : 0) + (an && !H0.off ? 1.5 : 0); // sacar el obstáculo vale; guardar la respuesta también
-    return hv + best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + (s.dr||0)*WT.dr + (s.dg||[]).reduce((a,n)=>a+n,0)*WT.dg + s.h.length*WT.h + (has(s,LIB)?WT.lb:0) - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
+    return hv + best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + (s.dr||0)*WT.dr + (s.dg||[]).reduce((a,n)=>a+n,0)*WT.dg + s.h.length*WT.h + (nextTurn ? s.f.filter(p=>isL(p.c)||p.l).length*(WT.h+.05) : 0) /* una tierra en mesa vale más que devuelta a la mano sin motivo */ + (has(s,LIB)?WT.lb:0) - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
   }
   const key = s => (sw(s), s.hx?"X":"") + (s.hp?"P":"") + s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.dr?"d"+s.dr:"") + (s.dg?"g"+s.dg.join("."):"") + (s.hf?"h":"") + (H.rol&&s.sp?"%":"") + (H.ds&&!okN_(s)?"#":"") + (s.st&&s.st.length?"$"+s.st.length:"") + (s.tp?"~":"") + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
 
