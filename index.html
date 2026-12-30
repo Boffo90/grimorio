@@ -769,6 +769,8 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa .opp details{margin-top:2px}#view-mesa .opp details:not([open]) summary{font-size:12px;font-weight:500;color:var(--muted)}
 #view-mesa .opp .ohd{flex-wrap:nowrap}#view-mesa .opp .ohd .oname{flex:1 1 0}#view-mesa .opps{gap:4px}
 @media (min-width:1500px){body.mesa-on #view-mesa .mesa-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(330px,.62fr)}}
+/* entre 901 y 1499 px: Obstáculos, Qué me puede salir y Rivales van a la derecha, debajo del Plan */
+@media (min-width:901px) and (max-width:1499px){html body #view-mesa#view-mesa .mesa-grid{grid-template-rows:auto 1fr;row-gap:14px}html body #view-mesa#view-mesa .mesa-grid > div:first-child{grid-column:1;grid-row:1 / span 2}html body #view-mesa#view-mesa .side{grid-column:2;grid-row:1;position:static}html body #view-mesa#view-mesa .col3{grid-column:2;grid-row:2}}
 #view-mesa .opp:not(.deadopp):not(:has(details[open])) .ohd :is(.pbtn,.out){display:none}#view-mesa .opp .ohd:has(.pbtn){flex-wrap:nowrap}#view-mesa .opp:has(details[open]) .ohd{flex-wrap:wrap}#view-mesa .opp .oname{min-width:0;width:0}
 #view-mesa .col3 .mtools .panel{margin:0;padding:9px 18px}#view-mesa .col3 .mtools .panel h3{font-size:14px}
 </style>
@@ -3442,7 +3444,6 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
             <div class="prow"><label class="btn sm" id="pick-cam" for="pick-photo" hidden>📷 Foto de mi mano</label><input id="pick-photo" type="file" accept="image/*" capture="environment" hidden><span class="small" id="pick-msg"></span></div>
             <p class="small keys"><kbd>R</kbd> robo · <kbd>2</kbd> al campo · <kbd>3</kbd> cementerio · <kbd>4</kbd> exilio · <kbd>O</kbd> obstáculo · <kbd>H</kbd> hecho · <kbd>T</kbd> bajé tierra · <kbd>N</kbd> pasar turno · <kbd>Z</kbd> deshacer</p>
           </div>
-          <details class="why" id="p-draw" hidden><summary>Qué me puede salir</summary><div id="draw"></div></details>
           <details class="why" id="p-pal"><summary>Elegir de la lista</summary><div class="palette" id="palette"></div></details>
           <div class="quick">
             <div class="qrow"><span class="ql">Maná</span><div class="msum" id="mana-sum"></div><button class="btn sm" id="untap" type="button">Enderezar</button></div>
@@ -3497,6 +3498,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <div class="pick"><input id="hate-q" placeholder="Escribe el obstáculo: hig noo, 3 age" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Agregar o quitar un obstáculo"></div>
           <div class="otags" id="hate-prev" aria-live="polite"></div>
         </div>
+        <details class="panel" id="p-draw" hidden><summary><h3>Qué me puede salir</h3></summary><div id="draw"></div></details>
         <details class="panel" id="p-rivales" open>
           <summary><h3>Rivales</h3><span class="small" id="riv-sum"></span></summary>
           <div class="opps" id="opps"></div>
