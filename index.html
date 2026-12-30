@@ -722,6 +722,8 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa[data-prac=hide] #prac-hide{display:block}#view-mesa[data-prac=hide] :is(#seq,#p-notes,#tb-done,.tb-best){display:none}
 #view-mesa[data-prac=see] #prac-ask:not([hidden]){display:block}
 .paytb{border-collapse:collapse;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}.paytb th,.paytb td{padding:4px 14px 4px 0;text-align:right;border:0;background:none}.paytb th:first-child,.paytb td:first-child{text-align:left}.paytb .on td{font-weight:700}
+#threat{margin:0 0 16px}#threat .thead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}#threat h3{margin:0}.tws{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.tw{font:inherit;font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}.tw[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:#fff}
+.tbox{border-top:1px solid var(--line);margin-top:12px;padding-top:14px}.tbox>p{margin:0 0 10px}.tans{border:1px solid var(--good);border-radius:8px;padding:12px 14px;margin:0 0 10px}.tans>b{color:var(--good)}.tans p{margin:4px 0 8px}.tans ol,.tans ul{margin:6px 0 10px;padding-left:22px}.tans li{padding:3px 0}
 .calc{margin:0 0 14px;font-size:15px;color:var(--gold)}.calc.ok{color:var(--good)}.calc b{display:block}.cbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.cbar i{display:block;height:100%;width:4%;background:var(--gold);transition:width .3s}
 #seq.wait ol,#seq.wait #seq-apply{opacity:.45}#view-mesa .seqbox.win{margin-top:0;border-radius:0}
 #view-mesa .seqbox ol li.dn{opacity:.4;text-decoration:line-through}#view-mesa .seqbox ol li.nx{background:var(--lapis-soft);border-radius:8px;padding-left:10px;margin-left:-10px}
@@ -3443,6 +3445,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
           <h3>Plan</h3>
           <label class="chk esc" id="esc-row"><input type="checkbox" id="esc"> Me contrarrestaron el trigger de Thassa y Leveler ya exilió mi biblioteca</label>
           <div id="prac-hide"><h3>¿Qué jugarías?</h3><p>Piensa tu línea completa antes de mirar: tierra, orden, con qué pagas y qué buscas.</p><button type="button" class="btn primary big" id="prac-see">Ver el Plan <kbd>V</kbd></button></div>
+          <div id="threat" hidden></div>
           <div id="seq" hidden></div>
           <div id="prac-ask"><b>¿Era tu línea?</b> <button type="button" class="btn sm" data-pa="1">Sí</button> <button type="button" class="btn sm" data-pa="0">No</button></div>
           <details class="why" id="p-notes"><summary>Avisos y líneas <span class="small" id="notes-n"></span></summary>
@@ -5143,6 +5146,7 @@ document.addEventListener("keydown", e => {
   else if (/^[kK]$/.test(e.key) && phase()==="mull") { e.preventDefault(); $("#mm-keep").click(); }
   else if (/^[mM]$/.test(e.key) && phase()==="mull") { e.preventDefault(); $("#mm-next").click(); }
   else if (/^[lL]$/.test(e.key) && phase()==="game" && S.deck==="shangchi") { e.preventDefault(); tokElf(e.shiftKey?-1:1); }
+  else if (/^[wW]$/.test(e.key) && thrOn()) { e.preventDefault(); THR = THR ? null : {id:null}; renderThreat(1); const b = $("#threat .tw"); if (b) b.focus(); }
   else if (/^[oO]$/.test(e.key)) { e.preventDefault(); $("#hate-q").focus(); }
   else if (/^[hH]$/.test(e.key)) { const b = phase()==="game" && (S.prac && !S.prac.see ? $("#prac-see") : doneBtn()); if (b) { e.preventDefault(); b.click(); } }
   else if (/^[tT]$/.test(e.key)) { const b = $("#seq-land"); if (b) { e.preventDefault(); b.click(); } }
@@ -5752,6 +5756,108 @@ $("#log-form").addEventListener("submit", e => {
   S.log.push({r:S.round, s:+$("#log-who").value, t}); $("#log-in").value = ""; renderLog(); save();
 });
 $("#btn-undo").addEventListener("click", undo);
+/* ===================== Un rival intenta ganar ===================== */
+// how: cómo gana · sh: respuestas de Shang-Chi · cast: hechizos que se pueden contrarrestar · perm: permanentes que se pueden sacar · sil: cuándo sirve Silence · no: lo que no funciona
+const THREATS = [
+ {id:"thassa", n:"Thassa + Consultation", col:"UB", how:"Lanza Thassa's Oracle. Con su trigger en la pila, exilia su biblioteca con Demonic Consultation o Tainted Pact y gana al resolver el trigger.", sh:[],
+  ask:"Pide un counter: a Thassa's Oracle, a Demonic Consultation o Tainted Pact, o al trigger (Stifle, Trickbind).",
+  cast:[{n:"Thassa's Oracle",ty:"c",mv:2,u:1},{n:"Demonic Consultation",ty:"i",mv:1},{n:"Tainted Pact",ty:"i",mv:2}], sil:"apenas lance Thassa's Oracle o con el trigger en la pila, antes de Consultation o Pact",
+  no:"Sacar a Thassa's Oracle de la mesa no la detiene si la biblioteca ya está vacía: 0 es mayor o igual que 0. Solo sirve si le quedan cartas."},
+ {id:"breach", n:"Breach + LED + Brain Freeze", col:"UR", how:"Con Underworld Breach relanza Lion's Eye Diamond y Brain Freeze desde el cementerio hasta moler su mazo, y cierra con Thassa's Oracle o moliendo a la mesa.",
+  sh:[["ae","Underworld Breach",0,"Con Breach en mesa, en respuesta al primer hechizo que lance: lo que ya está en la pila se resuelve, pero no relanza nada más."],["ouphe","",0,"Antes de que active Lion's Eye Diamond: en respuesta a que lo lance."]], bau:"cada Lion's Eye Diamond se contrarresta, porque no gasta maná",
+  cast:[{n:"Underworld Breach",ty:"e",mv:2},{n:"Brain Freeze",ty:"i",mv:2,u:1,storm:1}], perm:{n:"Underworld Breach",ty:"e",w:"en respuesta al primer hechizo que lance con Breach en mesa"}, sil:"en respuesta a Underworld Breach o al primer Lion's Eye Diamond",
+  no:"Contrarrestar solo el Brain Freeze original deja las copias de tormenta. Mindbreak Trap sí las exilia todas."},
+ {id:"adn", n:"Ad Nauseam", col:"B", how:"Lanza Ad Nauseam a velocidad instantánea, roba 20 o más cartas y gana con maná gratis y otra línea, casi siempre Thassa's Oracle o Breach.",
+  sh:[["ouphe","",0,"En respuesta a su primer Mox o Lotus Petal: apaga todo su maná de artefactos."]], bau:"sus Mox, Lotus Petal y Lion's Eye Diamond se contrarrestan, porque no gastan maná",
+  ask:"Pide un counter a Ad Nauseam. Si se resuelve, guarda lo que tengas para la línea con la que cierre.", cast:[{n:"Ad Nauseam",ty:"i",mv:5}], sil:"si lo resuelve en su propio turno, apenas termine de revelar. Si lo lanza en el turno de otro, guárdala para el suyo",
+  no:"Quitarle vidas después sirve: suele quedar con 10 o menos."},
+ {id:"scepter", n:"Scepter + Dramatic Reversal", col:"U", how:"Isochron Scepter con Dramatic Reversal endereza sus piedras y dorks en cada vuelta: maná infinito.",
+  sh:[["ae","Isochron Scepter",0,"Con el trigger de estampar en la pila, antes de que exilie Dramatic Reversal. Si ya la estampó, apenas puedas: corta las vueltas siguientes."],["ouphe","",0,"Antes de que lo active."]], bau:"la copia de Dramatic Reversal se contrarresta, porque se lanza sin pagar",
+  cast:[{n:"Isochron Scepter",ty:"a",mv:2},{n:"la copia de Dramatic Reversal",ty:"i",mv:2,u:1}], perm:{n:"Isochron Scepter",ty:"a",w:"con el trigger de estampar en la pila"}, sil:"antes de que lance la copia: también la detiene, porque la copia se lanza"},
+ {id:"kiki", n:"Kiki-Jiki + copia", col:"R", red:"Cambia el objetivo de Kiki-Jiki a otra criatura suya, si tiene", how:"Kiki-Jiki copia a una criatura que lo endereza o lo parpadea (Felidar Guardian, Zealous Conscripts, Village Bell-Ringer) y repite: atacantes infinitos con prisa.",
+  sh:[["cre","Kiki-Jiki",2,"En respuesta a la primera activación: alcanza a hacer una copia y nada más."]], cast:[{n:"Kiki-Jiki",ty:"c",mv:5}], perm:{n:"Kiki-Jiki",ty:"c",t:2,w:"en respuesta a la primera activación"}, sil:null,
+  no:"Silence no lo detiene: son habilidades, no hechizos."},
+ {id:"dual", n:"Dualcaster + Twinflame", col:"R", how:"Lanza Twinflame sobre una criatura y en respuesta Dualcaster Mage, que copia Twinflame apuntándose a sí mismo: criaturas con prisa infinitas.",
+  sh:[["cre","Dualcaster Mage",2,"Con la copia de Twinflame en la pila apuntando a Dualcaster: se queda sin objetivo."]], cast:[{n:"Twinflame",ty:"s",mv:2},{n:"Dualcaster Mage",ty:"c",mv:3}], perm:{n:"Dualcaster Mage",ty:"c",t:2,w:"con la copia de Twinflame en la pila"}, sil:"en respuesta a Twinflame, antes de que lance Dualcaster Mage"},
+ {id:"food", n:"Food Chain", col:"G", how:"Exilia con Food Chain una criatura que se lanza desde el exilio (Squee, Eternal Scourge) y la relanza: maná infinito para criaturas.",
+  sh:[["ae","Food Chain",0,"En respuesta a la primera criatura que lance con Food Chain en mesa."]], cast:[{n:"Food Chain",ty:"e",mv:3}], perm:{n:"Food Chain",ty:"e",w:"en respuesta a la primera criatura que lance"}, sil:"en respuesta a Food Chain o a la primera criatura: no puede relanzar"},
+ {id:"basalt", n:"Basalt Monolith infinito", col:"", how:"Basalt Monolith con Kinnan, Rings of Brighthearth, Power Artifact o Forsaken Monument: gana maná cada vez que lo endereza.",
+  sh:[["ae","Basalt Monolith",0,"En respuesta a la primera vez que pague por enderezarlo."],["ouphe","",0,"Antes de que lo gire por maná."],["cre","Kinnan",2,"Solo si la otra pieza es Kinnan, en respuesta a que lo enderece."]], cast:[{n:"Basalt Monolith",ty:"a",mv:3},{n:"la salida del maná",ty:"x"}], perm:{n:"Basalt Monolith",ty:"a",w:"en respuesta a la primera vez que lo enderece"}, sil:"solo si necesita lanzar un hechizo para cerrar"},
+ {id:"druid", n:"Devoted Druid infinito", col:"G", how:"Devoted Druid con Vizier of Remedies o Swift Reconfiguration se endereza gratis: maná verde infinito.",
+  sh:[["cre","Devoted Druid",2,"En respuesta a la primera vez que la enderece."],["ae","Swift Reconfiguration",0,"Si la pieza es Swift Reconfiguration."]], cast:[{n:"Devoted Druid",ty:"c",mv:2},{n:"Vizier of Remedies",ty:"c",mv:2},{n:"Swift Reconfiguration",ty:"e",mv:1}], perm:{n:"Devoted Druid",ty:"c",t:2,w:"en respuesta a la primera vez que la enderece"}, sil:"solo si necesita lanzar un hechizo para cerrar"},
+ {id:"ballista", n:"Walking Ballista", col:"", how:"Con Heliod, Sun-Crowned y vínculo vital dispara sin fin, o descarga maná infinito en contadores.",
+  sh:[["ouphe","",0,"Antes de que dispare: apaga sus habilidades."],["ae","Walking Ballista",0,"En respuesta a la habilidad de Heliod o a que le ponga contadores: puede disparar solo los que ya tiene."]], cast:[{n:"Walking Ballista",ty:"c",mv:2}], perm:{n:"Walking Ballista",ty:"ac",t:2,w:"en respuesta a la habilidad de Heliod"}, sil:null, no:"Si ya tiene vínculo vital con Heliod en mesa, puede seguir disparando en respuesta: hay que actuar antes."},
+ {id:"sieve", n:"Tivit + Time Sieve", col:"WUB", how:"Tivit crea cinco artefactos por golpe y Time Sieve los sacrifica: turnos infinitos.",
+  sh:[["ouphe","",0,"Antes de que active Time Sieve."],["ae","Time Sieve",0,"Antes de que junte cinco artefactos, o durante el primer turno extra."]], cast:[{n:"Time Sieve",ty:"a",mv:2},{n:"Tivit",ty:"c",mv:6}], perm:{n:"Time Sieve",ty:"a",w:"antes de que junte cinco artefactos"}, sil:null, no:"Destruirlo en respuesta a la activación no evita ese turno extra: el sacrificio ya es el costo."},
+ {id:"yawg", n:"Yawgmoth + undying", col:"B", how:"Yawgmoth sacrifica criaturas que vuelven y reparte contadores -1/-1: roba todo y drena a la mesa.",
+  sh:[["cre","Yawgmoth",4,"Apenas tenga la segunda pieza, con pocas criaturas en su mesa: puede responder sacrificando más."]], cast:[{n:"Yawgmoth",ty:"c",mv:4}], perm:{n:"Yawgmoth",ty:"c",t:4,w:"antes de que junte las dos criaturas que vuelven"}, sil:null},
+ {id:"magda", n:"Magda + Clock of Omens", col:"R", how:"Magda crea Treasures cada vez que se gira un Dwarf, y con cinco busca Clock of Omens: con un artefacto que también sea Dwarf gira y endereza sin fin.",
+  sh:[["cre","Magda",1,"Antes de que junte cinco Treasures. Si ya los tiene, puede responder buscando."],["ouphe","",0,"Antes de que active Clock of Omens. No impide que Magda busque: esa habilidad es de una criatura."],["ae","Clock of Omens",0,"Apenas entre: puede activarlo en respuesta con los artefactos que tenga enderezados."]], cast:[{n:"Magda",ty:"c",mv:2}], perm:{n:"Magda",ty:"c",t:1,w:"antes de que junte cinco Treasures"}, sil:null, no:"Contrarrestar hechizos sirve poco: Magda pone el artefacto directo en mesa."},
+ {id:"smog", n:"Chain of Smog + Witherbloom", col:"BG", red:"Cambia el objetivo de Chain of Smog a otro jugador", how:"Con Witherbloom Apprentice se apunta Chain of Smog a sí mismo y lo copia sin fin: drena a la mesa.",
+  sh:[["cre","Witherbloom Apprentice",2,"En respuesta a Chain of Smog."]], cast:[{n:"Chain of Smog",ty:"s",mv:2},{n:"Witherbloom Apprentice",ty:"c",mv:2}], perm:{n:"Witherbloom Apprentice",ty:"c",t:2,w:"en respuesta a Chain of Smog"}, sil:"en respuesta a Witherbloom Apprentice. Con Chain of Smog ya en la pila no sirve: las copias no se lanzan"}
+];
+// Con un solo compañero escrito no se sabe el resto de los colores: no se filtra
+const PARTNER = /^(Kraum|Tymna|Thrasios|Rograkh|Silas|Tevesh|Vial Smasher|Malcolm|Dargo|Bruse|Kodama|Jeska|Ishai|Francisco|Krark|Sakashima|Akiri|Ravos|Reyhan|Kydele|Vlor|Ikra|Tana|Sidar|Ludevic|Tormod|Breeches|Armix|Dack Fayden|Kenrith's)/;
+let THR = null;
+const thrOn = () => phase()==="game" && S.active!==S.seat && !S.prac && ["shangchi","nickdack","kenrith"].includes(S.deck);
+// Primero las líneas que calzan con los colores del rival activo
+function thrOrder(){ const k = S.active>S.seat ? S.active-2 : S.active-1, o = S.opps[k], h0 = o ? cmdrLookup(o.name) : [], h = h0.length===1 && PARTNER.test(h0[0].n) ? [] : h0, c = new Set(h.map(e=>e.c||"").join("")); return {who:h0.map(e=>e.n.split(",")[0]).join(" + "), fit:THREATS.filter(t=>!h.length || [...t.col].every(x=>c.has(x))), rest:h.length ? THREATS.filter(t=>![...t.col].every(x=>c.has(x))) : []}; }
+const BLUE_P = new Set([...BLUE_INSTANTS,"Thassa's Oracle","Rhystic Study","Mystic Remora","Brain Freeze","Gitaxian Probe","Gifts Ungiven","Chain of Vapor","Into the Flood Maw","Snapback","An Offer You Can't Refuse","Daze","Anthropological Mission","Neoform","Flash Photography","Tainted Pact"].filter(c=>c!=="Tainted Pact"));
+const PITCH = c => /^(Force of|Pact of|Fierce|Mindbreak|Mental|Swan|An Offer|Fluster|Daze)/.test(c) ? 2 : /^(Thassa|Chain of Vapor|Into the Flood|Snapback)/.test(c) ? 1 : 0;
+function thrCounter(t){
+  const z = Z(), s = dState(1), hd = z.hand, out = [], own = z.field.includes("Vexing Bauble") ? 1 : 0, cp = c => DSIM.canPay(s,c), blue = c => hd.filter(x=>x!==c && BLUE_P.has(x)).sort((a,b)=>PITCH(a)-PITCH(b))[0], nc = t.ty!=="c", is = t.ty==="i"||t.ty==="s", add = (c,how,free) => { if (!(own && free)) out.push([c,how]); };
+  hd.forEach(c => {
+    if (c==="Force of Will") { const b = blue(c); if (b && !own) add(c,`gratis: exilia ${b} y paga 1 vida`,1); else if (cp({gen:3,U:2})) add(c,"{3}{U}{U}"); }
+    else if (c==="Force of Negation" && nc) { const b = blue(c); if (b && !own) add(c,`gratis: exilia ${b}`,1); else if (cp({gen:1,U:2})) add(c,"{1}{U}{U}"); }
+    else if (c==="Fierce Guardianship" && nc) { if (z.field.includes(D().commander) && !own) add(c,"gratis: tienes a tu comandante",1); else if (cp({gen:2,U:1})) add(c,"{2}{U}"); }
+    else if (c==="Pact of Negation") add(c,"gratis. En tu mantenimiento pagas {3}{U}{U} o pierdes",1);
+    else if (c==="Daze") { const l = z.field.find(x=>/Underground Sea|Tundra|Volcanic Island|Tropical Island|^Island$/.test(x)); if (l && !own) add(c,`gratis: devuelve ${l}. Se salva pagando {1}`,1); else if (cp({gen:1,U:1})) add(c,"{1}{U}. Se salva pagando {1}"); }
+    else if (c==="Mindbreak Trap") add(c, cp({gen:2,U:2}) ? "{2}{U}{U}, o gratis si lanzó tres hechizos este turno" : "gratis solo si lanzó tres hechizos este turno", !cp({gen:2,U:2}));
+    else if (c==="Mental Misstep" && t.mv===1) add(c, own ? "{U}" : "2 vidas o {U}", own && !cp({U:1}));
+    else if (c==="Swan Song" && (is||t.ty==="e") && cp({U:1})) add(c,"{U}");
+    else if (c==="An Offer You Can't Refuse" && nc && cp({U:1})) add(c,"{U}");
+    else if (c==="Flusterstorm" && is && cp({U:1})) add(c,"{U}, con una copia por cada hechizo anterior");
+    else if (/^(Pyroblast|Red Elemental Blast)$/.test(c) && t.u && cp({R:1})) add(c,"{R}");
+  });
+  return out; }
+function thrRemove(p){
+  const z = Z(), s = dState(1), out = [], cp = c => DSIM.canPay(s,c), cr = /c/.test(p.ty);
+  z.hand.forEach(c => {
+    if (c==="Chain of Vapor" && cp({U:1})) out.push([c,"{U}"]); else if (c==="Into the Flood Maw" && cp({U:1})) out.push([c, cr ? "{U}" : "{U}, prometiendo el pez"]);
+    else if (c==="Snapback" && cr) { const b = z.hand.filter(x=>x!==c && BLUE_P.has(x)).sort((x,y)=>PITCH(x)-PITCH(y))[0]; if (b && !z.field.includes("Vexing Bauble")) out.push([c,`gratis: exilia ${b}`]); else if (cp({gen:1,U:1})) out.push([c,"{1}{U}"]); }
+    else if (c==="Firestorm" && cr && z.hand.length>p.t && cp({R:1})) out.push([c,`{R} y descarta ${p.t}: necesitas ${p.t} objetivos`]);
+    else if (c==="Boseiju, Who Endures" && /[ae]/.test(p.ty) && cp({gen:z.field.includes(D().commander)?0:1,G:1})) out.push([c,"canalizar. No es un hechizo"]);
+    else if (c==="Otawara, Soaring City" && cp({gen:z.field.includes(D().commander)?2:3,U:1})) out.push([c,"canalizar. No es un hechizo"]);
+  }); return out; }
+function thrCalc(t){
+  const z = Z(), res = {sh:[], dk:[]}, bau = z.field.includes("Vexing Bauble");
+  if (S.deck==="shangchi") { const s0 = shcState(1), hate = shcHate(); SHCSIM.setHate(hate); t.sh.forEach(([g,nm,tg,w]) => { const a = SHCSIM.answer(s0,g,nm,tg); res.sh.push({g,nm,w,a}); }); if (SEQ && SEQ.hate) SHCSIM.setHate(SEQ.hate); }
+  else { t.cast.filter(c=>c.ty!=="x").forEach(c => { const l = thrCounter(c); if (l.length) res.dk.push({h:`A ${c.n}`, l}); });
+    if (t.perm) { const l = thrRemove(t.perm); if (l.length) res.dk.push({h:`Saca ${t.perm.n} ${t.perm.w}`, l}); }
+    if (t.sil && z.hand.includes("Silence") && DSIM.canPay(dState(1),{W:1})) res.dk.push({h:"Silence", l:[["Silence",`{W}: ${t.sil}`]]});
+    if (t.red) { const l = []; if (z.hand.includes("Deflecting Swat") && ((z.field.includes(D().commander) && !bau) || DSIM.canPay(dState(1),{gen:2,R:1}))) l.push(["Deflecting Swat", z.field.includes(D().commander) && !bau ? "gratis: tienes a tu comandante" : "{2}{R}"]); if (z.hand.includes("Redirect Lightning") && DSIM.canPay(dState(1),{R:1})) l.push(["Redirect Lightning","{R} más su costo adicional"]); if (l.length) res.dk.push({h:t.red, l}); }
+    if (t.id==="thassa" && z.hand.includes("Noxious Revival") && !bau) { const b = thrRemove({n:"",ty:"c",t:3}); if (b.length) res.dk.push({h:"Con la biblioteca ya vacía y el trigger en la pila", l:[["Noxious Revival",`devuelve una carta de su cementerio a su biblioteca, y además saca a Thassa's Oracle con ${b[0][0]}. Queda con 1 carta y devoción 0: no gana`]]}); } }
+  if (bau && t.bau) res.bau = t.bau; return res; }
+function thrHTML(t){
+  const r = THR.res, G = {ae:"Destruye", ouphe:"Pon Collector Ouphe", cre:"Saca a"}, now = S.deck==="shangchi" ? SEQ && SEQ.now && SEQ.now.win && SEQ.now.ex : DSEQ && DSEQ.now && DSEQ.now.win; let h = `<p>${esc(t.how)}</p>`, any = 0;
+  if (r.bau) { any = 1; h += `<p class="xtra"><b>Tu Vexing Bauble ayuda:</b> ${esc(r.bau)}.</p>`; }
+  r.sh.forEach((x,i) => { if (!x.a) return; any = 1; const tt = x.g==="ouphe" ? G.ouphe : `${G[x.g]} ${x.nm}`; h += x.a.have ? `<p class="xtra"><b>Tu Collector Ouphe ya está en mesa:</b> apaga las habilidades de sus artefactos.</p>` : `<div class="tans"><b>✓ ${esc(tt)}</b><p class="small"><b>Cuándo:</b> ${esc(x.w)}</p><ol>${x.a.ex.steps.map(stepLi).join("")}</ol><button type="button" class="btn sm" data-thr-do="${i}">Lo hice: pasar a mi mesa</button></div>`; });
+  r.dk.forEach(x => { any = 1; h += `<div class="tans"><b>✓ ${esc(x.h)}</b><ul>${x.l.map(([c,w])=>`<li><b>${esc(c)}</b> <span class="small">${esc(w)}</span></li>`).join("")}</ul></div>`; });
+  if (now) h += `<p class="xtra"><b>También puedes ganar tú en respuesta:</b> los pasos están abajo, en el plan.</p>`;
+  if (!any) h += `<p class="xtra"><b>${S.deck==="shangchi" && !t.sh.length ? "Tu mazo no tiene cómo frenarlo." : "Con lo que tienes ahora no puedes frenarlo."}</b> ${esc(t.ask||"Avísale a la mesa y pide una respuesta.")}</p>`; else if (t.ask && S.deck==="shangchi") h += `<p class="small">${esc(t.ask)}</p>`;
+  if (t.no) h += `<p class="small"><b>Ojo:</b> ${esc(t.no)}</p>`;
+  if (S.deck==="shangchi" && r.sh.some(x=>!x.a) && any) h += `<p class="small">No te alcanza ahora para: ${esc(r.sh.filter(x=>!x.a).map(x=>x.g==="ouphe"?"poner Collector Ouphe":`sacar ${x.nm}`).join(", "))}.</p>`;
+  return h; }
+function renderThreat(){
+  const el = $("#threat"); if (!el) return; if (!thrOn()) { THR = null; el.hidden = true; return; } el.hidden = false; const o = thrOrder(), t = THR && THR.id && THREATS.find(x=>x.id===THR.id);
+  if (t) { const k = JSON.stringify([S.deck,t.id,Z(),S.mana,S.opps.map(x=>x.tags)]); if (THR.k!==k) { THR.k = k; try { THR.res = thrCalc(t); } catch(e) { console.error("threat", e); THR.res = {sh:[],dk:[]}; } } }
+  const chip = x => `<button type="button" class="tw" data-thr="${x.id}" aria-pressed="${!!t&&t.id===x.id}">${esc(x.n)}</button>`;
+  el.innerHTML = !THR ? `<button type="button" class="btn sm" id="thr-open">Un rival intenta ganar <kbd>W</kbd></button>` : `<div class="thead"><h3>¿Con qué intenta ganar${o.who?` ${esc(o.who)}`:""}?</h3><button type="button" class="btn sm" id="thr-x">Cerrar <kbd>W</kbd></button></div><div class="tws">${o.fit.map(chip).join("")}</div>${o.rest.length?`<details${t&&o.rest.includes(t)?" open":""}><summary class="small">Fuera de sus colores</summary><div class="tws">${o.rest.map(chip).join("")}</div></details>`:""}${t?`<div class="tbox" aria-live="polite">${thrHTML(t)}</div>`:""}`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#thr-open,#thr-x,[data-thr],[data-thr-do]"); if (!b) return;
+  if (b.id==="thr-open") THR = {id:null}; else if (b.id==="thr-x") THR = null; else if (b.dataset.thr) THR = {id:THR&&THR.id===b.dataset.thr?null:b.dataset.thr};
+  else { const x = THR.res.sh[+b.dataset.thrDo]; if (x && x.a.ex) { const L = S.landed; SEQ = SEQ||{}; SEQ.ex = x.a.ex; SEQ.pick = {...x.a.ex.s, hx:0, hp:0}; SEQ.ex.s = SEQ.pick; seqApply(L); } return; }
+  renderThreat(); });
 const doneBtn = () => $("#seq-apply") || $("#now-apply") || $("#dnow-apply");
 new MutationObserver(() => { const b = !!doneBtn(); $("#tb-done").hidden = !b; $("#btn-next").classList.toggle("primary", !b); }).observe($("#seq"), {childList:true, subtree:true});
 $("#tb-done").addEventListener("click", () => { const b = doneBtn(); if (b) b.click(); });
@@ -6179,7 +6285,7 @@ const SHCSIM = (() => {
   const put = (s,c) => { enter(s,c); if (!H.torpor && [SP,BEL,EW].includes(c)) s.etb = (s.etb||[]).concat(c); };
   const rmH = (s,c) => { const i = s.h.indexOf(c); if (i<0) return false; s.h.splice(i,1); return true; };
   const isAns = (s,c) => !!(H0.ans && !s.hx && H0.ans.includes(c)), worst = (s, pred, not) => { const nA = H0.ans ? s.h.filter(c=>isAns(s,c)).length : 0; let b=null, bv=99; for (const c of s.h) if (c!==not && pred(c)) { let v = val(c); if (nA && isAns(s,c)) v += nA>1 ? 2 : 20; /* la única respuesta al obstáculo se descarta al final */ if (cnt(s.h,c)>1) v -= .5; if (isL(c) && c!==CR && !s.land && s.h.filter(isL).length===1) v += 4; if (v<bv) { bv=v; b=c; } } return b; };
-  const targets = (s,pred) => { if (H.agent) return []; const l = K.filter(c => inLib(s,c) && pred(c)); if (canCut(s) && !H.torpor && !K.includes(CHO) && inLib(s,CHO) && pred(CHO)) l.unshift(CHO); return l; };
+  const targets = (s,pred) => { if (H.agent) return []; const l = K.filter(c => inLib(s,c) && pred(c)); if (H0.gl) for (const c of H0.gl==="ouphe" ? ["Collector Ouphe"] : H0.gl==="cre" ? ["Ulvenwald Tracker"] : []) if (!l.includes(c) && inLib(s,c) && pred(c)) l.unshift(c); if (canCut(s) && !H.torpor && !K.includes(CHO) && inLib(s,CHO) && pred(CHO)) l.unshift(CHO); return l; };
   const bf = () => !H.nobf;
   const okN_ = s => !(H.rol && s.sp) && !(H.ds && (s.sp||0)>(s.cs||0)); // ¿puedes lanzar un hechizo que no sea criatura?
   // Elfos que puede buscar Elvish Harbinger, los mejores primero
@@ -6382,7 +6488,7 @@ const SHCSIM = (() => {
       const ty = D(c)[0]; if (!["c","a","e"].includes(ty) || c==="Elvish Spirit Guide" || c==="Chancellor of the Tangle" || (ty!=="c" && !okN)) continue;
       if (total(s,ty==="c"?"cre":"") < D(c)[1]) continue;
       if (c==="Mox Amber" && !s.f.some(q=>q.c===SHC||GLEG.includes(q.c))) continue;
-      if (c==="Collector Ouphe" ) continue;
+      if (c==="Collector Ouphe" && H0.gl!=="ouphe") continue;
       const base = x => { if (fromTop) x.top = null; else rmH(x,c); if (!(LEGEND.includes(c) ? payLeg(x, D(c)[2], D(c)[1]-D(c)[2]+dt) : pay(x, D(c)[2], D(c)[1]-D(c)[2]+(ty==="c"?dt:nc), ty==="c"?"cre":""))) return false; x.sp++; if (ty==="c") x.cs=(x.cs||0)+1; enter(x,c); };
       const nm = `Lanza ${sh(c)}${fromTop?" desde el tope (Eladamri)":""}${c===GP&&!H.torpor?": contadores en dos criaturas rivales, robas 2":""}`;
       if (c==="Chrome Mox") { const im = worst(s, y=>green(y)&&!isL(y)&&D(y)[0]!=="a", c); if (im) go(`Chrome Mox exiliando ${sh(im)}`, x => { if (base(x)===false) return false; rmH(x,im); x.ex.push(im); }); continue; }
@@ -6436,6 +6542,11 @@ const SHCSIM = (() => {
     const mv = has(s,MV), mvOk = mv && !off(s,mv);
     const actors = c => { const r=[], p = has(s,c); if (!p) return r; if (ready(s,p)) r.push(p); if (mvOk && ready(s,mv)) r.push(mv); return r; };
     const who = (p,c) => p.c===c ? sh(c) : `Marvin (copia a ${sh(c)})`;
+    if (H0.gl==="cre" && !s.kx) { const T = H0.tg, nm = H0.cut, pw = p => PW[p.c]||1, hum = c => /^Yawgmoth/.test(nm) && (c===SHC || LEG_HUMAN.includes(c)), big = s.f.filter(p=>isC(p.c)&&p.c!==TOK&&!hum(p.c)).sort((a,b)=>pw(b)-pw(a))[0];
+      for (const p of actors("Ulvenwald Tracker")) if (!hum("Ulvenwald Tracker") && big && pw(big)>=T) go(`${who(p,"Ulvenwald Tracker")}: ${sh(big.c)} pelea con ${nm}`, x => { if (!pay(x,1,1,"abi")) return false; setP(x,p,{t:1}); x.kx = 1; });
+      if (okN && s.h.includes(ACH) && big && pw(big)+1>=T) go(`Archdruid's Charm (modo daño): contador en ${sh(big.c)} y daño a ${nm}`, x => { if (!pay(x,3,nc,"")) return false; rmH(x,ACH); x.gy.push(ACH); x.sp++; x.kx = 1; });
+      if (okN && s.h.includes(LQ)) { const q = s.f.filter(p=>isC(p.c)&&!hum(p.c)&&pw(p)>=T&&out(s,p)&&(!p.s||has(s,SHC))).sort((a,b)=>pw(b)-pw(a))[0]; if (q) go(`Legolas's Quick Reflexes en ${sh(q.c)} y gírala por maná: daño a ${nm}`, x => { if (!pay(x,1,nc,"")) return false; rmH(x,LQ); x.gy.push(LQ); x.sp++; x.kx = 1; }); }
+      if (s.h.includes(TGM) && total(s,"")>=4) go(`Talon Gates of Madara desde tu mano ({4}): saca de fase a ${nm}`, x => { if (!pay(x,0,4,"")) return false; rmH(x,TGM); enter(x,TGM,{l:1}); x.kx = 1; }); }
     if (!H.agent) {
       if (has(s,SUR)) { const d = worst(s, y=>D(y)[0]==="c"); if (d && s.g) for (const t of targets(s,y=>y!==d)) go(`Survival of the Fittest: descarta ${sh(d)}, busca ${sh(t)}`, x => { if (!pay(x,1,0,"")) return false; rmH(x,d); x.gy.push(d); x.h.push(t); }); }
       for (const p of actors(FS)) { const d = worst(s, y=>D(y)[0]==="c"); if (d && total(s,"abi")) for (const t of targets(s,y=>y!==d)) go(`${who(p,FS)}: descarta ${sh(d)}, busca ${sh(t)}`, x => { setP(x,p,{t:1}); if (!pay(x,1,0,"abi")) return false; rmH(x,d); x.gy.push(d); x.h.push(t); }); }
@@ -6505,6 +6616,16 @@ const SHCSIM = (() => {
     return {t:T, c:g ? g[1].replace(/ (a la mano|al tope)$/,"") : ""};
   }
   const uses = (s,T) => steps(s).map(tutorOf).filter(x => x && (!T || x.t===T));
+  // ¿Puedo responder ahora? gl: "ae" destruir artefacto o encantamiento, "ouphe" poner Collector Ouphe, "cre" matar o sacar de fase una criatura (tg: resistencia)
+  function answer(s0, gl, nm, tg){
+    const old = H0, OU = "Collector Ouphe", ok = x => gl==="ae" ? x.hx : gl==="ouphe" ? has(x,OU) : x.kx; if (gl==="ouphe" && has(s0,OU)) return {have:1};
+    H0 = H = {...old, gl, cut:nm, tg:tg||0, off:gl==="ae" ? {...old, off:null} : null, offp:null}; const t0 = Date.now(), seen = new Set(), yeva = (s,t) => has(s,"Yeva, Nature's Herald") && /^Lanza /.test(t||"") && s.h.some(c=>isC(c)&&t.startsWith("Lanza "+sh(c)));
+    let beam = [norm_({...clone(s0), hx:0, hp:0, kx:0, f:s0.f.map(p=>({...p,id:p.id||++PID})), log:null, n:0, par:null, ev:[], evN:0, at:null, init:[s0.g,s0.c,s0.r,s0.cr]})], res = null;
+    for (let d=0; d<7 && beam.length && !res && Date.now()-t0<700; d++) { const next = [], hit = [];
+      for (const s of beam) for (const x of expand(s)) { if (!instOk(s,x.at) && !yeva(s,x.at)) continue; if (ok(x)) { hit.push(x); continue; } const k = key(x); if (seen.has(k)) continue; seen.add(k); x.sc = score(x,false); next.push(x); }
+      hit.sort((a,b)=>a.n-b.n||(a.sp||0)-(b.sp||0)); for (const x of hit.slice(0,12)) { const e = explain(x); if (e) { res = {ex:e}; break; } }
+      next.sort((a,b)=>b.sc-a.sc); beam = next.slice(0,90); }
+    H0 = H = old; return res; }
   // Búsqueda en haz de un turno. Devuelve {win, ends}
   function turn(s0, o={}){ const g = turnG(s0,o); let r; do r = g.next(); while (!r.done); return r.value; }
   // Igual, pero se puede hacer por partes (o.slice ms) para no congelar la página
@@ -6741,7 +6862,7 @@ const SHCSIM = (() => {
     else if (how==="best") { const p = cs.filter(p=>p.c!==SHC&&p.c!==TOK).sort((a,b)=>val(b.c)-val(a.c))[0]; if (!p) return null; nm = sh(p.c); die(p); }
     else { if (!cs.length) return null; cs.forEach(die); x.f = x.f.map(p=>p.e?{...p,e:0,t:1}:p); }
     x.log = null; x.n = 0; return {s:x, nm}; }
-  return {holds, weak, lose, TASK, slim, job, yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, green, setHate:h=>{H0=H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
+  return {answer, holds, weak, lose, TASK, slim, job, yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, green, setHate:h=>{H0=H=h||{};}, score, DECK, shuf, sh, has, nodes:()=>nodes, isC, TOK, inLib};
 })();
 
 /* ---- Secuencia del turno y mulligan simulados (Shang-Chi) ---- */
@@ -7275,7 +7396,7 @@ function seqRender(pending){
   if (q.pick.pact) h += `<p class="small">Usa Summoner's Pact: si no ganas, pagas {2}{G}{G} en tu próximo upkeep o pierdes.</p>`;
   h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && n ?`<button type="button" class="btn sm primary" id="seq-apply" data-k="H">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
   if (!pending && q.mine && !q.win && SHCSIM.yLeft(q.pick)) h = h.replace('<div class="row">', '<p class="small">Te queda maná para otra activación de Yisan. Si no la usas ahora, hazla en el turno de un rival: es a velocidad instantánea.</p><div class="row">');
-  box.classList.toggle("wait", q.mine && !q.fin); box.innerHTML = stt + nowHTML() + h; brkBind(box); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
+  box.classList.toggle("wait", q.mine && !q.fin); box.innerHTML = stt + nowHTML() + h; brkBind(box); if (THR&&THR.id) renderThreat(); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
   const l = $("#seq-land"); if (l) l.addEventListener("change", e => { S.landed = e.target.checked; update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", () => seqApply());
   { const g = $("#ns-go"); if (g) g.addEventListener("click", () => { const w = SEQ.ns; SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.nsOn = 1; SEQ.res = null; SEQ.pOn = null; SEQ.skip = 0; SEQ.ex = SHCSIM.explain(w.s); folSet(); seqRender(); }); }
@@ -7664,7 +7785,7 @@ const DSIM = (() => {
         const en = Object.keys(ENGV).filter(k=>has(c.s,k)).length, K = CMD===KE; c.v = c.p1 + .1*c.pe + (K?.4:.15)*c.pp + c.l + (K?.1:.04)*Math.min(2,en)*(1-c.p3) + .004*(c.e-E0); }); P.C.sort((a,b)=>b.v-a.v); P.best = P.C[0]; P.done = true; };
     return P; }
   const canFF = s => s.h.includes(FF) && !!pay(clone(s),{R:2});
-  return {FF, endStep, payNec, necX, holdA, ffWin, setNB:x=>{NB=x;}, TASK, slim, job, roll, rng, after, crN, canFF, TOR, keep7, flip, setW:w=>{WT={...WT0,...w};}, getW:()=>WT, WT0, goldfish, util, resolveAdn, necro, worstI, AN, NEC, all, planner, setup, blank, turn, solve, steps, untap, lib, withCard, protLeft, sh, has, TR, isL, score, pay, clone, potential, inLibT, DK, LE, TH, VE};
+  return {canPay:(s,cost)=>!!pay(clone(s),cost), FF, endStep, payNec, necX, holdA, ffWin, setNB:x=>{NB=x;}, TASK, slim, job, roll, rng, after, crN, canFF, TOR, keep7, flip, setW:w=>{WT={...WT0,...w};}, getW:()=>WT, WT0, goldfish, util, resolveAdn, necro, worstI, AN, NEC, all, planner, setup, blank, turn, solve, steps, untap, lib, withCard, protLeft, sh, has, TR, isL, score, pay, clone, potential, inLibT, DK, LE, TH, VE};
 })();
 
 /* ---- Secuencia del turno para Kenrith + Dack y Nick Fury + Dack ---- */
@@ -7795,7 +7916,7 @@ function dRender(pending){
   if (q.hate && q.hate.rhys) h += `<p class="small"><b>Rhystic Study rival:</b> cada hechizo de este plan le da una carta si no pagas {1}. Si te sobra maná, págalo primero en los hechizos que buscan o reaniman.</p>`;
   const ht = dHateTxt(q.hate); if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
   h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && !q.win && DSIM.steps(q.cur.s).length?`<button type="button" class="btn sm primary" id="seq-apply" data-k="H">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
-  { const n = (q.win ? dLand(DSIM.all(q.win), q.s0, q.win.s, true) : dLand(DSIM.steps(q.cur.s), q.s0)).length; box.classList.toggle("wait", !!(q.mine && pending)); box.innerHTML = calcHTML(q, !pending, n) + dNowHTML() + h; } brkBind(box); const na = $("#dnow-apply"); if (na) na.addEventListener("click", () => { const L = S.landed; DSEQ.cur = {s:DSEQ.now.c.s}; dApply(); S.landed = L; S.mana = ""; renderMana(); update(); });
+  { const n = (q.win ? dLand(DSIM.all(q.win), q.s0, q.win.s, true) : dLand(DSIM.steps(q.cur.s), q.s0)).length; box.classList.toggle("wait", !!(q.mine && pending)); box.innerHTML = calcHTML(q, !pending, n) + dNowHTML() + h; } brkBind(box); if (THR&&THR.id) renderThreat(); const na = $("#dnow-apply"); if (na) na.addEventListener("click", () => { const L = S.landed; DSEQ.cur = {s:DSEQ.now.c.s}; dApply(); S.landed = L; S.mana = ""; renderMana(); update(); });
   const l = $("#seq-land"); if (l) l.addEventListener("change",e=>{ S.landed = e.target.checked; update(); });
   const x = $("#seq-clr"); if (x) x.addEventListener("click",()=>{ S.mana=""; renderMana(); renderManaSum(); update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", ()=>dApply());
@@ -8052,7 +8173,7 @@ function renderPhase(){
   if (lastPh !== ph+S.deck) { lastPh = ph+S.deck; $("#p-rivales").open = ph==="mull"; $("#p-notes").open = !sd; if (ph==="mull") selZone = "hand"; }
 }
 function update(){
-  save(); renderPhase(); renderPrac(); renderHate();
+  save(); renderThreat(); renderPhase(); renderPrac(); renderHate();
   const {lines, flags} = evaluate();
   const lineHTML = l => {
     const cls = l.n===0 ? "ready" : (l.n===1 ? "one" : "far");
