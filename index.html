@@ -5012,7 +5012,7 @@ const addCopy = (c, to) => { if (copiesIn(c) < maxCopies(c)) Z()[to].push(c); re
 const tapFlags = () => { const left = {}; tappedL().forEach(c => left[c] = (left[c]||0)+1); return Z().field.map(c => left[c] ? (left[c]--, true) : false); };
 const notStolen = (ex, st) => { const r = ex.slice(); st.forEach(c => { const i = r.indexOf(c); if (i>=0) r.splice(i,1); }); return r; };
 const TRN = () => { const z = Z(); return z.trn = z.trn || {sum:[], used:{}, tokT:0}; };
-function trnNext(mine){ const t = TRN(); t.used = {}; t.sp = 0; t.cs = 0; t.inf = 0; t.etb = null; Z().pb = null; BRK = null; if (mine) { t.sum = []; t.tokT = 0; t.tokS = 0; } }
+function trnNext(mine){ const t = TRN(); t.ph = null; t.used = {}; t.sp = 0; t.cs = 0; t.inf = 0; t.etb = null; Z().pb = null; BRK = null; if (mine) { t.sum = []; t.tokT = 0; t.tokS = 0; } }
 // Cambia una carta de dos caras en mesa entre su cara de criatura y la de tierra
 function flipFace(c){ const z = Z(), n = SHC_BACK[c] || SHC_FRONT[c], i = z.field.indexOf(c), t = tappedL(), k = t.indexOf(c), u = TRN().sum, m = u.indexOf(c); if (!n || i<0) return; z.field[i] = n; if (k>=0) t[k] = n; if (m>=0) u.splice(m,1); renderCards(); update(); }
 function moveCard(c, to, src, asLand){
@@ -5021,6 +5021,7 @@ function moveCard(c, to, src, asLand){
   const nw = !shc ? c : from==="field" && to!=="field" ? frontOf(c) : to==="field" && from!=="field" && (asLand || c==="Turntimber Symbiosis") && SHC_BACK[c] ? SHC_BACK[c] : c;
   if (nw!==c && to==="field" && from==="hand" && S.active===S.seat) S.landed = true;
   if (from==="hand" && to==="field" && S.active===S.seat && ((S.deck==="shangchi" && (SHC_DATA[c]||[])[0]==="l") || (DDECK() && DTYPE(c)==="l"))) S.landed = true;
+  if (shc && c==="Talon Gates of Madara" && to==="field" && from==="hand" && S.active===S.seat) TRN().ph = phOf();
   if (from==="field" && c==="Yisan, the Wanderer Bard") Z().verse = 0;
   if (from==="field" && to!=="field") { const t = TRN(), k = t.sum.indexOf(c); if (k>=0) t.sum.splice(k,1); delete t.used[c]; if (c==="Joraga Treespeaker") Z().jor = 0; }
   if (to==="field" && (from==="hand" || from==="stolen") && S.deck==="shangchi" && SHCSIM.isC(nw)) TRN().sum.push(nw);
@@ -6080,7 +6081,9 @@ const SHCSIM = (() => {
   const GP = "Generous Patron", RF = "Regal Force", DIS = "Disciple of Freyalise", OUT = "Once Upon a Time", LIB = "Sylvan Library", REC = "Elvish Reclaimer", HALF = "Delighted Halfling", GLEG = [YI,ASH,ELA,"Dosan the Falling Leaf","Yeva, Nature's Herald"];
   let H = {}, H0 = {}, nodes = 0, PID = 0;
   // H.off: cómo queda la mesa si destruyes el obstáculo H.cut (s.hx = ya lo destruiste en esta línea)
-  const sw = s => { H = s.hx && H0.off ? H0.off : H0; };
+  // H.offp: igual, con H.ph fuera de fase por este turno (s.hp); H.offb: ambas cosas
+  const sw = s => { H = s.hp && H0.offp ? (s.hx && H0.offb ? H0.offb : H0.offp) : s.hx && H0.off ? H0.off : H0; };
+  const TGM = "Talon Gates of Madara";
   const CHO = "Chomping Changeling", BOS = "Boseiju, Who Endures", ACH = "Archdruid's Charm", canCut = s => H0.off && !s.hx;
 
   const clone = s => ({...s, h:s.h.slice(), f:s.f.slice(), gy:s.gy.slice(), ex:s.ex.slice()});
@@ -6287,7 +6290,7 @@ const SHCSIM = (() => {
     // Marvin + Pili-Pala no se gastan: con Formidable Speaker o Seeker, Marvin además endereza toda tu mesa
     if (inf.id==="1") { const all = has(s0,SP)||has(s0,SK); x0.f = x0.f.map(p=>({...p, t:all||p.c===MV?0:p.t})); }
     for (let d=0; d<7 && beam.length; d++) { const next = [];
-      for (const s of beam) for (const x of expand(s)) { x.g = 60; const k = x.h.slice().sort().join()+"|"+x.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")).sort().join()+(x.land?1:0)+(x.etb&&x.etb.length?"!":"")+(sw(x),okN_(x)?"":"%")+(x.hx?"X":""); if (seen.has(k)) continue; seen.add(k);
+      for (const s of beam) for (const x of expand(s)) { x.g = 60; const k = x.h.slice().sort().join()+"|"+x.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")).sort().join()+(x.land?1:0)+(x.etb&&x.etb.length?"!":"")+(sw(x),okN_(x)?"":"%")+(x.hx?"X":"")+(x.hp?"P":""); if (seen.has(k)) continue; seen.add(k);
         const ok = inf.id==="1" && has(x,MV) && has(x,PP), ou = !(x.etb&&x.etb.length) && outlet(x, ok?inf:{id:"x"}); if (ou) return `${steps(x).filter(t=>!/^Gira /.test(t)).join(". ")}. ${ou}`; x.sc = val2(x); next.push(x); }
       next.sort((a,b)=>b.sc-a.sc); beam = next.slice(0,40); }
     return null;
@@ -6321,7 +6324,7 @@ const SHCSIM = (() => {
     const an = H0.ans && !s.hx ? s.h.some(c=>isAns(s,c)) : 0, hv = (H0.cw||0) * (s.hx ? 1 : an ? .5 : 0) + (an && !H0.off ? 1.5 : 0); // sacar el obstáculo vale; guardar la respuesta también
     return hv + best*WT.b1 + second*WT.b2 + Math.min(M,WT.cap)*WT.m + t*WT.t + (shg?WT.sh:0) + nCre(s)*WT.cr + (s.dr||0)*WT.dr + (s.dg||[]).reduce((a,n)=>a+n,0)*WT.dg + s.h.length*WT.h + (has(s,LIB)?WT.lb:0) - (s.pact&&nextTurn?20:0) - (nextTurn && !s.land && s.h.some(isL) ? 4 : 0);
   }
-  const key = s => (sw(s), s.hx?"X":"") + s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.dr?"d"+s.dr:"") + (s.dg?"g"+s.dg.join("."):"") + (s.hf?"h":"") + (H.rol&&s.sp?"%":"") + (H.ds&&!okN_(s)?"#":"") + (s.st&&s.st.length?"$"+s.st.length:"") + (s.tp?"~":"") + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
+  const key = s => (sw(s), s.hx?"X":"") + (s.hp?"P":"") + s.h.slice().sort().join() + "|" + s.f.map(p=>p.c+(p.t?"*":"")+(p.u||"")+(p.v||"")+(p.e?"^":"")+(p.s?"'":"")).sort().join() + "|" + s.g + "," + s.c + "," + s.r + "," + s.cr + "," + (s.land?1:0) + (s.dr?"d"+s.dr:"") + (s.dg?"g"+s.dg.join("."):"") + (s.hf?"h":"") + (H.rol&&s.sp?"%":"") + (H.ds&&!okN_(s)?"#":"") + (s.st&&s.st.length?"$"+s.st.length:"") + (s.tp?"~":"") + (s.top||"") + (s.etb&&s.etb.length?"!"+s.etb.join():"");
 
   function expand(s){ sw(s);
     const res = [];
@@ -6352,6 +6355,7 @@ const SHCSIM = (() => {
       const play = x => { rmH(x,c); x.land = 1; const ct = has(x,"City of Traitors"); if (ct) sacL(x,ct); };
       if (FETCH.includes(c)) { if (H.agent) continue; for (const t of ["Forest",DA]) if ((t!==DA||c!=="Prismatic Vista") && inLib(s,t)) go(`Baja ${c} y busca ${t}`, x => { play(x); x.gy.push(c); enter(x,t); }); }
       else go(`Baja ${sh(c)}${MDFC.includes(c)?` como tierra (${SHC_BACK[c]}, 3 vidas)`:""}`, x => { play(x); enter(x, SHC_BACK[c]||c, {t:c==="Hickory Woodlot"?1:0, l:1, v:c==="Hickory Woodlot"?2:0}); });
+      if (c===TGM && H0.offp && !s.hp) go(`Baja Talon Gates of Madara: saca de fase a ${H0.ph}`, x => { play(x); enter(x,c,{l:1}); x.hp = 1; });
     }
     for (const p of s.f) if (FETCH.includes(p.c) && !p.t && !H.agent) for (const t of ["Forest",DA]) if ((t!==DA||p.c!=="Prismatic Vista") && inLib(s,t)) go(`Usa ${p.c}: busca ${t}`, x => { sacL(x,p); enter(x,t); });
     // maná variable
@@ -6422,6 +6426,7 @@ const SHCSIM = (() => {
       for (const X of [1,2,3,4,5]) if (X<=M) { const l = targets(s,y=>y!==DA&&D(y)[1]<=X).sort((a,b)=>val(b)-val(a)).slice(0,4); if (l.length<4 || !l.some(y=>D(y)[1]===X)) continue; const q = l.slice(2);
         go(`Ecological Appreciation X=${X}: pide ${l.map(sh).join(", ")}; cuento con que el rival te deje ${q.map(sh).join(" y ")}`, x => { rmH(x,"Ecological Appreciation"); if (!pay(x,1,2+X+nc,"")) return false; x.sp++; x.ex.push("Ecological Appreciation"); x.eco = 1; q.forEach(t=>put(x,t)); }); } }
     if (okN && s.h.includes(OUT)) { const free = s.g1 && !s.sp; go(`Once Upon a Time${free?" gratis":""}: mira cinco y toma una criatura o tierra`, x => { rmH(x,OUT); if (!free && !pay(x,1,1+nc,"")) return false; x.sp++; x.gy.push(OUT); x.dg = (x.dg||[]).concat(5); }); }
+    if (H0.offp && !s.hp && s.h.includes(TGM) && total(s,"")>=4) go(`Talon Gates of Madara desde tu mano ({4}): saca de fase a ${H0.ph}`, x => { if (!pay(x,0,4,"")) return false; rmH(x,TGM); enter(x,TGM,{l:1}); x.hp = 1; });
     if (canCut(s)) { // respuestas que sacan el obstáculo
       if (s.h.includes(BOS)) { const red = s.f.some(p=>p.c===SHC||GLEG.includes(p.c)) ? 1 : 0; go(`Boseiju, Who Endures (canalizar): destruye ${H0.cut}`, x => { if (!pay(x,1,1-red,"")) return false; rmH(x,BOS); x.gy.push(BOS); x.hx = 1; }); }
       if (okN && s.h.includes(ACH)) go(`Archdruid's Charm: exilia ${H0.cut}`, x => { if (!pay(x,3,nc,"")) return false; rmH(x,ACH); x.gy.push(ACH); x.sp++; x.hx = 1; });
@@ -6522,12 +6527,12 @@ const SHCSIM = (() => {
     if (o.deep && win && !win.ou) { infs.sort((a,b)=>a[0].n-b[0].n); const vs = new Set();
       let tried = 0; for (const [s,inf] of infs) { if (Date.now()-t0 > lim+3000 || (o.mi && tried>=o.mi)) break; const k = s.h.slice().sort().join()+"|"+s.f.map(p=>p.c+(p.u||"")+(p.t?"*":"")+(p.v||"")).sort().join()+(s.land?1:0); if (vs.has(k)) continue; vs.add(k); tried++;
         const ou = findOut(s,inf); if (ou) { win = {s, inf, ou, rank:100-s.n, d0:win.d0}; break; } if (o.slice && Date.now()-tk > o.slice) { yield; tk = Date.now(); } } }
-    return {win, ends:[...ends.values()].sort((a,b)=>b.e-a.e)};
+    { const l = [...ends.values()].sort((a,b)=>b.e-a.e), k = l.filter(e=>!e.s.hp||s0.hp); return {win, ends:k.length?k:l}; } // sin victoria, Talon Gates se guarda
   }
   const DECK = () => deckCards("shangchi").filter(c=>c!==SHC && c!=="Forest" && !SHC_SIDE.includes(c)).concat(Array(8).fill("Forest"));
   const blank = () => ({h:[],f:[],gy:[],ex:[],top:null,g:0,c:0,r:0,cr:0,land:0,sp:0,cmd:1,tax:0,eb:0,log:null,n:0});
   const shuf = (a,rnd) => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  function untap(s){ const x = clone(s); x.deep = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.inf=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.cs=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
+  function untap(s){ const x = clone(s); x.deep = 0; x.hp = 0; x.f = x.f.map(p=>({...p, t:p.c==="Mana Vault"&&p.t?1:0, s:0, u:0})); x.g=x.c=x.r=x.cr=0; x.inf=0; x.etb=null; x.eco=0; x.dr=0; x.dg=null; x.hf=0; x.land=0; x.sp=0; x.cs=0; x.pact=0; x.log=null; x.n=0; x.par=null; x.ev=null; x.at=null; return x; }
   function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>frontOf(p.c)),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
   function draw(s, rnd){ if (s.tp) { s.tp = 0; const es = elves(s); s.top = es.slice(0,5).find(t=>turn(withCard(s,t),{width:10,depth:16}).win) || es[0] || null; } if (s.top) { s.h.push(s.top); s.top=null; return; } if (has(s,LIB)) { pick(s,3,()=>true,rnd); return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
   // Mira n cartas al azar de la biblioteca y se queda con la mejor que cumpla
@@ -6753,11 +6758,15 @@ function hateAns(){
   else { if (ae) l.push("Chain of Vapor","Into the Flood Maw","Culling Ritual","Boseiju, Who Endures"); if (cr) l.push("Chain of Vapor","Into the Flood Maw","Snapback","Firestorm","Culling Ritual"); }
   return l.length ? [...new Set(l)] : null;
 }
+// Criatura rival que conviene sacar de fase con Talon Gates of Madara
+const PH_CRE = ["opposition agent","linvala","ethersworn canonist","eidolon of rhetoric","archon of emeria","collector ouphe","soulless jailer","containment priest","hushbringer","drannith","thalia"];
+const phOf = () => { const on = hateOn(), p = TRN().ph; if (p && on.includes(p)) return p; for (const k of PH_CRE) { const t = on.find(x=>x.includes(k)); if (t) return t; } return null; };
 function shcHate(){
-  const h = shcHate_(), c = cutOf(), a = hateAns(); if (a) h.ans = a; if (c) { h.cut = cutName(c.k); h.cutk = c.k; h.cw = c.w; h.off = shcHate_(c.k); } return h;
+  const h = shcHate_(), c = cutOf(), a = hateAns(), p = phOf(); if (a) h.ans = a; if (c) { h.cut = cutName(c.k); h.cutk = c.k; h.cw = c.w; h.off = shcHate_(c.k); }
+  if (p) { h.ph = cutName(p); h.phk = p; h.offp = shcHate_(p); if (c) h.offb = c.k===p ? h.offp : shcHate_([c.k,p]); } return h;
 }
 function shcHate_(ex){
-  let ec = 0; const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).filter(k=>!(ex && !ec && norm(k)===ex && ++ec)).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k => t.includes(k));
+  const exl = [].concat(ex||[]); const t = S.opps.filter(o=>o.alive).map(o => norm((o.tags||[]).filter(k=>{ const i = exl.indexOf(norm(k)); if (i<0) return true; exl.splice(i,1); return false; }).join(" ")+" "+(o.text||""))).join(" "), any = (...a) => a.some(k => t.includes(k));
   return {blk:blkOf(Z()).length>0, totem:any("cursed totem","linvala"), nullrod:any("null rod","collector ouphe","stony silence"), nobf:any("grafdigger","weathered runestone","containment priest"), jail:any("soulless jailer"), torpor:any("torpor orb","hushbringer"),
     rol:any(...ONE_K), ds:any("deafening silence"), drannith:any("drannith"), agent:any("opposition agent"), rhys:any("rhystic"), thalia:any("thalia"), damping:any("damping sphere"), blind:any("blind obedience","authority of the consuls"), steal:any(STEAL_K, ...Object.keys(STEAL).filter(k=>k!=="thieving skydiver"), "sower of temptation","treasure nabber","expropriate","blatant thievery","zealous conscripts")};
 }
@@ -6786,6 +6795,7 @@ function shcState(now){
   s.cmd = ZONES.some(zn => z[zn].includes(SHC)) ? 0 : 1; s.tax = ((S.tax||{}).shangchi)||0;
   s.g = COLORS.reduce((a,c)=>a+(m[c]||0),0); s.c = (m.C||0)+(m.gen||0); s.land = S.landed ? 1 : 0;
   blkMap(s.f);
+  if (mine && TRN().ph && hateOn().includes(TRN().ph)) s.hp = 1;
   if (mine || now) { s.sp = TRN().sp||0; s.cs = TRN().cs||0; if (TRN().inf) { s.inf = 1; s.g = 60; } if (TRN().etb) s.etb = TRN().etb.slice(); }
   if (now) { s.land = 1; return s; }
   const pre = y => pregame(y, q => { const h = q.h.slice(); return SHCSIM.dropWorst(h); }, c=>(SHC_DATA[c]||[])[0]==="l");
@@ -7001,7 +7011,7 @@ function brkStates(src, i){
 }
 // Qué hechizo se está lanzando en el paso (null: habilidad o trigger)
 function brkSpell(b){
-  const {P,C,t} = b; if (/ entra\b/.test(t)) return null; let best = null, bi = 1e9; const cmd = D().commander;
+  const {P,C,t} = b; if (/ entra\b|^(Baja )?Talon Gates/.test(t)) return null; let best = null, bi = 1e9; const cmd = D().commander;
   new Set(P.h.concat(P.gy, P.cmd&&!C.cmd?[cmd]:[])).forEach(c => { const gone = cntA(P.h,c)>cntA(C.h,c) || cntA(P.gy,c)>cntA(C.gy,c) || (c===cmd && P.cmd && !C.cmd) || (/escape de Breach/.test(t) && P.gy.includes(c)); if (!gone) return; const k = t.indexOf(brkShort(c)); if (k>=0 && k<bi) { bi = k; best = c; } });
   return best!==null && (bi===0 || /^(Lanza|En respuesta)/.test(t) || /^(LED|Nature's Rhythm)/.test(t)) ? best : null;
 }
@@ -7114,8 +7124,18 @@ const agentOpps = () => S.opps.map((o,i)=>({o,i})).filter(({o})=>o.alive);
 // ¿Algún rival puede tener negro? (sin comandante anotado, se asume que sí)
 const maybeBlack = () => agentOpps().some(({o}) => { const h = cmdrLookup(o.name); return !h.length || h.some(e=>!e.c || e.c.includes("B")); });
 const AG_OUT = {"Ulvenwald Tracker":"Ulvenwald Tracker ({1}{G}, girar): pelea con una criatura tuya de fuerza 2 o más","Archdruid's Charm":"Archdruid's Charm en modo daño, no en modo búsqueda","Legolas's Quick Reflexes":"Legolas's Quick Reflexes en una criatura de fuerza 2 o más, y luego gírala","Talon Gates of Madara":"Talon Gates of Madara desde la mano ({4}): lo saca de fase hasta el próximo turno de su dueño, y mientras tanto buscas normal","Into the Flood Maw":0,"Chain of Vapor":0,"Snapback":0,"Firestorm":0,"Culling Ritual":0,"Otawara, Soaring City":0};
+// Talon Gates of Madara: solo se gasta si con eso ganas este turno
+function phNote(q){
+  const h = q.hate||{}, z = Z(), T = "Talon Gates of Madara"; if (S.deck!=="shangchi" || !h.ph) return ""; const nm = esc(h.ph), on = q.mine && TRN().ph===h.phk;
+  if (on) return `<p class="xtra"><b>${nm} está fuera de fase este turno:</b> el plan ya no lo cuenta. Vuelve cuando su dueño enderece. <button type="button" class="btn sm" data-phz="0">No lo saqué de fase</button></p>`;
+  if (q.win && q.pick && q.pick.hp) return `<p class="xtra"><b>Saca de fase a ${nm} con Talon Gates of Madara y ganas este turno.</b> ${h.phk.includes("opposition agent")?"Hazlo antes de buscar. ":""}Vuelve cuando su dueño enderece, así que tienes que cerrar ahora.</p>`;
+  if (q.mine && z.field.includes(T) && TRN().ph==="") return `<p class="xtra">Talon Gates of Madara está en mesa. <button type="button" class="btn sm" data-phz="1">Saqué de fase a ${nm} este turno</button></p>`;
+  return q.mine && !q.win && q.fin && z.hand.includes(T) ? `<p class="xtra"><b>Guarda Talon Gates of Madara:</b> sacar de fase a ${nm} este turno todavía no te da la victoria.</p>` : "";
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-phz]"); if (!b) return; TRN().ph = b.dataset.phz==="1" ? phOf() : ""; FOL = null; seqKey = ""; renderCards(); update(); });
 function agentNote(q){
   const z = Z(), st = (q.ex ? q.ex.steps : []);
+  if (q.hate && q.hate.agent && (q.pick&&q.pick.hp || q.mine&&TRN().ph===q.hate.phk&&q.hate.phk)) return "";
   if (q.hate && q.hate.agent) { const l = agentOuts(z.hand, z.field);
     return `<p class="xtra"><b>Opposition Agent en la mesa (3/2):</b> este plan no busca nada. ${l.length?`Puedes sacarlo con: ${esc(l.join("; "))}. Cuando salga, quítale la marca al rival y el plan vuelve a buscar.`:"No tienes a mano cómo sacarlo: pide ayuda a la mesa o espera. Si sale, quítale la marca al rival."}</p>`; }
   if (S.deck!=="shangchi" || !q.win || !q.ex || !maybeBlack()) return "";
@@ -7166,7 +7186,7 @@ function foeNote(ou){
 }
 // Un hechizo por turno: aviso y casilla de si ya lo usaste
 function ansNote(q){
-  const h = q.hate||{}, p = q.pick; if (!h.ans || !p || !p.h || q.win || p.hx) return ""; const l = h.ans.filter(c=>p.h.includes(c)), gone = h.ans.filter(c=>Z().hand.includes(c) && !p.h.includes(c) && (q.ex?q.ex.steps:[]).some(x=>x.t.includes("descarta "+c.split(",")[0])));
+  const h = q.hate||{}, p = q.pick; if (!h.ans || !p || !p.h || q.win || p.hx || p.hp) return ""; const l = h.ans.filter(c=>p.h.includes(c)), gone = h.ans.filter(c=>Z().hand.includes(c) && !p.h.includes(c) && (q.ex?q.ex.steps:[]).some(x=>x.t.includes("descarta "+c.split(",")[0])));
   if (gone.length) return `<p class="xtra"><b>Este plan descarta ${esc(gone.map(c=>c.split(",")[0]).join(" y "))}</b>, tu respuesta al obstáculo: no encontré una jugada mejor que la guarde. Si prefieres conservarla, no actives ese paso.</p>`;
   if (!l.length) return "";
   return `<p class="xtra"><b>Guardo ${esc(l.map(c=>c.split(",")[0]).join(" y "))}:</b> responde a ${esc([...new Set(hateOn().filter(k=>CUTS.concat(HATE_CRE.map(x=>[x])).some(([x])=>k.includes(x))).map(cutName))].join(", "))}. Solo la descarto si no queda otra carta o si con eso ganas.</p>`;
@@ -7228,7 +7248,7 @@ function seqRender(pending){
   const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
   const stt = calcHTML(q, q.fin, n);
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + resNote(q) + rhysNote(q) + oneNote(q) + ansNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + resNote(q) + rhysNote(q) + oneNote(q) + ansNote(q) + phNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
@@ -7264,6 +7284,7 @@ function seqApply(L, brk){
   if (S.prac && !brk && SEQ && SEQ.win) { pracAdd("win"); pracSay(`<b>✓ Ganas en el turno ${S.round}.</b> Repasa el orden y el remate, y reparte otra mano.`); }
   if (!SEQ || !SEQ.pick) return; BRK = null; if (!brk) Z().pb = null; if (PREG.some(p=>/Chancellor/.test(p))) Z().pgc = 1; const s = SEQ.ex ? SEQ.ex.s : SEQ.pick, z = Z(), f = blkBack(s.f.filter(p=>p.c!==SHCSIM.TOK));
   if (s.hx && SEQ.hate && SEQ.hate.cutk) { const o = S.opps.find(o=>o.alive&&(o.tags||[]).some(k=>norm(k)===SEQ.hate.cutk)); if (o) { o.tags.splice(o.tags.findIndex(k=>norm(k)===SEQ.hate.cutk),1); renderOpps(); } } // el plan ya sacó el obstáculo
+  if (s.hp && SEQ.hate && SEQ.hate.phk && SEQ.mine) TRN().ph = SEQ.hate.phk;
   z.hand = s.h.map(frontOf); z.field = f.map(p=>p.c); z.grave = s.gy.map(frontOf); z.stolen = (s.st||[]).map(frontOf); z.exile = notStolen(s.ex.map(frontOf), z.stolen); z.top = (s.top?[s.top]:[]).concat(s.not||[]);
   z.tapped = f.filter(p=>p.t).map(p=>p.c); if (f.some(p=>p.c==="Gemstone Caverns"&&p.v)) z.luck = true; TK().creature = s.f.length - f.length;
   const y = f.find(p=>p.c==="Yisan, the Wanderer Bard"); z.verse = y ? y.v : 0;
