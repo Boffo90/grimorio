@@ -4742,8 +4742,8 @@ NOMBRE: "Glittering Caves of Aglarond" es el nombre alternativo de Gemstone Cave
     if (hand("Collector Ouphe") && (on("Marvin, Murderous Mimic") || on("Pili-Pala"))) flags.push(["info","Collector Ouphe apagaría tu combo de Marvin + Pili-Pala: no lo bajes si vas por esa línea."]);
     if (hand("Summoner's Pact") || fld("Summoner's Pact")) flags.push(["info","Summoner's Pact: en tu próximo upkeep pagas {2}{G}{G} o pierdes. Úsalo el turno que ganas o deja ese maná libre."]);
     if (hand("Elvish Spirit Guide")) flags.push(["info","Elvish Spirit Guide: exíliala de la mano por {G} (no cuenta en el maná de campo)."]);
-    if (hand("Chancellor of the Tangle") && (S.round||1)<=1 && Z().pgc!==1) flags.push(["info","Chancellor of the Tangle en la mano inicial: revélala y tienes {G} extra en tu primera fase principal."]);
-    if (hand("Leyline of Abundance") && (S.round||1)<=1) flags.push(["info","Leyline of Abundance en la mano inicial: empieza en el campo."]);
+    if (hand("Chancellor of the Tangle") && (S.round||1)<=1 && Z().pgc!==1 && (Z().pgc===2 || inOpen("Chancellor of the Tangle"))) flags.push(["info","Chancellor of the Tangle en la mano inicial: revélala y tienes {G} extra en tu primera fase principal."]);
+    if (hand("Leyline of Abundance") && (S.round||1)<=1 && inOpen("Leyline of Abundance")) flags.push(["info","Leyline of Abundance en la mano inicial: empieza en el campo."]);
     if (fld("Joraga Treespeaker")) flags.push(["info",(Z().jor?"Joraga da {G}{G} (con nivel). ":"Joraga todavía no da maná: le falta el nivel. Si ya se lo subiste, tócala y márcalo. ")+"Level up ({1}{G}) es una habilidad: el maná de Shang-Chi lo paga. Con nivel 5, todos tus elfos dan {G}{G}."]);
     if (on("Gaea's Cradle") || hand("Crop Rotation")) flags.push(["info",`Gaea's Cradle da ${k.creatures} ahora.${hand("Crop Rotation")?" Crop Rotation (instantáneo) sacrifica una tierra y la pone enderezada.":""}`]);
     if (hand("Yeva, Nature's Herald") || fld("Yeva, Nature's Herald")) flags.push(["info","Yeva: tus criaturas verdes tienen flash. Arma el combo en el paso final del rival anterior a ti."]);
@@ -6763,15 +6763,17 @@ function shcHate_(ex){
 }
 // Cartas que empiezan en mesa desde la mano inicial
 let PREG = [];
+// Solo la mano con la que te quedaste: lo que robas después ya no cuenta como inicial
+const inOpen = c => { const o = Z().open; return !o || !o.length || o.includes(c); };
 function pregame(s, worst, isLand){
   const z = Z(); PREG = []; const LEY = "Leyline of Abundance", CHN = "Chancellor of the Tangle", spent = z.pgc===1 || (z.pgc!==2 && (z.field.some(c=>!isLand(c)&&c!==LEY) || z.grave.some(c=>!isLand(c))));
   if (S.round>1 || (spent && z.field.some(c=>!isLand(c)&&c!==LEY))) return s; const x = {...s, h:s.h.slice(), f:s.f.slice(), ex:s.ex.slice()}, out = c => x.h.splice(x.h.indexOf(c),1);
-  if (S.deck==="shangchi" && x.h.includes("Leyline of Abundance")) { out("Leyline of Abundance"); x.f.push({c:"Leyline of Abundance",t:0,s:0,u:0,v:0}); PREG.push("Pon Leyline of Abundance en mesa, gratis."); }
-  if (!z.field.some(c=>c!==LEY) && S.seat>1 && x.h.includes("Gemstone Caverns") && x.h.length>1) { out("Gemstone Caverns"); const w = worst(x); x.f.push({c:"Gemstone Caverns",t:0,s:0,u:0,v:1}); if (w) { out(w); x.ex.push(w); } PREG.push(`Pon Gemstone Caverns en mesa con el contador de suerte y exilia ${w?w.split(",")[0]:"una carta"}.`); }
-  if (S.deck==="shangchi" && !spent && x.h.includes(CHN)) { x.g++; x.pg = 1; PREG.push("Revela Chancellor of the Tangle: {G} extra al empezar tu primera fase principal."); }
+  if (S.deck==="shangchi" && x.h.includes("Leyline of Abundance") && inOpen("Leyline of Abundance")) { out("Leyline of Abundance"); x.f.push({c:"Leyline of Abundance",t:0,s:0,u:0,v:0}); PREG.push("Pon Leyline of Abundance en mesa, gratis."); }
+  if (!z.field.some(c=>c!==LEY) && S.seat>1 && x.h.includes("Gemstone Caverns") && inOpen("Gemstone Caverns") && x.h.length>1) { out("Gemstone Caverns"); const w = worst(x); x.f.push({c:"Gemstone Caverns",t:0,s:0,u:0,v:1}); if (w) { out(w); x.ex.push(w); } PREG.push(`Pon Gemstone Caverns en mesa con el contador de suerte y exilia ${w?w.split(",")[0]:"una carta"}.`); }
+  if (S.deck==="shangchi" && !spent && x.h.includes(CHN) && (z.pgc===2 || inOpen(CHN))) { x.g++; x.pg = 1; PREG.push("Revela Chancellor of the Tangle: {G} extra al empezar tu primera fase principal."); }
   return x;
 }
-const pregHTML = () => mullNote() + (PREG.length ? `<p class="xtra"><b>Antes de empezar</b> (si estaban en tu mano inicial): ${PREG.map(esc).join(" ")}</p>` : "");
+const pregHTML = () => mullNote() + (PREG.length ? `<p class="xtra"><b>Antes de empezar</b>${(Z().open||[]).length?"":" (si estaban en tu mano inicial)"}: ${PREG.map(esc).join(" ")}</p>` : "");
 function shcState(now){
   const z = Z(), s = SHCSIM.blank(), tf = tapFlags(), m = parseMana(S.mana), mine = S.active===S.seat;
   s.h = lessCards(z.hand,mullDrop()).filter(c=>SHC_DATA[c]); s.gy = z.grave.slice(); s.ex = z.exile.concat(z.stolen); s.st = z.stolen.slice(); s.top = (z.top||[])[0]||null; s.not = (z.top||[]).slice(1);
@@ -8821,7 +8823,7 @@ function renderMesaMull(){
 }
 function mullBtns(){ const n = +$("#mm-n").value, b = mmBottom(n), h = Z().hand.length, k = $("#mm-keep"), m = $("#mm-next");
   k.disabled = !h || (b>0 && h===7 && (!mmPick || mmPick.length!==b)); k.innerHTML = `${b && h===7 ? `Me quedo y mando ${b} al fondo` : "Me quedo con esta mano"} <kbd>K</kbd>`; m.hidden = n>=4; m.innerHTML = `Mulligan${n<4?` a ${7-mmBottom(n+1)}`:""} <kbd>M</kbd>`; }
-$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const pj = S.prac ? pracJudge(true) : ""; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) Z().hand = lessCards(hand,mmPick); mmPick = null; mmTouch = false; S.kept = 1; if (S.prac) { S.prac.msg = pj; const mt = S.seat; while (S.active!==mt) S.active++; S.prac.see = 0; const g = pracDraw(1); S.prac.msg += `<br>Tu turno 1: robaste <b>${esc(g.join(", "))}</b>.`; syncGamebar(); renderSeatline(); } save(); renderCards(); update(); window.scrollTo(0,0); });
+$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const pj = S.prac ? pracJudge(true) : ""; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) Z().hand = lessCards(hand,mmPick); Z().open = Z().hand.slice(); mmPick = null; mmTouch = false; S.kept = 1; if (S.prac) { S.prac.msg = pj; const mt = S.seat; while (S.active!==mt) S.active++; S.prac.see = 0; const g = pracDraw(1); S.prac.msg += `<br>Tu turno 1: robaste <b>${esc(g.join(", "))}</b>.`; syncGamebar(); renderSeatline(); } save(); renderCards(); update(); window.scrollTo(0,0); });
 $("#mm-next").addEventListener("click", () => { const n = +$("#mm-n").value; if (n>=4) return; const pj = S.prac ? pracJudge(false) : ""; $("#mm-n").value = String(n+1); Z().hand = []; if (S.prac) { pracDraw(7); S.prac.msg = pj; } mmPick = null; mmTouch = false; selZone = "hand"; save(); renderMullSeg(); renderCards(); update(); if (canType() && !S.prac) { drawKey = true; $("#pick-q").focus(); } });
 $("#prac-go").addEventListener("click", () => { if (!S.prac && (Z().hand.length||Z().field.length) && !confirmPrac()) return; pracDeal(); });
 // Tu partida anotada se guarda y vuelve al salir del entrenamiento
@@ -8831,7 +8833,7 @@ $("#prac-end").addEventListener("click", () => { let b = null; try { b = JSON.pa
 $("#prac-int").addEventListener("change", e => { if (S.prac) S.prac.int = e.target.checked; });
 $("#prac-see").addEventListener("click", () => { if (S.prac) { S.prac.see = 1; update(); } });
 $("#prac-ask").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b || !S.prac) return; pracAdd("ln"); if (b.dataset.pa==="1") pracAdd("lnok"); S.prac.see = 2; update(); });
-$("#btn-remull").addEventListener("click", () => { S.kept = 0; update(); $("#p-setup").open = false; });
+$("#btn-remull").addEventListener("click", () => { S.kept = 0; delete Z().open; update(); $("#p-setup").open = false; });
 ["mm-n","mm-free"].forEach(id => $("#"+id).addEventListener("change", renderMesaMull));
 $("#mm-ai").addEventListener("click", async () => {
   if (!aiReady()) return;
