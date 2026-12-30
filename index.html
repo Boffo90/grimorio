@@ -6443,7 +6443,7 @@ const SHCSIM = (() => {
   const val = c => c[0]==="∅" ? .3 : c === "Forest" ? 1 : VAL[c] ?? (isL(c) ? 1.2 : D(c)[0] === "c" ? 3 : 5);
   const PW = {[SHC]:2,[CD]:2,[EA]:2,[FS]:2,[DU]:2,[BC]:2,[ASH]:4,[SAB]:4,[YI]:2,[SP]:2,[SK]:2,[ELA]:3,[BEL]:6,[MO]:3,[SKP]:2,"Yeva, Nature's Herald":4,[EW]:2,"Regal Force":5,[WC]:2,"Shaman of Forgotten Ways":2,"Dosan the Falling Leaf":2,"Chancellor of the Tangle":6,[MYC]:3,[MV]:2,"Disciple of Freyalise":3,"Endurance":3,[AEL]:2,[VOM]:3,[DRP]:2,"Phyrexian Revoker":2,"Dionus, Elvish Archdruid":3};
   const TF = {[ASH]:5,[BC]:2,"Chancellor of the Tangle":7,"Chomping Changeling":2,"Collector Ouphe":2,"Delighted Halfling":2,"Disciple of Freyalise":3,"Dosan the Falling Leaf":2,[DU]:2,[ELA]:3,[EA]:2,[HB]:2,"Elvish Reclaimer":2,[FR]:4,[FS]:2,[SP]:4,"Generous Patron":4,[KA]:4,[MC]:2,[MO]:3,[MV]:2,"Regal Force":5,"Shaman of Forgotten Ways":3,[SKP]:2,[MYC]:3,[SAB]:3,[WC]:2,[BEL]:5,"Yeva, Nature's Herald":4,[YI]:3,[SHC]:2,"Endurance":4,[AEL]:2,[VOM]:3,[DRP]:3,[VAN]:3,[FUN]:2};
-  const GP = "Generous Patron", RF = "Regal Force", DIS = "Disciple of Freyalise", OUT = "Once Upon a Time", LIB = "Sylvan Library", REC = "Elvish Reclaimer", HALF = "Delighted Halfling", GLEG = [YI,ASH,ELA,"Dosan the Falling Leaf","Yeva, Nature's Herald"];
+  const GP = "Generous Patron", RF = "Regal Force", DIS = "Disciple of Freyalise", OUT = "Once Upon a Time", TSY = "Turntimber Symbiosis", LIB = "Sylvan Library", REC = "Elvish Reclaimer", HALF = "Delighted Halfling", GLEG = [YI,ASH,ELA,"Dosan the Falling Leaf","Yeva, Nature's Herald"];
   let H = {}, H0 = {}, nodes = 0, PID = 0, INS = 0; // INS: buscando a velocidad instantánea, en el turno de un rival
   // H.off: cómo queda la mesa si destruyes el obstáculo H.cut (s.hx = ya lo destruiste en esta línea)
   // H.offp: igual, con H.ph fuera de fase por este turno (s.hp); H.offb: ambas cosas
@@ -6879,6 +6879,7 @@ const SHCSIM = (() => {
       for (const X of [1,2,3,4,5]) if (X<=M && X+3<=lnd) { const l = targets(s,y=>y!==DA&&D(y)[1]<=X).sort((a,b)=>val(b)-val(a)).slice(0,4); if (l.length<4 || !l.some(y=>D(y)[1]===X)) continue; const q = l.slice(2);
         go(`Ecological Appreciation X=${X}: pide ${l.map(sh).join(", ")}; cuento con que el rival te deje ${q.map(sh).join(" y ")}`, x => { rmH(x,"Ecological Appreciation"); if (!pay(x,1,2+X+nc,"")) return false; x.sp++; x.ex.push("Ecological Appreciation"); x.eco = 1; x.ec = {X, l}; q.forEach(t=>put(x,t)); }); } }
     if (okN && s.h.includes(OUT)) { const free = s.g1 && !s.sp && !fre, kn = s.top && (isC(s.top)||isL(s.top)); go(`Once Upon a Time${free?" gratis":""}: ${kn?`toma ${sh(s.top)} del tope`:"mira cinco y toma una criatura o tierra"}`, x => { rmH(x,OUT); if (!free && !pay(x,1,1+nc,"")) return false; x.sp++; x.gy.push(OUT); if (kn) { x.h.push(x.top); x.top = null; x.not = []; } else x.dg = (x.dg||[]).concat(5); }); }
+    if (okN && s.h.includes(TSY) && bf() && total(s,"")>=7+nc) go("Turntimber Symbiosis: mira siete y pone una criatura en mesa", x => { rmH(x,TSY); if (!pay(x,3,4+nc,"")) return false; x.sp++; x.gy.push(TSY); x.top = null; x.not = []; x.dg = (x.dg||[]).concat(7); });
     if (H0.offp && !s.hp && s.h.includes(TGM) && total(s,"")>=4) go(`Talon Gates of Madara desde tu mano ({4}): saca de fase a ${H0.ph||"una criatura rival"}`, x => { if (!pay(x,0,4,"")) return false; rmH(x,TGM); enter(x,TGM,{l:1}); x.hp = 1; });
     if (canCut(s)) { // respuestas que sacan el obstáculo
       if (s.h.includes(BOS)) { const red = s.f.some(p=>p.c===SHC||GLEG.includes(p.c)) ? 1 : 0; go(`Boseiju, Who Endures (canalizar): destruye ${H0.cut}`, x => { if (!pay(x,1,1-red,"")) return false; rmH(x,BOS); x.gy.push(BOS); x.hx = 1; }); }
@@ -7034,8 +7035,10 @@ const SHCSIM = (() => {
   function remaining(s){ const d = DECK(), use = {}; s.h.concat(s.gy,s.ex,s.f.map(p=>frontOf(p.c)),s.top?[s.top]:[]).forEach(c=>use[c]=(use[c]||0)+1); return d.filter(c=>{ if (use[c]) { use[c]--; return false; } return true; }); }
   function draw(s, rnd){ if (s.tp) { s.tp = 0; const es = elves(s); s.top = es.slice(0,5).find(t=>turn(withCard(s,t),{width:10,depth:16}).win) || es[0] || null; } if (s.top) { s.h.push(s.top); s.top=null; return; } if (has(s,LIB)) { pick(s,3,()=>true,rnd); return; } const l = remaining(s).filter(c=>!(s.not||[]).includes(c)); s.h.push(l[Math.floor(rnd()*l.length)]); }
   // Mira n cartas al azar de la biblioteca y se queda con la mejor que cumpla
-  function pick(s, n, ok, rnd){ const l = shuf(remaining(s).filter(c=>!(s.not||[]).includes(c)), rnd).slice(0,n).filter(ok).sort((a,b)=>val(b)-val(a)); if (!l.length) return; const u = l.length>1 ? l.slice(0,3).find(c=>turn(withCard(s,c),{width:8,depth:14}).win) : null; s.h.push(u||l[0]); }
-  function looks(s, rnd){ const x = clone(s), n = x.dr||0, g = x.dg||[]; x.dr = 0; x.dg = null; for (let i=0;i<n;i++) pick(x,1,()=>true,rnd); g.forEach(k => pick(x,k,c=>D(c)[0]==="c"||(k===5&&isL(c)),rnd)); return x; }
+  // Turntimber Symbiosis la pone en mesa: valen más las que arrancan solas; una pieza sin su pareja vale poco
+  const val7 = (s,c) => c===YI ? 14 : c===SP && s.h.length ? 13 : c===FS && s.h.some(isC) ? 12 : c===BEL ? 11 : c===RF ? 5+nCre(s) : c===ELA ? 8 : [MV,PP,ASH,QR,SAB].includes(c) ? (COMBOS.some(p=>p.includes(c) && has(s,p[0]===c?p[1]:p[0])) ? 15 : 4) : val(c);
+  function pick(s, n, ok, rnd){ const l = shuf(remaining(s).filter(c=>!(s.not||[]).includes(c)), rnd).slice(0,n).filter(ok).sort(n===7 ? (a,b)=>val7(s,b)-val7(s,a) : (a,b)=>val(b)-val(a)); if (!l.length) return; const u = l.length>1 ? l.slice(0,3).find(c=>turn(withCard(s,c),{width:8,depth:14}).win) : null; s.h.push(u||l[0]); }
+  function looks(s, rnd){ const x = clone(s), n = x.dr||0, g = x.dg||[]; x.dr = 0; x.dg = null; for (let i=0;i<n;i++) pick(x,1,()=>true,rnd); g.forEach(k => { const n0 = x.h.length; pick(x,k,c=>D(c)[0]==="c"||(k===5&&isL(c)),rnd); if (k===7 && x.h.length>n0) put(x,x.h.pop()); }); return x; }
   // Juega un turno completo: si roba o mira cartas, sigue jugando con lo que encontró
   function play(s, o, rnd){ let r = turn(s,o); for (let i=0;i<3 && !r.win && (r.ends[0].s.dr||r.ends[0].s.dg);i++) r = turn(looks(r.ends[0].s,rnd),o); return r; }
   // Juega una mano inicial en solitario; devuelve turno del maná infinito (o 9) y turno de Shang-Chi
@@ -7191,20 +7194,20 @@ const SHCSIM = (() => {
     C.forEach(c => { if (c.T) return; c.u = untap(c.s); const tot = c.L.reduce((a,x)=>a+x[1],0), srt = c.L.slice().sort((a,b)=>a[0]<b[0]?-1:1); let k = 0;
       us.forEach(u => { let t = u*tot, card = srt[srt.length-1][0]; for (const [x,n] of srt) { if (t<n) { card = x; break; } t -= n; } P.jobs.push(job("win", () => c.free ? null : {u:c.u, c:card, w:14, d:20}, r => { if (r!==false) k++; c.p0 = k/M; })); }); });
     const two = (st,i,fin) => job("two", () => ({s:st, seed:base+i*977, hz:P.hz}), fin);
-    const val2 = c => c.p2===null ? c.p1 : .45*c.p1 + .35*c.p2 + .2*c.r2;
+    const val2 = c => (c.p2===null ? c.p1 : .45*c.p1 + .35*c.p2 + .2*c.r2) + ((c.s.dg||[]).includes(7) ? .05 : 0); // en un empate, Turntimber Symbiosis ahora y no seguir viviendo del tope
     P.step = () => {
       if (P.done) return; if (P.jobs.length) { P.jobs.shift()(); return; }
       if (P.stage===1) { { const sg = new Set(); P.C = C.sort((a,b)=>(b.p0-.02*(E0-b.e))-(a.p0-.02*(E0-a.e))).filter(c => { const k = c.s.f.map(p=>p.c).filter(x=>!isL(x)||x===CR).concat("|"+(c.T?"T":c.s.top||""),c.s.h.filter(x=>!isL(x)||x===CR)).sort().join(); if (sg.has(k)) return false; sg.add(k); return true; }).slice(0,5); } P.best = P.C[0]; P.stage = 2;
         P.C.forEach(c => { if (!c.T) return; c.T.forEach(q => P.jobs.push(tryT(c,q,60,true))); P.jobs.push(() => { setT(c); c.n = 1; c.w = c.topOk?1:0; c.outs = c.topOk?[c.L[0]]:[]; }); });
         P.C.forEach(c => c.T || c.L.forEach(([card,n]) => P.jobs.push(job("win", () => c.free ? null : {u:c.u, c:card, w:18, d:20}, r => { if (r!==false) { c.w += n; c.outs.push([card,n]); } c.n += n; })))); return; }
       if (P.stage===2) { P.C.forEach(c=>c.p1=c.w/Math.max(1,c.n)); P.C.sort((a,b)=>b.p1-a.p1||b.e-a.e); P.C = P.C.slice(0,3); if (P.C[0].p1 < .08) P.hz = 3; P.best = P.C[0]; P.stage = 3;
-        P.C.forEach(c => { const h = hurt(c.s,"shang"); c.a=c.b=c.na=c.nb=0; for (let i=0;i<N2;i++) { P.jobs.push(two(c.s,i, r => { c.a += r; c.na++; })); P.jobs.push(two(h?h.s:c.s, h?i:i+5000, r => { c.b += r; c.nb++; })); } c.hasS = !!h; });
-        const q = P.jobs, per = q.length/P.C.length, mix = []; for (let i=0;i<per;i++) P.C.forEach((_,k)=>mix.push(q[k*per+i])); P.jobs = mix; return; }
+        const x7 = []; P.C.forEach(c => { if ((c.s.dg||[]).includes(7)) { c.k7 = c.n7 = 0; for (let i=0;i<48;i++) x7.push(job("two", () => ({s:c.s, seed:base+i*977, hz:1}), r => { c.k7 += r; c.n7++; })); } const h = hurt(c.s,"shang"); c.a=c.b=c.na=c.nb=0; for (let i=0;i<N2;i++) { P.jobs.push(two(c.s,i, r => { c.a += r; c.na++; })); P.jobs.push(two(h?h.s:c.s, h?i:i+5000, r => { c.b += r; c.nb++; })); } c.hasS = !!h; });
+        const q = P.jobs, per = q.length/P.C.length, mix = []; for (let i=0;i<per;i++) P.C.forEach((_,k)=>mix.push(q[k*per+i])); P.jobs = x7.concat(mix); return; }
       P.finish();
     };
     // cierra con lo calculado hasta ahora
     // Suma lo que robas o miras este turno (Patron, Regal Force, Once Upon a Time, Duskwatch) y Sylvan Library
-    const more = c => { if (c.T || c.free || !c.exact) { c.look = 0; return; } const n = Math.max(1,c.n), p = c.w/n, q = has(c.s,LIB)?2:0; let miss = Math.pow(1-p, 1+q+(c.s.dr||0));
+    const more = c => { if (c.T || c.free || !c.exact) { c.look = 0; return; } if (c.n7>=12) { c.p1 = c.k7/c.n7; c.look = 8; return; } const n = Math.max(1,c.n), p = c.w/n, q = has(c.s,LIB)?2:0; let miss = Math.pow(1-p, 1+q+(c.s.dr||0));
       (c.s.dg||[]).forEach(k => { const w = c.outs.reduce((a,[x,m])=>a+(D(x)[0]==="c"||(k===5&&isL(x))?m:0),0); miss *= Math.pow(1-w/n,k); }); c.look = 1+q+(c.s.dr||0)+(c.s.dg||[]).reduce((a,k)=>a+k,0); if (c.look>1) c.p1 = 1-miss; else c.look = 0; };
     P.finish = () => {
       P.C.forEach(c => { if (c.T && !c.set) setT(c); });
@@ -7405,15 +7408,21 @@ function ecoGo(pr){
 }
 // ---- Once Upon a Time y Duskwatch Recruiter: escribes lo que viste y te digo cuál tomar ----
 let LK = null;
-const LOOK_RE = /^(Once Upon a Time( gratis)?: mira cinco|Duskwatch Recruiter: mira tres)/;
+const TSYM = "Turntimber Symbiosis";
+function tsyNote(q){
+  if (!q.mine || q.win || !q.fin || !q.pick || S.deck!=="shangchi") return ""; const on = q.ex && q.ex.steps.some(x=>x.t.startsWith(TSYM+": mira"));
+  if (on) return `<p class="xtra"><b>Vuelve a la partida con ${TSYM}:</b> no tienes cómo cerrar, así que gasta el maná en ver siete cartas y poner la mejor criatura en mesa, en vez de depender de tu próximo robo.</p>`;
+  return (q.pick.h||[]).includes(TSYM) && !(q.pick.f||[]).some(p=>p.c==="Turntimber, Serpentine Wood") && q.pick.f.filter(p=>SHCSIM.isL(p.c)).length>=3 ? `<p class="xtra"><b>Guarda ${TSYM}:</b> con 7 manás libres (Shang-Chi no la paga) ve siete cartas y pone una criatura en mesa.</p>` : "";
+}
+const LOOK_RE = /^(Once Upon a Time( gratis)?: mira cinco|Duskwatch Recruiter: mira tres|Turntimber Symbiosis: mira siete)/;
 const lookIdx = (q, ei) => { const i = q && q.mine && !q.win && q.ex ? q.ex.steps.findIndex((x,j)=>j>=(q.skip||0) && LOOK_RE.test(x.t)) : -1; return i>=0 && (ei<0 || i<ei) ? i : -1; };
-const lookNm = t => t.startsWith("Once") ? "Once Upon a Time" : "Duskwatch Recruiter";
-function lookState(q, i, c){ const x = q.ex.steps[i], C = q.ex.at(x.i).s, k = x.t.startsWith("Once") ? 5 : 3, dg = (C.dg||[]).slice(), j = dg.indexOf(k); if (j>=0) dg.splice(j,1); return {...C, h:C.h.concat(c||[]), dg:dg.length?dg:null, top:null, not:[]}; }
+const lookNm = t => t.startsWith("Once") ? "Once Upon a Time" : t.startsWith("Turn") ? "Turntimber Symbiosis" : "Duskwatch Recruiter", lookK = t => ({O:5,T:7})[t[0]]||3;
+function lookState(q, i, c){ const x = q.ex.steps[i], C = q.ex.at(x.i).s, k = lookK(x.t), dg = (C.dg||[]).slice(), j = dg.indexOf(k); if (j>=0) dg.splice(j,1); const s = {...C, h:C.h.concat(k===7?[]:c||[]), dg:dg.length?dg:null, top:null, not:[]}; return k===7 && c ? SHCSIM.ecoPut(s,[],[c]) : s; }
 const lookFor = (q,i) => { if (!LK || LK.raw!==q.raw || LK.i!==i) LK = {raw:q.raw, i, seen:[], v:{}, txt:"", bad:[]}; return LK; };
 function lookHTML(q, i){
-  const l = lookFor(q,i), nm = lookNm(q.ex.steps[i].t), n = nm[0]==="O" ? 5 : 3, P = c => l.v[c||""], o = l.opt ? l.opt.concat("").sort((a,b)=>(P(b)===undefined?-1:P(b))-(P(a)===undefined?-1:P(a))) : [];
-  return `<div class="ecobox"><p><b>¿Qué viste con ${nm}?</b> Escribe las ${n} con 3 letras y te digo cuál tomar.</p><div class="ecosel"><input id="look-q" value="${esc(l.txt)}" placeholder="pri mys fin 2 for" aria-label="Cartas que viste" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="btn sm" id="look-go">Comparar</button></div>${l.seen.length?`<p class="small">Viste: ${esc(l.seen.map(SHCSIM.sh).join(", "))}.${l.bad.length?` No reconocí: ${esc(l.bad.join(", "))}.`:""}${l.run?" Comparando…":""}</p>`:l.bad.length?`<p class="small">No reconocí: ${esc(l.bad.join(", "))}.</p>`:""}
-    ${l.opt?`<div class="sopts">${o.map((c,k)=>`<button type="button" class="sopt" data-look="${esc(c)}"><b>${c?`${!l.run&&k===0?"Toma ":""}${esc(SHCSIM.sh(c))}`:"No tomar ninguna"}</b><span${P(c)>=2?' class="up"':""}>${P(c)===undefined?"…":ecoOut(P(c))}</span></button>`).join("")}</div>`:""}</div>`;
+  const l = lookFor(q,i), nm = lookNm(q.ex.steps[i].t), n = lookK(nm), P = c => l.v[c||""], o = l.opt ? l.opt.concat("").sort((a,b)=>(P(b)===undefined?-1:P(b))-(P(a)===undefined?-1:P(a))) : [];
+  return `<div class="ecobox"><p><b>¿Qué viste con ${nm}?</b> Escribe las ${n} con 3 letras y te digo cuál ${n===7?"poner en mesa":"tomar"}.</p><div class="ecosel"><input id="look-q" value="${esc(l.txt)}" placeholder="pri mys fin 2 for" aria-label="Cartas que viste" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="btn sm" id="look-go">Comparar</button></div>${l.seen.length?`<p class="small">Viste: ${esc(l.seen.map(SHCSIM.sh).join(", "))}.${l.bad.length?` No reconocí: ${esc(l.bad.join(", "))}.`:""}${l.run?" Comparando…":""}</p>`:l.bad.length?`<p class="small">No reconocí: ${esc(l.bad.join(", "))}.</p>`:""}
+    ${l.opt?`<div class="sopts">${o.map((c,k)=>`<button type="button" class="sopt" data-look="${esc(c)}"><b>${c?`${!l.run&&k===0?(n===7?"Pon ":"Toma "):""}${esc(SHCSIM.sh(c))}`:"No tomar ninguna"}</b><span${P(c)>=2?' class="up"':""}>${P(c)===undefined?"…":ecoOut(P(c))}</span></button>`).join("")}</div>`:""}</div>`;
 }
 function lookRun(){
   const q = SEQ, i = lookIdx(q, ecoIdx(q)); if (i<0) return; const l = lookFor(q,i), el = $("#look-q"), land = q.ex.steps[i].t.startsWith("Once"), z = q.ex.at(q.ex.steps[i].i).s; l.txt = el.value.trim(); if (!l.txt) return;
@@ -7425,7 +7434,7 @@ function lookRun(){
 }
 function lookGo(c){
   const q = SEQ, i = lookIdx(q, ecoIdx(q)); if (i<0) return; const l = lookFor(q,i), s = lookState(q,i,c||null), nm = lookNm(q.ex.steps[i].t), rest = l.seen.slice(); if (c) rest.splice(rest.indexOf(c),1); Z().bott = (Z().bott||[]).concat(rest);
-  Z().pb = {t:c?`tomaste ${SHCSIM.sh(c)}`:"no tomaste ninguna", lb:nm}; S.log.push({r:S.round, s:S.active, t:`${nm}: ${c?"tomaste "+SHCSIM.sh(c):"no tomaste ninguna"}`, sys:true}); renderLog();
+  const vb = nm[0]==="T" ? "pusiste" : "tomaste"; Z().pb = {t:c?`${vb} ${SHCSIM.sh(c)}`:`no ${vb} ninguna`, lb:nm}; S.log.push({r:S.round, s:S.active, t:`${nm}: ${c?vb+" "+SHCSIM.sh(c):`no ${vb} ninguna`}`, sys:true}); renderLog();
   LK = null; SEQ.ex = null; SEQ.pick = s; ecoHint = 1; FOL = null; seqKey = ""; seqApply(undefined, 1); const b = $("#seq"); if (b) b.scrollIntoView({block:"start"});
 }
 function seqDone(){ if (!SEQ) return; if (ecoIdx(SEQ)>=0 && !(SEQ.eco && SEQ.eco.raw===SEQ.raw)) { ecoStart(seqDone); return; }
@@ -7530,7 +7539,7 @@ function coverNote(c){
 function outPct(run, hate){
   const C = (SEQ.opts||[]).filter(c=>c.p1>.005), js = []; if (!C.length) { seqDone(); return; } let used = 0;
   const last = full => { C.forEach(c => { if (c.on) c.po = c.p1*c.ow/c.on; });
-    if (!SEQ.sel && (full || (SEQ.cur && SEQ.cur.cv!==undefined))) { const cvs = SEQ.cur && SEQ.cur.cv!==undefined, v = c => (cvs ? (c.cv===undefined ? -9 : c.cv + .03*((c.hold||[]).length)) : c.hold ? -9 : (c.v||0)) - .35*(full ? c.p1-(c.po===undefined?c.p1:c.po) : 0), b = C.reduce((a,c)=>v(c)>v(a)+.02?c:a, SEQ.cur && C.includes(SEQ.cur) ? SEQ.cur : C[0]); if (b!==SEQ.cur) { SEQ.opts = [b].concat(SEQ.opts.filter(c=>c!==b)); seqSet(b); BRK = null; } SEQ.opts = SEQ.opts.slice(0,3); }
+    if (!SEQ.sel && (full || (SEQ.cur && SEQ.cur.cv!==undefined))) { const cvs = SEQ.cur && SEQ.cur.cv!==undefined, v = c => (cvs ? (c.cv===undefined ? -9 : c.cv + .03*((c.hold||[]).length)) : c.hold ? -9 : (c.v||0)) - .35*(full ? c.p1-(c.po===undefined?c.p1:c.po) : 0), b = C.reduce((a,c)=>v(c)>v(a)+.02?c:a, SEQ.cur || C[0]); if (b!==SEQ.cur) { SEQ.opts = [b].concat(SEQ.opts.filter(c=>c!==b)); seqSet(b); BRK = null; } SEQ.opts = SEQ.opts.slice(0,3); }
     seqDone(); };
   C.forEach(c => { const u = SHCSIM.untap(c.s); c.ow = 0; c.on = 0; c.L.forEach(([k,m]) => js.push(SHCSIM.job("out", () => ({u, c:k}), r => { if (r) { c.on += m; if (r===2) c.ow += m; } }))); });
   const alive = () => run===seqRun && SEQ && !SEQ.win;
@@ -7831,7 +7840,7 @@ function seqRender(pending){
   const rest = ei<0 && ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
   const stt = calcHTML(q, q.fin, n);
-  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + resNote(q) + rhysNote(q) + oneNote(q) + ansNote(q) + phNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
+  const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + tsyNote(q) + resNote(q) + rhysNote(q) + oneNote(q) + ansNote(q) + phNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
