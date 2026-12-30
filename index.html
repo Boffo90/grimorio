@@ -7155,7 +7155,8 @@ const SHCSIM = (() => {
       if (a.n>=L.length) for (const [c,m] of L) { n += m; if (turn(withCard(u,c),{width:18,depth:20}).win) w += m; } else for (let i=0;i<a.n;i++) { let k = (i+.5)/a.n*tot, c = L[0][0]; for (const [y,m] of L) { c = y; if (k<m) break; k -= m; } n++; if (turn(withCard(u,c),{width:14,depth:20}).win) w++; } return n ? w/n : 0; },
     win: a => !!turn(withCard(a.u,a.c),{width:a.w,depth:a.d}).win,
     tr: a => { const op = {width:a.w,depth:a.w>40?26:20}, r = turn(withCard(a.u,a.c),op), q = {win:!!r.win, v:(r.win ? 1000+(r.win.ou?50:0) : r.ends[0].e) + val(a.c)*.1}; if (a.s && r.win) { const h = hurt(a.s,"shang"); if (h && turn(withCard(bare(h.s),a.c),op).win) q.v += 500; } return q; },
-    two: a => { const r = rng(a.seed); let x = a.s; if (x.dr||x.dg) x = looks(x,r); for (let t=0;t<a.hz;t++) { x = untap(x); draw(x,r); const q = play(x,{width:12,depth:16},r); if (q.win) return 1; x = q.ends[0].s; } return 0; },
+    two: a => { const r = rng(a.seed); let x = a.s, kl = a.kill; if (x.dr||x.dg) x = looks(x,r); for (let t=0;t<a.hz;t++) { x = untap(x); draw(x,r); const q = play(x,{width:12,depth:16},r); if (q.win) return t+1; x = q.ends[0].s;
+      if (kl && has(x,SHC)) { kl = 0; const h = hurt(x,"shang"); if (h) x = h.s; } } return 0; },
     out: a => { const w = turn(withCard(a.u,a.c),{width:60,depth:28,ms:400,more:2,deep:1,mi:4}).win; return w ? (w.ou?2:1) : 0; }
   };
   // Piezas que delatan el combo: conviene tenerlas en la mano si igual ganas el próximo turno
@@ -7180,7 +7181,9 @@ const SHCSIM = (() => {
   function planner(ends, o={}){
     const M = o.sample||14, N2 = o.n2||40, base = 20270101;
     const gs = new Map(); ends.forEach(e => { const k = e.s.h.slice().sort().join()+"|"+e.s.f.map(p=>p.c+(p.v||"")+(p.e?"^":"")).sort().join()+(e.s.tp?"~":e.s.top?"^":"")+"|"+(e.s.dr||0)+"|"+(e.s.dg||[]).length; if (gs.has(k)) gs.get(k).push(e); else gs.set(k,[e]); });
-    const C = [...gs.values()].slice(0,o.wide||18).map(g => { const e = g[0], G = g.length>1 && g.every(q=>q.s.top); const x = explain(e.s); return {ex:x, s:x?x.s:e.s, raw:e.s, e:e.e, p0:0, w:0, n:0, p1:null, p2:null, r2:null, outs:[], L:e.s.tp||G?[["",1]]:lib(e.s), T:e.s.tp ? elves(e.s).map(t=>({t})) : G ? g.map(q=>({t:q.s.top,e:q})) : null}; });
+    // siempre compara al menos una jugada con Shang-Chi en mesa, si puedes lanzarlo
+    const kS = (l,n,f) => { const a = l.slice(0,n); if (l.length>n && !a.some(f)) { const x = l.slice(n).find(f); if (x) a[n-1] = x; } return a; };
+    const C = kS([...gs.values()],o.wide||18,g=>has(g[0].s,SHC)).map(g => { const e = g[0], G = g.length>1 && g.every(q=>q.s.top); const x = explain(e.s); return {ex:x, s:x?x.s:e.s, raw:e.s, e:e.e, p0:0, w:0, n:0, p1:null, p2:null, r2:null, outs:[], L:e.s.tp||G?[["",1]]:lib(e.s), T:e.s.tp ? elves(e.s).map(t=>({t})) : G ? g.map(q=>({t:q.s.top,e:q})) : null}; });
     const P = {C, hz:2, stage:1, done:false, best:C[0], jobs:[]}, r0 = rng(base), us = Array.from({length:M},(_,i)=>(i+r0())/M), E0 = Math.max(...C.map(c=>c.e));
     // Cartas que un tutor deja al tope (Elvish Harbinger, Worldly Tutor): prueba cada una y se queda con la mejor
     const tryT = (c,q,w,full,af) => job("tr", () => ({u:c.u0, c:q.t, w, s:full?c.s:null}), r => { q.win = r.win; q.v = r.v; if (af) af(q); });
@@ -7193,15 +7196,17 @@ const SHCSIM = (() => {
     P.jobs.push(() => {}); // espera a los anteriores
     C.forEach(c => { if (c.T) return; c.u = untap(c.s); const tot = c.L.reduce((a,x)=>a+x[1],0), srt = c.L.slice().sort((a,b)=>a[0]<b[0]?-1:1); let k = 0;
       us.forEach(u => { let t = u*tot, card = srt[srt.length-1][0]; for (const [x,n] of srt) { if (t<n) { card = x; break; } t -= n; } P.jobs.push(job("win", () => c.free ? null : {u:c.u, c:card, w:14, d:20}, r => { if (r!==false) k++; c.p0 = k/M; })); }); });
-    const two = (st,i,fin) => job("two", () => ({s:st, seed:base+i*977, hz:P.hz}), fin);
-    const val2 = c => (c.p2===null ? c.p1 : .45*c.p1 + .35*c.p2 + .2*c.r2) + ((c.s.dg||[]).includes(7) ? .05 : 0); // en un empate, Turntimber Symbiosis ahora y no seguir viviendo del tope
+    const two = (st,i,fin,kill) => job("two", () => ({s:st, seed:base+i*977, hz:P.hz, kill}), fin);
+    // Ganar antes vale más: a tres turnos casi todo llega, y sin esto la decisión la tomaba solo el miedo al removal
+    const spd = r => r ? (r===1 ? 1 : r===2 ? .85 : .55) : 0;
+    const val2 = c => (c.p2===null ? c.p1 : .45*c.p1 + .35*(c.sa===undefined?c.p2:c.sa) + .2*(c.sb===undefined?c.r2:c.sb)) + ((c.s.dg||[]).includes(7) ? .05 : 0); // en un empate, Turntimber Symbiosis ahora y no seguir viviendo del tope
     P.step = () => {
       if (P.done) return; if (P.jobs.length) { P.jobs.shift()(); return; }
-      if (P.stage===1) { { const sg = new Set(); P.C = C.sort((a,b)=>(b.p0-.02*(E0-b.e))-(a.p0-.02*(E0-a.e))).filter(c => { const k = c.s.f.map(p=>p.c).filter(x=>!isL(x)||x===CR).concat("|"+(c.T?"T":c.s.top||""),c.s.h.filter(x=>!isL(x)||x===CR)).sort().join(); if (sg.has(k)) return false; sg.add(k); return true; }).slice(0,5); } P.best = P.C[0]; P.stage = 2;
+      if (P.stage===1) { { const sg = new Set(); P.C = C.sort((a,b)=>(b.p0-.02*(E0-b.e))-(a.p0-.02*(E0-a.e))).filter(c => { const k = c.s.f.map(p=>p.c).filter(x=>!isL(x)||x===CR).concat("|"+(c.T?"T":c.s.top||""),c.s.h.filter(x=>!isL(x)||x===CR)).sort().join(); if (sg.has(k)) return false; sg.add(k); return true; }); P.C = kS(P.C,5,c=>has(c.s,SHC)); } P.best = P.C[0]; P.stage = 2;
         P.C.forEach(c => { if (!c.T) return; c.T.forEach(q => P.jobs.push(tryT(c,q,60,true))); P.jobs.push(() => { setT(c); c.n = 1; c.w = c.topOk?1:0; c.outs = c.topOk?[c.L[0]]:[]; }); });
         P.C.forEach(c => c.T || c.L.forEach(([card,n]) => P.jobs.push(job("win", () => c.free ? null : {u:c.u, c:card, w:18, d:20}, r => { if (r!==false) { c.w += n; c.outs.push([card,n]); } c.n += n; })))); return; }
-      if (P.stage===2) { P.C.forEach(c=>c.p1=c.w/Math.max(1,c.n)); P.C.sort((a,b)=>b.p1-a.p1||b.e-a.e); P.C = P.C.slice(0,3); if (P.C[0].p1 < .08) P.hz = 3; P.best = P.C[0]; P.stage = 3;
-        const x7 = []; P.C.forEach(c => { if ((c.s.dg||[]).includes(7)) { c.k7 = c.n7 = 0; for (let i=0;i<48;i++) x7.push(job("two", () => ({s:c.s, seed:base+i*977, hz:1}), r => { c.k7 += r; c.n7++; })); } const h = hurt(c.s,"shang"); c.a=c.b=c.na=c.nb=0; for (let i=0;i<N2;i++) { P.jobs.push(two(c.s,i, r => { c.a += r; c.na++; })); P.jobs.push(two(h?h.s:c.s, h?i:i+5000, r => { c.b += r; c.nb++; })); } c.hasS = !!h; });
+      if (P.stage===2) { P.C.forEach(c=>c.p1=c.w/Math.max(1,c.n)); P.C.sort((a,b)=>b.p1-a.p1||b.e-a.e); P.C = kS(P.C,3,c=>has(c.s,SHC)); if (P.C[0].p1 < .08) P.hz = 3; P.best = P.C[0]; P.stage = 3;
+        const x7 = []; P.C.forEach(c => { if ((c.s.dg||[]).includes(7)) { c.k7 = c.n7 = 0; for (let i=0;i<48;i++) x7.push(job("two", () => ({s:c.s, seed:base+i*977, hz:1}), r => { c.k7 += r; c.n7++; })); } const h = hurt(c.s,"shang"); c.a=c.b=c.na=c.nb=c.ta=c.tb=0; for (let i=0;i<N2;i++) { P.jobs.push(two(c.s,i, r => { c.a += r?1:0; c.ta += spd(r); c.na++; })); P.jobs.push(two(h?h.s:c.s, h?i:i+5000, r => { c.b += r?1:0; c.tb += spd(r); c.nb++; }, !h)); } c.hasS = !!h; });
         const q = P.jobs, per = q.length/P.C.length, mix = []; for (let i=0;i<per;i++) P.C.forEach((_,k)=>mix.push(q[k*per+i])); P.jobs = x7.concat(mix); return; }
       P.finish();
     };
@@ -7211,8 +7216,8 @@ const SHCSIM = (() => {
       (c.s.dg||[]).forEach(k => { const w = c.outs.reduce((a,[x,m])=>a+(D(x)[0]==="c"||(k===5&&isL(x))?m:0),0); miss *= Math.pow(1-w/n,k); }); c.look = 1+q+(c.s.dr||0)+(c.s.dg||[]).reduce((a,k)=>a+k,0); if (c.look>1) c.p1 = 1-miss; else c.look = 0; };
     P.finish = () => {
       P.C.forEach(c => { if (c.T && !c.set) setT(c); });
-      P.C.forEach(c => { const tot = c.L.reduce((a,x)=>a+x[1],0); if (c.p1===null) c.p1 = c.n>=tot ? c.w/Math.max(1,c.n) : c.p0; c.exact = c.n>=tot; more(c); if (c.na>=8 && c.nb>=8) { c.p2_ = c.a/c.na; c.r2_ = c.b/c.nb; } });
-      if (P.C.some(c=>c.p2_===undefined)) P.C.forEach(c=>delete c.p2_);
+      P.C.forEach(c => { const tot = c.L.reduce((a,x)=>a+x[1],0); if (c.p1===null) c.p1 = c.n>=tot ? c.w/Math.max(1,c.n) : c.p0; c.exact = c.n>=tot; more(c); if (c.na>=8 && c.nb>=8) { c.p2_ = c.a/c.na; c.r2_ = c.b/c.nb; c.sa = c.ta/c.na; c.sb = c.tb/c.nb; } });
+      if (P.C.some(c=>c.p2_===undefined)) P.C.forEach(c=>{ delete c.p2_; delete c.sa; delete c.sb; });
       P.C.forEach(c=>{ if (c.p2_!==undefined) { c.p2 = Math.max(c.p1,c.p2_); c.r2 = c.r2_; } c.v = val2(c) - .004*(E0-c.e); }); P.C.sort((a,b)=>b.v-a.v); P.best = P.C[0]; P.done = true;
     };
     // Segunda pasada: vuelve a mirar más a fondo los robos que parecían no alcanzar
