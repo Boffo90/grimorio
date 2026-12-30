@@ -354,6 +354,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #odds h4,#odds-int h4{margin:16px 0 4px}#odds p,#odds-int p{font-size:14px;margin:6px 0}.oint{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px auto;gap:6px 8px;align-items:center;font-size:14px;margin:8px 0}.oint input{width:100%;min-height:40px;font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.oint .h{font-size:12px;color:var(--muted);line-height:1.2}.oint b{font-variant-numeric:tabular-nums;text-align:right}
 #tut .ln{display:block}#tut .ln .pill{display:inline-block;margin:0 8px 4px 0}#tut .ln .t{display:inline}#tut .ln .d{display:block;margin-top:4px}#tut .d details{margin-top:6px}#tut summary{cursor:pointer;color:var(--lapis);font-weight:600}#tut ol,#tut ul{margin:6px 0;padding-left:20px}#tut li{margin:3px 0}
 .pay{display:block;color:var(--muted);font-size:13px}.pay.fl{color:var(--gold)}.seqbox li b{font-weight:600}.seqbox ol li{margin:8px 0}.xtra{border:1px dashed var(--gold);border-radius:8px;padding:8px 10px}
+.ecobox{margin:6px 0 14px;padding:12px 14px;border:1px solid var(--lapis);border-radius:10px}.ecobox > p{margin:0}.ecobox .sopts{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.ecobox .sopt span.up{color:var(--good);font-weight:600}.ecosel{display:flex;flex-wrap:wrap;gap:8px}.ecosel select{flex:1 1 150px;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .sopts{display:grid;gap:6px;margin-top:10px}.sopt{display:block;text-align:left;font:inherit;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.sopt b{display:block;font-size:14px}.sopt span{font-size:13px;color:var(--muted)}.sopt[aria-pressed="true"]{border-color:var(--lapis);box-shadow:inset 3px 0 0 var(--lapis)}
 .seqbox .row{margin-top:8px;align-items:center}
 #p-rep textarea{width:100%;margin-top:6px;font:inherit;font-size:14px}#rep-out{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px}#rep-msg{align-self:center}
@@ -6876,7 +6877,7 @@ const SHCSIM = (() => {
       for (const t of targets(s, y=>Math.max(0,D(y)[1]-r)<=M)) go(`Nature's Rhythm desde el cementerio (armonizar) X=${D(t)[1]}${tp?`, girando ${sh(tp.c)}`:""}: pone ${sh(t)}`, x => { if (!pay(x,4,Math.max(0,D(t)[1]-r)+nc,"")) return false; if (tp) setP(x,tp,{t:1}); x.gy.splice(x.gy.indexOf("Nature's Rhythm"),1); x.ex.push("Nature's Rhythm"); x.sp++; put(x,t); }); }
     if (okN && s.h.includes("Ecological Appreciation") && bf() && !H.agent) { const M = s.g+s.c-nc-3;
       for (const X of [1,2,3,4,5]) if (X<=M && X+3<=lnd) { const l = targets(s,y=>y!==DA&&D(y)[1]<=X).sort((a,b)=>val(b)-val(a)).slice(0,4); if (l.length<4 || !l.some(y=>D(y)[1]===X)) continue; const q = l.slice(2);
-        go(`Ecological Appreciation X=${X}: pide ${l.map(sh).join(", ")}; cuento con que el rival te deje ${q.map(sh).join(" y ")}`, x => { rmH(x,"Ecological Appreciation"); if (!pay(x,1,2+X+nc,"")) return false; x.sp++; x.ex.push("Ecological Appreciation"); x.eco = 1; q.forEach(t=>put(x,t)); }); } }
+        go(`Ecological Appreciation X=${X}: pide ${l.map(sh).join(", ")}; cuento con que el rival te deje ${q.map(sh).join(" y ")}`, x => { rmH(x,"Ecological Appreciation"); if (!pay(x,1,2+X+nc,"")) return false; x.sp++; x.ex.push("Ecological Appreciation"); x.eco = 1; x.ec = {X, l}; q.forEach(t=>put(x,t)); }); } }
     if (okN && s.h.includes(OUT)) { const free = s.g1 && !s.sp && !fre, kn = s.top && (isC(s.top)||isL(s.top)); go(`Once Upon a Time${free?" gratis":""}: ${kn?`toma ${sh(s.top)} del tope`:"mira cinco y toma una criatura o tierra"}`, x => { rmH(x,OUT); if (!free && !pay(x,1,1+nc,"")) return false; x.sp++; x.gy.push(OUT); if (kn) { x.h.push(x.top); x.top = null; x.not = []; } else x.dg = (x.dg||[]).concat(5); }); }
     if (H0.offp && !s.hp && s.h.includes(TGM) && total(s,"")>=4) go(`Talon Gates of Madara desde tu mano ({4}): saca de fase a ${H0.ph||"una criatura rival"}`, x => { if (!pay(x,0,4,"")) return false; rmH(x,TGM); enter(x,TGM,{l:1}); x.hp = 1; });
     if (canCut(s)) { // respuestas que sacan el obstáculo
@@ -7146,6 +7147,9 @@ const SHCSIM = (() => {
   const bare = s => ({...untap(s), top:null, tp:0});
   const TASK = {
     free: a => !!turn(a.u,{width:110,depth:28,ms:400}).win,
+    // Ecological Appreciation: qué pasa si te dejan ese par. 3: ganas; 2: maná infinito; menos de 1: parte de tus robos que dan maná infinito el próximo turno
+    eco: a => { const q = turn(a.s,{width:a.w||80,depth:26,ms:600,more:1}); if (q.win) return q.win.ou ? 3 : 2; const e = q.ends[0].s, u = untap(e), L = lib(e), tot = L.reduce((m,x)=>m+x[1],0); let w = 0, n = 0;
+      if (a.n>=L.length) for (const [c,m] of L) { n += m; if (turn(withCard(u,c),{width:18,depth:20}).win) w += m; } else for (let i=0;i<a.n;i++) { let k = (i+.5)/a.n*tot, c = L[0][0]; for (const [y,m] of L) { c = y; if (k<m) break; k -= m; } n++; if (turn(withCard(u,c),{width:14,depth:20}).win) w++; } return n ? w/n : 0; },
     win: a => !!turn(withCard(a.u,a.c),{width:a.w,depth:a.d}).win,
     tr: a => { const op = {width:a.w,depth:a.w>40?26:20}, r = turn(withCard(a.u,a.c),op), q = {win:!!r.win, v:(r.win ? 1000+(r.win.ou?50:0) : r.ends[0].e) + val(a.c)*.1}; if (a.s && r.win) { const h = hurt(a.s,"shang"); if (h && turn(withCard(bare(h.s),a.c),op).win) q.v += 500; } return q; },
     two: a => { const r = rng(a.seed); let x = a.s; if (x.dr||x.dg) x = looks(x,r); for (let t=0;t<a.hz;t++) { x = untap(x); draw(x,r); const q = play(x,{width:12,depth:16},r); if (q.win) return 1; x = q.ends[0].s; } return 0; },
@@ -7166,6 +7170,8 @@ const SHCSIM = (() => {
   const lose = (s,p) => { const x = clone(s); x.f = x.f.filter(q=>q.id!==p.id); if (p.c===SHC) { x.cmd = 1; x.tax = (x.tax||0)+1; } else if (!(p.c===FR && p.v)) x.gy = x.gy.concat(p.c); x.log = null; x.n = 0; return untap(x); };
   TASK.vis = a => !!turn({...a.u, h:[], top:null, not:[]},{width:60,depth:26,ms:500}).win;
   const slim = s => ({...s, par:null, log:null, ev:null, init:null, at:null, ft:null});
+  // Tu mesa después de Ecological Appreciation con el par que te dejaron; los elegidos por el rival vuelven a la biblioteca y la barajas
+  const ecoPut = (s,l,pr) => { const x = clone(slim(s)); x.eco = 0; x.ec = null; for (const c of l) { const i = x.gy.indexOf(c); if (i>=0) x.gy.splice(i,1); } x.top = null; x.not = []; x.tp = 0; for (const c of pr) put(x,c); return x; };
   // mk: datos del trabajo (null: ya se sabe la respuesta); fin: qué hacer con el resultado
   const job = (k,mk,fin) => { const j = () => { const a = mk(); fin(a ? TASK[k](a) : undefined); }; j.k = k; j.mk = mk; j.fin = fin; return j; };
   function planner(ends, o={}){
@@ -7239,7 +7245,7 @@ const SHCSIM = (() => {
     else if (how==="best") { const p = cs.filter(p=>p.c!==SHC&&p.c!==TOK).sort((a,b)=>val(b.c)-val(a.c))[0]; if (!p) return null; nm = sh(p.c); die(p); }
     else { if (!cs.length) return null; cs.forEach(die); x.f = x.f.map(p=>p.e?{...p,e:0,t:1}:p); }
     x.log = null; x.n = 0; return {s:x, nm}; }
-  return {outI, infinite, answer, holds, weak, lose, TASK, slim, job, yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, green, setHate:h=>{H0=H=h||{}; LS=CMB=ALLC=null;}, score, DECK, shuf, sh, has, val, nodes:()=>nodes, isC, TOK, inLib};
+  return {ecoPut, outI, infinite, answer, holds, weak, lose, TASK, slim, job, yLeft, WT0, setW:w=>{WT={...WT0,...w};}, explain, planner, rng, lib, withCard, hurt, isL, TUTSET:c=>TUTS.includes(c), puzzle, afterTutor, TUTS, tutorOf, uses, K, FIN, dropWorst, turn, turnG, goldfish, blank, untap, draw, steps, green, setHate:h=>{H0=H=h||{}; LS=CMB=ALLC=null;}, score, DECK, shuf, sh, has, val, nodes:()=>nodes, isC, TOK, inLib};
 })();
 
 /* ---- Secuencia del turno y mulligan simulados (Shang-Chi) ---- */
@@ -7349,7 +7355,7 @@ function folSet(){
   try { let sn = [zNow()], fs = [], ex = null, end, n;
     if (dk) { const st = q.win ? dLand(DSIM.all(q.win), q.s0, q.win.s, true) : dLand(DSIM.steps(q.cur.s), q.s0); n = st.length; if (!n) return; end = q.win ? q.win.s : q.cur.s;
       st.forEach((x,i) => { const b = brkStates("d",i); if (b) { sn.push(zOf(b.C)); fs.push(b.C.f); } else { const l = x.t.slice(5), m = {...sn[sn.length-1]}; if (m["h"+l]>1) m["h"+l]--; else delete m["h"+l]; m["f"+l] = (m["f"+l]||0)+1; sn.push(m); } }); }
-    else { ex = q.ex; if (!ex || !ex.steps.length || !q.fin) return; end = ex.s; ex.steps.forEach(x => { const a = ex.at(x.i).s; sn.push(zOf(a)); fs.push(a.f); }); }
+    else { ex = q.ex; if (!ex || !ex.steps.length || !q.fin) return; end = ex.s; const ei = ecoIdx(q); (ei>=0 ? ex.steps.slice(0,ei) : ex.steps).forEach(x => { const a = ex.at(x.i).s; sn.push(zOf(a)); fs.push(a.f); }); }
     const tp = {}; end.f.concat(...fs).forEach(p=>{ if (p.t) tp[frontOf(p.c)] = 9; });
     const tags = tagKey(); let t2 = tags; if (end.hx && q.hate.cutk) { const l = tags.split("|"); l.splice(l.indexOf(q.hate.cutk),1); t2 = l.join("|"); }
     FOL = {dk:S.deck, seq:q, ex, sn, tp, r:S.round, tags, t2, mana:S.mana, t0:tappedL().slice(), skip:0}; } catch(e) { FOL = null; console.error("folSet", e); }
@@ -7363,7 +7369,44 @@ function folTry(){
   if (k<0 || (k===0 && zsame(n,F.sn[0]) && F.skip===0)) return false;
   F.skip = k; F.seq.skip = k; if (F.ex) { SEQ = F.seq; SEQ.ex = F.ex; SEQ.pick = F.ex.s; } else DSEQ = F.seq; return true;
 }
-function seqDone(){ if (!SEQ) return; const p = SEQ.pool; SEQ.pool = 0; SEQ.fin = 1; folSet(); if (!BRK) seqRender(); if (p) { const run = seqRun; setTimeout(() => { if (run===seqRun && SEQ) { tutStart(); nowStart(run); } }, 50); } }
+// ---- Ecological Appreciation: elige qué cuatro pedir y qué hacer con cada par que te deje el rival ----
+const ECO = "Ecological Appreciation"; let ecoHint = 0;
+const ecoIdx = q => { const i = q && q.mine && !q.win && q.ex ? q.ex.steps.findIndex(x=>x.t.startsWith(ECO+" X=")) : -1; return i>=(q&&q.skip||0) ? i : -1; };
+function ecoBase(q, i){ const x = q.ex.steps[i], C = q.ex.at(x.i), P = q.ex.at(x.i-1); if (!C || !P || !C.s.ec) return null; const old = new Set(P.s.f.map(p=>p.id)); return {P:P.s, X:C.s.ec.X, l0:C.s.ec.l, s:{...C.s, f:C.s.f.filter(p=>old.has(p.id)), etb:P.s.etb}}; }
+function ecoStart(done){
+  const q = SEQ, i = ecoIdx(q), run = seqRun, raw = q.raw; let b = null; try { b = i<0 ? null : ecoBase(q,i); } catch(e) { console.error("eco", e); }
+  if (!b) { q.eco = {raw, none:1}; done(); return; } q.eco = {raw, wait:1};
+  const alive = () => run===seqRun && SEQ===q && q.raw===raw, z = b.P, have = c => z.h.includes(c)||z.f.some(p=>p.c===c), cb = {}; DRAW_C.forEach(([a,l]) => { if (have(a)) l.forEach(c=>cb[c]=6); if (l.some(have)) cb[a] = 6; });
+  const src = [...new Set(deckCards("shangchi"))].filter(c => { const d = SHC_DATA[c]; return d && d[0]==="c" && d[1]<=b.X && c!==SHC && c!=="Elvish Spirit Guide" && (SHCSIM.inLib(z,c) || (z.gy.includes(c) && !q.hate.jail)); });
+  const val = c => SHCSIM.val(c)+(cb[c]||0)+(b.l0.includes(c)?1:0), K = src.sort((a,c)=>val(c)-val(a)).slice(0, poolOn()&&POOL.ok>2 ? 9 : 7), key = (a,c) => [a,c].sort().join("|"), V = {}, js = [];
+  if (K.length<4) { q.eco = {raw, none:1}; done(); return; }
+  const mk = (a,c,o) => SHCSIM.job("eco", () => ({s:SHCSIM.ecoPut(b.s,[],[a,c]), ...o}), r => { if (r!==undefined) V[key(a,c)] = r; });
+  for (let x=0;x<K.length;x++) for (let y=x+1;y<K.length;y++) js.push(mk(K[x],K[y],{n:8}));
+  const go = (l, ms, end) => { const t1 = performance.now()+ms; let k = 0; if (poolOn()) { poolRun(q.hate, alive, () => performance.now()<t1 ? l[k++] : null, end); return; }
+    (function st(){ if (!alive()) return; SHCSIM.setHate(q.hate); if (k<l.length && performance.now()<t1) { l[k++](); setTimeout(st,5); return; } end(); })(); };
+  go(js, 4500, () => { if (!alive()) return; let best = null;
+    // el rival elige lo peor para ti: gana el grupo cuyo peor par es mejor; si empatan, el de mejor promedio
+    for (let a=0;a<K.length;a++) for (let c=a+1;c<K.length;c++) for (let d=c+1;d<K.length;d++) for (let e=d+1;e<K.length;e++) { const l = [K[a],K[c],K[d],K[e]], v = []; for (let x=0;x<4;x++) for (let y=x+1;y<4;y++) v.push(V[key(l[x],l[y])]); if (v.some(x=>x===undefined)) continue; const lo = Math.min(...v), av = v.reduce((m,x)=>m+x,0)/6, s = lo*4+av; if (!best || s>best.s+1e-9) best = {l,s}; }
+    const l = best ? best.l : b.l0.slice(), pr = []; for (let x=0;x<4;x++) for (let y=x+1;y<4;y++) pr.push([l[x],l[y]]);
+    const fin = pr.filter(([a,c])=>!(V[key(a,c)]>=2)).map(([a,c])=>mk(a,c,{n:poolOn()?99:20,w:110}));
+    go(fin, 3000, () => { if (!alive()) return; q.eco = {raw, i, X:b.X, l, b, src, pr:pr.map(p=>({p, v:V[key(...p)]})).sort((x,y)=>(y.v===undefined?-1:y.v)-(x.v===undefined?-1:x.v))}; done(); }); });
+}
+const ecoOut = v => v===undefined ? "Toca para ver el plan" : v===3 ? "Ganas este turno" : v===2 ? "Maná infinito este turno, sin remate todavía" : `Maná infinito el próximo turno: ${Math.round(100*v)}%`;
+function ecoHTML(q){
+  const e = q.eco, nm = SHCSIM.sh; if (!e || e.wait || e.raw!==q.raw) return `<div class="ecobox"><p class="small">Buscando qué cuatro criaturas te conviene pedir…</p></div>`; if (e.none) return "";
+  const lo = e.pr[5].v, o = e.src.slice().sort((a,b)=>a.localeCompare(b,"en",{ignorePunctuation:true})).map(c=>`<option value="${esc(c)}">${esc(nm(c))}</option>`).join("");
+  return `<div class="ecobox"><p><b>¿Qué par te dejó el rival en mesa?</b> ${lo>=2 ? (lo===3?"Ganas con cualquiera.":"Tienes maná infinito con cualquiera.") : "Tócalo y sigo el plan desde ahí."}</p><div class="sopts">${e.pr.map((x,i)=>`<button type="button" class="sopt" data-eco="${i}"><b>${esc(x.p.map(nm).join(" + "))}</b><span${x.v>=2?' class="up"':""}>${ecoOut(x.v)}</span></button>`).join("")}</div>
+    <details class="why"><summary>Pedí otras cartas</summary><div class="ecosel"><select id="eco-a" aria-label="Primera criatura que te dejó"><option value="">Me dejó…</option>${o}</select><select id="eco-b" aria-label="Segunda criatura que te dejó"><option value="">y…</option>${o}</select><button type="button" class="btn sm" id="eco-go">Seguir</button></div></details></div>`;
+}
+function ecoGo(pr){
+  const q = SEQ, e = q && q.eco; if (!e || !e.b || e.raw!==q.raw) return; const s = SHCSIM.ecoPut(e.b.s, e.l.filter(c=>e.b.s.gy.includes(c)).concat(pr), pr), nm = pr.map(SHCSIM.sh).join(" y ");
+  Z().pb = {t:`el rival te dejó ${nm}`, eco:1}; S.log.push({r:S.round, s:S.active, t:`${ECO}: te dejaron ${nm}`, sys:true}); renderLog();
+  SEQ.ex = null; SEQ.pick = s; ecoHint = 1; FOL = null; seqKey = ""; seqApply(undefined, 1); const b = $("#seq"); if (b) b.scrollIntoView({block:"start"});
+}
+function seqDone(){ if (!SEQ) return; if (ecoIdx(SEQ)>=0 && !(SEQ.eco && SEQ.eco.raw===SEQ.raw)) { ecoStart(seqDone); return; }
+  // Si el plan elegido no la usa, igual mira si Ecological Appreciation da maná infinito con cualquier par: eso gana a cualquier desarrollo
+  if (SEQ.ecoE && !SEQ.win && !SEQ.sel && ecoIdx(SEQ)<0 && !(SEQ.skip>0)) { const e = SEQ.ecoE, c0 = SEQ.cur, ex = SHCSIM.explain(e); SEQ.ecoE = null; if (ex) { seqSet({s:e, raw:e, ex, p1:null, p2:null}); if (ecoIdx(SEQ)>=0) { ecoStart(() => { const g = SEQ.eco; if (!(g && g.pr && g.pr[5].v>=2)) seqSet(c0); seqDone(); }); return; } seqSet(c0); } }
+  const p = SEQ.pool; SEQ.pool = 0; SEQ.fin = 1; folSet(); if (!BRK) seqRender(); if (p) { const run = seqRun; setTimeout(() => { if (run===seqRun && SEQ) { tutStart(); nowStart(run); } }, 50); } }
 // Estado del plan: todavía calculando, definitivo o siguiéndolo paso a paso
 const calcHTML = (q, fin, n) => { const sk = q.skip||0; return !q.mine ? "" : !fin ? `<div class="calc" role="status"><b>Calculando… ${q.win?"ya ganas; reviso si puedes hacerlo más seguro":"espera antes de jugar"}</b><span class="cbar"><i id="calc-i"></i></span></div>` : `<div class="calc ok" role="status"><b>${sk ? (sk>=n && !q.win ? "✓ Plan completo. Presiona H para girar lo que usaste" : `✓ Siguiendo el plan: vas en el paso ${Math.min(sk+1,n+1)}`) : "✓ Plan definitivo: puedes jugarlo"}</b></div>`; };
 const skLi = (html, i, sk) => i<sk ? html.replace("<li",'<li class="dn"') : sk && i===sk ? html.replace("<li",'<li class="nx"') : html;
@@ -7388,6 +7431,9 @@ function seqCompute(run){
   const mine = S.active===S.seat, hate = shcHate(), s0 = shcState();
   SHCSIM.setHate(hate);
   const r = SHCSIM.turn(s0, {width:260, depth:28, ms:1500, more:s0.inf?2:0});
+  // Un haz más angosto llega más hondo en el mismo tiempo: encuentra líneas largas (Yisan + Marvin) que el ancho corta por reloj. Tras Ecological Appreciation repite justo la búsqueda que prometió el resultado de ese par
+  if (!(r.win && r.win.ou) && !stuckH(hate)) for (const w of ecoHint ? [80,110] : [80]) { const q = SHCSIM.turn(s0, {width:w, depth:26, ms:ecoHint?3000:900, more:1}).win; if (q && (q.ou || !r.win)) r.win = q; if (r.win && r.win.ou) break; }
+  ecoHint = 0;
   SEQ = {mine, hate, win:r.win, pick:null, pct:null};
   SEQ.alt = r.ends[0].s;
   const setWin = w => { SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.ex = SHCSIM.explain(w.s); SEQ.done = 1; SEQ.res = null; seqRender(); if (w.ou) { agentAlt(run, s0, hate); if (mine) robust(run, s0, hate); else seqDone(); } };
@@ -7412,6 +7458,7 @@ function seqCompute(run){
 // Sin infinito este turno: compara cierres (próximo robo, dos turnos y con remoción)
 function seqPlan(run, hate, ends){
   const P = SHCSIM.planner(ends); let used = 0;
+  SEQ.ecoE = SEQ.mine ? ends.filter(e=>e.ec && e.ec.X>=2).sort((a,b)=>b.ec.X-a.ec.X)[0] : null;
   SEQ.P = P; seqSet(P.best); seqRender(true);
   if (poolOn()) { SEQ.pool = 1; const alive = () => run===seqRun && SEQ && !SEQ.win, tEnd = performance.now()+3500; let cut = false;
     const close = () => { SEQ.hz = P.hz===3 ? "tres" : "dos"; SEQ.opts = P.C; SEQ.done = 1; seqSet(P.best); const R = P.refine(); let i = 0;
@@ -7496,7 +7543,7 @@ const fmtLeft = l => [l.g?`${l.g} verde`:"", l.c?`${l.c} incoloro`:"", l.r?`${l.
 function stepLi(x){ return `<li>${x.pre?`<span class="pay">Antes gira ${esc(x.pre)}: después ya no podrás usarlo.</span>`:""}<b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${(x.why||[]).map(w=>`<span class="pay">↳ ${esc(w)}</span>`).join("")}${fmtLeft(x.left)?`<span class="pay fl">Te queda flotando: ${esc(fmtLeft(x.left))}</span>`:""}</li>`; }
 const stepTx = x => `${x.pre?`(antes gira ${x.pre}) `:""}${x.t}${x.pay.length?` [paga con ${x.pay.join(" + ")}]`:""}`;
 function solLi(raw){ const e = SHCSIM.explain(raw); return e ? e.steps.map(stepLi).join("") : SHCSIM.steps(raw).map(x=>`<li>${esc(x)}</li>`).join(""); }
-const seqName = c => { const p = (c.ex?c.ex.steps:[]).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
+const seqName = c => { const p = (c.ex?c.ex.steps:[]).map(x=>x.t.startsWith("Ecological Appreciation")?{...x,t:"Lanza Ecological Appreciation"}:x).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
 // ---- "Me frenaron aquí": counter, removal o robo en un paso, y a calcular el plan B ----
 let BRK = null;
 const isMine = () => S.active===S.seat;
@@ -7717,7 +7764,7 @@ function rhysNote(q){
   return h+"</p>";
 }
 function pbHTML(){
-  const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>Plan B:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
+  const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>${p.eco?ECO:"Plan B"}:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
     + (z.pact ? `<p class="xtra"><b>Summoner's Pact:</b> debes pagar {2}{G}{G} en tu próximo upkeep o pierdes. <button type="button" class="btn sm" id="pact-ok">Ya lo pagué</button></p>` : "");
 }
 // ---- Reporte de errores: lo que hay en la mesa y los últimos planes, listo para pegar en el chat ----
@@ -7754,21 +7801,22 @@ function seqRender(pending){
   const box = $("#seq"); box.style.opacity = "";
   const q = SEQ, ex = q.ex, n = ex ? ex.steps.length : SHCSIM.steps(q.raw||q.pick).length, ht = seqHateTxt(q.hate), when = q.mine ? "este turno" : "en tu próximo turno", P = x => Math.round(100*x)+"%";
   const inf = TRN().inf && q.mine, bk = !pending && q.mine && ex, stp = inf && ex ? ex.steps.map(x=>({...x, left:{}, pay:x.pay.map(p=>/de tu maná extra$/.test(p)?"tu maná infinito":p)})) : ex && ex.steps;
-  const sk = q.skip||0, li = ex ? stp.map((x,i)=>brkLi(stepLi(x), bk && i>=sk, "s", i, x.t).replace("<li", i<sk ? '<li class="dn"' : sk && i===sk ? '<li class="nx"' : "<li")).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
-  const rest = ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
+  const ei = ecoIdx(q), ecoT = ei>=0 && q.eco && q.eco.l ? `${ECO} X=${q.eco.X}: pide ${q.eco.l.map(SHCSIM.sh).join(", ")}` : null; if (ei>=0 && q.fin && !(q.eco && q.eco.raw===q.raw)) setTimeout(()=>{ if (SEQ===q && ecoIdx(q)>=0 && !(q.eco && q.eco.raw===q.raw)) ecoStart(()=>{ if (!BRK) seqRender(); }); },0);
+  const sk = q.skip||0, li = ex ? (ei>=0 ? stp.slice(0,ei+1).map((x,i)=>i===ei ? {...x, left:{}, t:ecoT||x.t.replace(/;.*$/,"")} : x) : stp).map((x,i)=>brkLi(stepLi(x), bk && i>=sk, "s", i, x.t).replace("<li", i<sk ? '<li class="dn"' : sk && i===sk ? '<li class="nx"' : "<li")).join("") : SHCSIM.steps(q.raw||q.pick).map(x=>`<li>${esc(x)}</li>`).join("");
+  const rest = ei<0 && ex && ex.unused.length ? `<p class="small">Te quedan sin girar: ${esc([...ex.unused.reduce((m,c)=>m.set(c,(m.get(c)||0)+1),new Map())].map(([c,k])=>k>1?`${k} ${c}`:c).join(", "))}.</p>` : "";
   let h = "";
   const stt = calcHTML(q, q.fin, n);
   const xi = ex ? ex.init - (PREG.some(p=>/Chancellor/.test(p))?1:0) : 0, extra = pbHTML() + resNote(q) + rhysNote(q) + oneNote(q) + ansNote(q) + phNote(q) + agentNote(q) + foeNote(q.win&&q.win.ou) + pregHTML() + (inf ? `<p class="xtra">Tienes <b>maná infinito</b> flotando este turno. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : q.mine && xi>0 ? `<p class="xtra">Partes con <b>${xi} de maná extra</b> flotando. <button type="button" class="btn sm" id="seq-clr">No lo tengo, vaciar</button></p>` : "");
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
-    h = `<div class="seqbox"><b class="st">${n?`${ix>0?`Opción ${ix+1}`:"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${pending?"":coverNote(c)}${n?`<ol>${li}</ol>`:""}${rest}`;
-    if (q.mine && !pending && c && (c.s.dr || c.s.dg)) h += `<p class="xtra">Este turno robas o miras cartas nuevas: hazlo apenas puedas, agrégalas a tu mano y el plan se recalcula con lo que encontraste.</p>`;
+    h = `<div class="seqbox"><b class="st">${n?`${ix>0?`Opción ${ix+1}`:ei>=0&&q.eco&&q.eco.pr&&q.eco.pr[5].v>=2?(q.eco.pr[5].v===3?"✓ Ganas te deje lo que te deje,":"✓ Maná infinito te deje lo que te deje,"):"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${pending||ei>=0?"":coverNote(c)}${n?`<ol>${li}</ol>`:""}${ei>=0?ecoHTML(q):""}${rest}`;
+    if (q.mine && !pending && ei<0 && c && (c.s.dr || c.s.dg)) h += `<p class="xtra">Este turno robas o miras cartas nuevas: hazlo apenas puedas, agrégalas a tu mano y el plan se recalcula con lo que encontraste.</p>`;
     if (pending) h += `<p class="small">${q.deep?`Buscando a fondo si puedes ganar ${when}…`:"Comparando con otras formas de jugar el turno…"}</p>`;
     else if (stuckH(q.hate)) h += `<p>Con ${esc((q.hate.nm||["Cursed Totem"]).join(" y "))} en mesa no hay combo: sácalo primero.</p>`;
     else {
-      if (c && q.pct!==null) h += `<div class="pbars">${oddsBars([[q.mine?"Infinito, próximo turno":"Infinito, turno después",q.pct/100,0]].concat(c.po!==undefined?[["…y con remate",c.po,0]]:[], c.p2!==null&&c.p2!==undefined?[[`En ${q.hz} turnos`,c.p2,0]]:[], c.p2!==null&&c.p2!==undefined&&c.hasS?[["…sin Shang-Chi",c.r2,0]]:[]))}</div>`;
-      h += `<p class="pdet">Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : (c && c.look ? `≈${q.pct}%</b>, contando las ${c.look} cartas que robas o miras hasta entonces (sirven ${q.odds.w} de ${q.odds.n})<b>` : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`)) : `≈${q.pct}%`}</b>.${c && c.po!==undefined ? ` Con remate para ganar ahí mismo: <b>${P(c.po)}</b>.${c.p1-c.po>.2?(c.s.h.includes("Finale of Devastation")?" Ojo: muchas de esas líneas gastan Finale of Devastation en buscar la pieza y te dejan sin remate.":" Te falta remate: prioriza Finale of Devastation, Duskwatch Recruiter o un tutor."):""}` : ""}${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> ${q.hate.steal?"si te roban a Shang-Chi":"si te matan a Shang-Chi"}`:""}.` : ""}</p>`;
+      if (ei<0) { if (c && q.pct!==null) h += `<div class="pbars">${oddsBars([[q.mine?"Infinito, próximo turno":"Infinito, turno después",q.pct/100,0]].concat(c.po!==undefined?[["…y con remate",c.po,0]]:[], c.p2!==null&&c.p2!==undefined?[[`En ${q.hz} turnos`,c.p2,0]]:[], c.p2!==null&&c.p2!==undefined&&c.hasS?[["…sin Shang-Chi",c.r2,0]]:[]))}</div>`;
+      h += `<p class="pdet">Maná infinito ${q.mine?"en tu turno siguiente":"un turno después"}: <b>${q.odds ? (q.odds.n===1 ? (q.odds.w?"sí, con la carta del tope":"no con la carta del tope") : (c && c.look ? `≈${q.pct}%</b>, contando las ${c.look} cartas que robas o miras hasta entonces (sirven ${q.odds.w} de ${q.odds.n})<b>` : `${q.pct}%</b> (${q.odds.w} de las ${q.odds.n} cartas que puedes robar)<b>`)) : `≈${q.pct}%`}</b>.${c && c.po!==undefined ? ` Con remate para ganar ahí mismo: <b>${P(c.po)}</b>.${c.p1-c.po>.2?(c.s.h.includes("Finale of Devastation")?" Ojo: muchas de esas líneas gastan Finale of Devastation en buscar la pieza y te dejan sin remate.":" Te falta remate: prioriza Finale of Devastation, Duskwatch Recruiter o un tutor."):""}` : ""}${c && c.p2!==null ? ` En ${q.hz} turnos: <b>≈${P(c.p2)}</b>${c.hasS?`, o <b>≈${P(c.r2)}</b> ${q.hate.steal?"si te roban a Shang-Chi":"si te matan a Shang-Chi"}`:""}.` : ""}</p>`; }
       if (c && c.T && c.tops && c.tops.length>1) h += `<p class="small">También te dan maná infinito el próximo turno: ${esc(c.tops.filter(t=>t!==c.s.top).slice(0,8).map(SHCSIM.sh).join(", "))}.${c.tops.length>9?" Y otras.":""}</p>`;
       else if (c && c.T && c.tops && !c.tops.length) h += `<p class="small">Ninguna carta al tope alcanza por sí sola el próximo turno; esta es la que mejor te deja.</p>`;
       if (o) { const d = (a,b) => Math.round(100*(a-b)), b0 = o[0]; let w = ""; if (ix===0 && o[1] && b0.p2!==null && !o.some(x=>x.cv!==undefined)) { const alt = o.slice(1); if (alt.every(x=>x.p1<=b0.p1+.005)) w = b0.p1>.005 ? "Es la que más chances te da el turno siguiente." : `Ninguna llega el turno siguiente; esta rinde más a ${q.hz} turnos.`; else { const x = alt.reduce((m,y)=>y.p1>m.p1?y:m); w = `Da ${d(x.p1,b0.p1)} puntos menos el turno siguiente que la opción ${o.indexOf(x)+1}, pero ${b0.r2>x.r2+.02?`aguanta mejor una remoción (${P(b0.r2)} contra ${P(x.r2)})`:`rinde más a ${q.hz} turnos`}.`; } }
@@ -7779,14 +7827,16 @@ function seqRender(pending){
   if (!q.mine) h += `<p class="small">No es tu turno: cuento tu mesa enderezada${(Z().top||[]).length?` y que robas ${esc(Z().top[0].split(",")[0])}`:", sin tu próximo robo"}.</p>`;
   if (ht) h += `<p class="small">Ya considera: ${esc(ht)}.</p>`;
   if (q.pick.pact) h += `<p class="small">Usa Summoner's Pact: si no ganas, pagas {2}{G}{G} en tu próximo upkeep o pierdes.</p>`;
-  h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && n ?`<button type="button" class="btn sm primary" id="seq-apply" data-k="H">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
+  h += `<div class="row">${q.mine?`<label class="chk"><input type="checkbox" id="seq-land"${S.landed?" checked":""}> Ya bajé tierra</label>`:""}${q.mine && n && ei<0 ?`<button type="button" class="btn sm primary" id="seq-apply" data-k="H">Hecho: pasar a mi mesa</button>`:""}</div></div>`;
   if (!pending && q.mine && !q.win && SHCSIM.yLeft(q.pick)) h = h.replace('<div class="row">', '<p class="small">Te queda maná para otra activación de Yisan. Si no la usas ahora, hazla en el turno de un rival: es a velocidad instantánea.</p><div class="row">');
   box.classList.toggle("wait", q.mine && !q.fin); box.innerHTML = stt + nowHTML() + h; brkBind(box); if (THR&&THR.id) renderThreat(); if (POL) polDraw(); const na = $("#now-apply"); if (na) na.addEventListener("click", () => { const L = S.landed, ex = SEQ.now.ex; SEQ.ex = ex; SEQ.pick = ex.s; seqApply(L); });
   const l = $("#seq-land"); if (l) l.addEventListener("change", e => { S.landed = e.target.checked; update(); });
   const a = $("#seq-apply"); if (a) a.addEventListener("click", () => seqApply());
   { const g = $("#ns-go"); if (g) g.addEventListener("click", () => { const w = SEQ.ns; SEQ.win = w; SEQ.pick = SEQ.raw = w.s; SEQ.nsOn = 1; SEQ.res = null; SEQ.pOn = null; SEQ.skip = 0; SEQ.ex = SHCSIM.explain(w.s); folSet(); seqRender(); }); }
   const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; TRN().inf = 0; renderMana(); renderManaSum(); update(); });
-  box.querySelectorAll(".sopt").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; SEQ.skip = 0; seqSet(SEQ.opts[+k]); folSet(); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
+  box.querySelectorAll("[data-eco]").forEach(b => b.addEventListener("click", () => ecoGo(SEQ.eco.pr[+b.dataset.eco].p)));
+  { const g = $("#eco-go"); if (g) g.addEventListener("click", () => { const a = $("#eco-a").value, c = $("#eco-b").value; if (a && c && a!==c) ecoGo([a,c]); }); }
+  box.querySelectorAll(".sopt[data-o]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; SEQ.skip = 0; seqSet(SEQ.opts[+k]); folSet(); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${n+1} pasos`; }
   if (!pending && !BRK) repPlan();
 }
