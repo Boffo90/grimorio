@@ -681,7 +681,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa .setup{padding:10px 20px;margin-bottom:14px}
 #view-mesa .setup > summary{display:flex;align-items:baseline;gap:12px}
 #view-mesa .panel h3{font-size:15px}
-#view-mesa[data-ph=mull] :is(#p-plan,#p-hate,#more,.quick,#tb-done,.zrow:not([data-z=hand]),.keys){display:none}
+#view-mesa[data-ph=mull] :is(#p-plan,#p-hate,#more,.quick,#p-draw,#tb-done,.zrow:not([data-z=hand]),.keys){display:none}
 #view-mesa[data-ph=game] #p-mull{display:none}
 #view-mesa #zseg{display:none}
 #view-mesa .zones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -694,6 +694,10 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
 #view-mesa .zrow .cchip{font-size:14.5px;padding:7px 11px;border-radius:8px;background:var(--paper)}
 .tokchip{font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px dashed var(--good);color:var(--good)}
 #view-mesa .quick{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:0 8px;font-size:14px}.dgrid > *,.drow > summary{padding:6px 0}.dgrid .dh{font-size:12px;color:var(--muted);text-align:right;padding:4px 0}.dgrid .dh:first-child{text-align:left}
+.drow{grid-column:1/-1;padding:0!important;border-top:1px solid var(--line)}.drow > summary,.drow > .dl{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:0 8px;align-items:baseline;list-style:none}.drow > summary{cursor:pointer}.drow > summary::-webkit-details-marker{display:none}.drow > summary:hover{color:var(--lapis)}.drow > .dl{padding:6px 0}
+.drow b.n{text-align:right;font-variant-numeric:tabular-nums}.drow b.n.up{color:var(--good)}.drow p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.dtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0 8px;font-size:14px}.dtop .btn{min-width:38px}.dsec{grid-column:1/-1;margin:14px 0 2px;font-size:13px;font-weight:700}.dfol{display:flex;gap:8px;margin-top:10px}.dfol select{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.drow .rm{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 6px}
 .why{margin-top:12px}.why > summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted);padding:4px 0}.why > summary:hover{color:var(--lapis)}.why[open] > summary{margin-bottom:8px}
 /* mulligan */
 #p-mull h3{font-family:var(--f-display);font-weight:400;font-size:24px!important;margin-bottom:12px}
@@ -3438,6 +3442,7 @@ main .thesis,main .line,main .note,main .warn,main .tip,main .hand,main .piece{d
             <div class="prow"><label class="btn sm" id="pick-cam" for="pick-photo" hidden>📷 Foto de mi mano</label><input id="pick-photo" type="file" accept="image/*" capture="environment" hidden><span class="small" id="pick-msg"></span></div>
             <p class="small keys"><kbd>R</kbd> robo · <kbd>2</kbd> al campo · <kbd>3</kbd> cementerio · <kbd>4</kbd> exilio · <kbd>O</kbd> obstáculo · <kbd>H</kbd> hecho · <kbd>T</kbd> bajé tierra · <kbd>N</kbd> pasar turno · <kbd>Z</kbd> deshacer</p>
           </div>
+          <details class="why" id="p-draw" hidden><summary>Qué me puede salir</summary><div id="draw"></div></details>
           <details class="why" id="p-pal"><summary>Elegir de la lista</summary><div class="palette" id="palette"></div></details>
           <div class="quick">
             <div class="qrow"><span class="ql">Maná</span><div class="msum" id="mana-sum"></div><button class="btn sm" id="untap" type="button">Enderezar</button></div>
@@ -8388,6 +8393,55 @@ function oddsText(){
   if (S.deck!=="shangchi" || !ODDS || !ODDS.done) return ""; const v = oddsIntVals(), f = c => c.t.map(x=>Math.round(100*x/c.n)+"%").join("/");
   return "PROBABILIDADES CALCULADAS (maná infinito a 1/2/3 turnos): " + ODDS.sc.map(c=>`${c.l}: ${f(c)}`).join("; ") + `. Nadie tiene interacción (supuesto): ${pct(v.now)} ahora, ${pct(v.wait)} si espero una vuelta.`;
 }
+/* ---- Qué me puede salir (Shang-Chi): probabilidad exacta de robar cartas clave con lo que queda en tu biblioteca ---- */
+const DRAW_G = [
+  ["Tutor de criatura",["Fauna Shaman","Formidable Speaker","Survival of the Fittest","Green Sun's Zenith","Chord of Calling","Summoner's Pact","Worldly Tutor","Natural Order","Magus of the Order","Eldritch Evolution","Nature's Rhythm","Invasion of Ikoria","Shared Summons","Celestial Reunion","Ecological Appreciation","Skyshroud Poacher","Woodland Bellower","Archdruid's Charm","Yisan, the Wanderer Bard"]],
+  ["Maná grande",["Gaea's Cradle","Circle of Dreams Druid","Priest of Titania","Elvish Archdruid","Karametra's Acolyte","Nykthos, Shrine to Nyx","Wirewood Channeler"]],
+  ["Remate con maná infinito",["Finale of Devastation","Duskwatch Recruiter","Yisan, the Wanderer Bard","Green Sun's Zenith","Summoner's Pact","Nature's Rhythm","Natural Order","Magus of the Order","Eldritch Evolution","Celestial Reunion","Shared Summons","Archdruid's Charm","Chord of Calling"]],
+  ["Aceleración: elfos, dorks y rocas",["Arbor Elf","Birds of Paradise","Boreal Druid","Delighted Halfling","Elvish Mystic","Fyndhorn Elves","Llanowar Elves","Joraga Treespeaker","Llanowar Mentor","Sol Ring","Mana Vault","Chrome Mox","Lotus Petal","Mox Amber","Elvish Spirit Guide"]],
+  ["Protección y respuestas",["Endurance","Dosan the Falling Leaf","Allosaurus Shepherd","Legolas's Quick Reflexes","Collector Ouphe","Chomping Changeling","Boseiju, Who Endures","Talon Gates of Madara","Insidious Fungus","Emerald Charm","Force of Vigor","Vitalize","Voice of Many","Veil of Summer"]]
+];
+// Tutores que traen una criatura en un paso: a la mano, al campo o al tope. t: condición sobre la carta buscada
+const DRAW_T = {"Worldly Tutor":1,"Chord of Calling":1,"Nature's Rhythm":1,"Celestial Reunion":1,"Shared Summons":1,"Archdruid's Charm":1,"Finale of Devastation":1,"Invasion of Ikoria":"n","Fauna Shaman":1,"Survival of the Fittest":1,"Formidable Speaker":1,"Green Sun's Zenith":"g","Summoner's Pact":"g","Natural Order":"g","Magus of the Order":"g","Skyshroud Poacher":"e","Elvish Harbinger":"e"};
+const drawTut = (t,c) => { const k = DRAW_T[t]; return !!k && t!==c && (k===1 || (k==="n" ? c!=="Magus of the Candelabra" : k==="g" ? SHCSIM.green(c) : !!(SHC_DATA[c]||[])[3])); };
+const DRAW_C = [["Marvin, Murderous Mimic",["Pili-Pala"]],["Ashaya, Soul of the Wild",["Quirion Ranger","Magus of the Candelabra"]],["Temur Sabertooth",["Circle of Dreams Druid","Priest of Titania","Elvish Archdruid"]]];
+let drawN = 3, drawF = [], drawOpen = {};
+try { drawF = JSON.parse(localStorage.getItem("grimorio-seguir")||"[]").filter(c=>SHC_DATA[c]); } catch(e) { drawF = []; }
+// Lo que mandaste al fondo en el mulligan no se roba hasta que barajes: una fetch o un tutor usados ya barajaron
+function drawLib(){
+  let l = pracLib(); const z = Z(), b = z.bott||[]; if (!b.length) return l;
+  const shf = c => FETCH_L.has(c) || SHCSIM.TUTSET(c) || ["Elvish Harbinger","Elvish Reclaimer"].includes(c);
+  if (z.grave.concat(z.exile).some(shf) || z.field.some(c=>["Formidable Speaker","Woodland Bellower","Elvish Harbinger","Sowing Mycospawn"].includes(c))) return l;
+  l = l.slice(); b.forEach(c=>{ const i = l.indexOf(c); if (i>=0) l.splice(i,1); }); return l;
+}
+// Al menos una carta de la lista en los próximos n robos; el tope que ya conoces cuenta como seguro
+function drawP(f, n, lib){ const top = Z().top.slice(0,n); if (top.some(f)) return 1; const k = n-top.length; return k<=0 ? 0 : atLeast(lib.filter(f).length, Math.min(k,lib.length), lib.length); }
+function renderDraw(){
+  const p = $("#p-draw"); p.hidden = S.deck!=="shangchi"; if (p.hidden || !p.open || !S.kept) return;
+  const box = $("#draw"), lib = drawLib(), z = Z(), top = z.top, tot = lib.length+top.length, nm = c => c.split(",")[0];
+  const left = l => l.filter(c=>lib.includes(c)||top.includes(c));
+  const nums = f => [1,drawN].map(n=>{ const x = drawP(f,n,lib); return `<b class="n${x>=.5?" up":""}">${x===0?"0%":x===1?"100%":pct(x)}</b>`; }).join("");
+  const row = (k,lab,l,note) => { const q = left(l); return `<details class="drow" data-k="${esc(k)}"${drawOpen[k]?" open":""}><summary><span>${lab} <span class="small">quedan ${q.length}</span></span>${nums(c=>q.includes(c))}</summary><p>${note?note+" ":""}${q.length?q.map(c=>esc(nm(c))).sort().join(", ")+".":"No queda ninguna en tu biblioteca."}</p></details>`; };
+  const have = c => z.hand.includes(c)||z.field.includes(c), need = [];
+  DRAW_C.forEach(([a,l]) => { const b = l.filter(have); if (have(a) && !b.length) l.slice(0,2).forEach(c=>need.push([c,a])); else if (!have(a) && b.length) need.push([a,b[0]]); });
+  const seen = new Set(), nh = need.filter(([c])=>!seen.has(c)&&seen.add(c)&&left([c]).length).map(([c,w]) => { const q = [c].concat(Object.keys(DRAW_T).filter(t=>drawTut(t,c))); return row("n:"+c, `<b>${esc(nm(c))}</b> <span class="small">con ${esc(nm(w))}</span>`, q, `Sola: ${pct(drawP(x=>x===c,1,lib))} en el próximo robo y ${pct(drawP(x=>x===c,drawN,lib))} en ${drawN}. Aquí cuento también los tutores que la traen, sin mirar si te alcanza el maná:`); }).join("");
+  const where = c => z.hand.includes(c)?"en tu mano":z.field.includes(c)?"en tu campo":z.grave.includes(c)?"en tu cementerio":z.exile.includes(c)?"en tu exilio":(z.bott||[]).includes(c)?"al fondo de tu biblioteca":"fuera de tu lista";
+  const fol = drawF.map(c=>`<div class="drow"><div class="dl"><span>${esc(nm(c))} <button type="button" class="rm" data-rm="${esc(c)}" aria-label="Dejar de seguir ${esc(nm(c))}">×</button></span>${left([c]).length?nums(x=>x===c):`<span class="small" style="grid-column:2/-1;text-align:right">${where(c)}</span>`}</div></div>`).join("");
+  const opts = [...new Set(lib.concat(top))].filter(c=>!drawF.includes(c)&&SHC_DATA[c]).sort((a,b)=>a.localeCompare(b,"en",{ignorePunctuation:true}));
+  const lands = c => SHCSIM.isL(c), nl = lib.filter(lands).length+top.filter(lands).length;
+  box.innerHTML = `<div class="dtop"><span>Quedan <b>${tot}</b> cartas en tu biblioteca.${top.length?` Tope conocido: <b>${esc(nm(top[0]))}</b>.`:""}</span><span style="display:flex;gap:6px;align-items:center"><button type="button" class="btn sm" data-dn="-1" aria-label="Menos robos">−</button><b>${drawN} robos</b><button type="button" class="btn sm" data-dn="1" aria-label="Más robos">+</button></span></div>
+    <div class="dgrid"><span class="dh">Al menos una de…</span><span class="dh">Próximo</span><span class="dh">En ${drawN}</span>
+    ${nh?`<div class="dsec">Lo que te falta para el infinito</div>${nh}`:""}
+    ${fol?`<div class="dsec">Las que sigues</div>${fol}`:""}
+    <div class="dsec">Por función</div>${DRAW_G.map(([l,c])=>row("g:"+l,l,c)).join("")}<details class="drow" data-k="g:l"${drawOpen["g:l"]?" open":""}><summary><span>Tierra <span class="small">quedan ${nl}</span></span>${nums(lands)}</summary><p>${esc([...new Set(lib.concat(top).filter(lands))].sort().map(c=>{ const n = lib.concat(top).filter(x=>x===c).length; return (n>1?n+" ":"")+nm(c); }).join(", "))}.</p></details></div>
+    <div class="dfol"><select id="draw-add" aria-label="Seguir una carta"><option value="">Seguir otra carta…</option>${opts.map(c=>`<option value="${esc(c)}">${esc(nm(c))}</option>`).join("")}</select></div>`;
+}
+{ const p = $("#p-draw"), sv = () => { try { localStorage.setItem("grimorio-seguir", JSON.stringify(drawF)); } catch(e) {} };
+  try { p.open = localStorage.getItem("grimorio-salir") !== "0"; } catch(e) { p.open = true; }
+  p.addEventListener("toggle", e => { if (e.target!==p) return; try { localStorage.setItem("grimorio-salir", p.open?"1":"0"); } catch(e) {} renderDraw(); });
+  $("#draw").addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.k; if (k) drawOpen[k] = e.target.open; }, true);
+  $("#draw").addEventListener("click", e => { const d = e.target.closest("[data-dn]"), x = e.target.closest("[data-rm]"); if (d) { drawN = Math.max(2,Math.min(10,drawN+ +d.dataset.dn)); renderDraw(); const b = $(`#draw [data-dn="${d.dataset.dn}"]`); if (b) b.focus(); } else if (x) { drawF = drawF.filter(c=>c!==x.dataset.rm); sv(); renderDraw(); } });
+  $("#draw").addEventListener("change", e => { if (e.target.id==="draw-add" && e.target.value) { drawF.push(e.target.value); sv(); renderDraw(); } }); }
 /* ---- Ayuda de tutores (Shang-Chi) ---- */
 const TUT_WHY = {"Quirion Ranger":"endereza a Yisan o a tu mejor dork; infinito con Ashaya","Wirewood Symbiote":"endereza y recicla un elfo","Magus of the Candelabra":"endereza Gaea's Cradle; infinito con Ashaya","Arbor Elf":"endereza Cradle con Yavimaya",
   "Marvin, Murderous Mimic":"copia a Yisan, Fauna y Shang-Chi; infinito con Pili-Pala","Pili-Pala":"infinito con Marvin","Priest of Titania":"maná por elfos; infinito con Sabertooth y 5 elfos","Fauna Shaman":"busca criaturas desde ya","Seeker of Skybreak":"endereza a Yisan o a un dork","Badgermole Cub":"+{G} por cada criatura que giras","Scryb Ranger":"endereza otra vez","Duskwatch Recruiter":"remate con maná infinito","Fanatic of Rhonas":"4 de maná con fuerza 4",
@@ -8555,7 +8609,7 @@ function renderPhase(){
   if (lastPh !== ph+S.deck) { lastPh = ph+S.deck; $("#p-rivales").open = ph==="mull"; $("#p-notes").open = !sd; if (ph==="mull") selZone = "hand"; }
 }
 function update(){
-  save(); renderDrew(); renderThreat(); renderPol(); renderPhase(); renderPrac(); renderHate();
+  save(); renderDrew(); renderDraw(); renderThreat(); renderPol(); renderPhase(); renderPrac(); renderHate();
   const {lines, flags} = evaluate();
   const lineHTML = l => {
     const cls = l.n===0 ? "ready" : (l.n===1 ? "one" : "far");
@@ -9343,7 +9397,7 @@ function renderMesaMull(){
 }
 function mullBtns(){ const n = +$("#mm-n").value, b = mmBottom(n), h = Z().hand.length, k = $("#mm-keep"), m = $("#mm-next");
   k.disabled = !h || (b>0 && h===7 && (!mmPick || mmPick.length!==b)); k.innerHTML = `${b && h===7 ? `Me quedo y mando ${b} al fondo` : "Me quedo con esta mano"} <kbd>K</kbd>`; m.hidden = n>=4; m.innerHTML = `Mulligan${n<4?` a ${7-mmBottom(n+1)}`:""} <kbd>M</kbd>`; }
-$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const pj = S.prac ? pracJudge(true) : ""; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) Z().hand = lessCards(hand,mmPick); Z().open = Z().hand.slice(); mmPick = null; mmTouch = false; S.kept = 1; if (S.prac) { S.prac.msg = pj; const mt = S.seat; while (S.active!==mt) S.active++; S.prac.see = 0; const g = pracDraw(1); S.prac.msg += `<br>Tu turno 1: robaste <b>${esc(g.join(", "))}</b>.`; syncGamebar(); renderSeatline(); } save(); renderCards(); update(); window.scrollTo(0,0); });
+$("#mm-keep").addEventListener("click", () => { if ($("#mm-keep").disabled) return; const pj = S.prac ? pracJudge(true) : ""; const hand = Z().hand, b = mmBottom(+$("#mm-n").value); if (b && hand.length===7 && mmPick && mmPick.length===b) { Z().bott = mmPick.slice(); Z().hand = lessCards(hand,mmPick); } Z().open = Z().hand.slice(); mmPick = null; mmTouch = false; S.kept = 1; if (S.prac) { S.prac.msg = pj; const mt = S.seat; while (S.active!==mt) S.active++; S.prac.see = 0; const g = pracDraw(1); S.prac.msg += `<br>Tu turno 1: robaste <b>${esc(g.join(", "))}</b>.`; syncGamebar(); renderSeatline(); } save(); renderCards(); update(); window.scrollTo(0,0); });
 $("#mm-next").addEventListener("click", () => { const n = +$("#mm-n").value; if (n>=4) return; const pj = S.prac ? pracJudge(false) : ""; $("#mm-n").value = String(n+1); Z().hand = []; if (S.prac) { pracDraw(7); S.prac.msg = pj; } mmPick = null; mmTouch = false; selZone = "hand"; save(); renderMullSeg(); renderCards(); update(); if (canType() && !S.prac) { drawKey = true; $("#pick-q").focus(); } });
 $("#prac-go").addEventListener("click", () => { if (!S.prac && (Z().hand.length||Z().field.length) && !confirmPrac()) return; pracDeal(); });
 // Tu partida anotada se guarda y vuelve al salir del entrenamiento
