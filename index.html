@@ -354,7 +354,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #odds h4,#odds-int h4{margin:16px 0 4px}#odds p,#odds-int p{font-size:14px;margin:6px 0}.oint{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px auto;gap:6px 8px;align-items:center;font-size:14px;margin:8px 0}.oint input{width:100%;min-height:40px;font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.oint .h{font-size:12px;color:var(--muted);line-height:1.2}.oint b{font-variant-numeric:tabular-nums;text-align:right}
 #tut .ln{display:block}#tut .ln .pill{display:inline-block;margin:0 8px 4px 0}#tut .ln .t{display:inline}#tut .ln .d{display:block;margin-top:4px}#tut .d details{margin-top:6px}#tut summary{cursor:pointer;color:var(--lapis);font-weight:600}#tut ol,#tut ul{margin:6px 0;padding-left:20px}#tut li{margin:3px 0}
 .pay{display:block;color:var(--muted);font-size:13px}.pay.fl{color:var(--gold)}.seqbox li b{font-weight:600}.seqbox ol li{margin:8px 0}.xtra{border:1px dashed var(--gold);border-radius:8px;padding:8px 10px}
-.ecobox{margin:6px 0 14px;padding:12px 14px;border:1px solid var(--lapis);border-radius:10px}.ecobox > p{margin:0}.ecobox .sopts{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.ecobox .sopt span.up{color:var(--good);font-weight:600}.ecosel{display:flex;flex-wrap:wrap;gap:8px}.ecosel select{flex:1 1 150px;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ecobox{margin:6px 0 14px;padding:12px 14px;border:1px solid var(--lapis);border-radius:10px}.ecobox > p{margin:0}.ecobox .sopts{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.ecobox .sopt span.up{color:var(--good);font-weight:600}.ecosel{display:flex;flex-wrap:wrap;gap:8px}.ecosel{margin-top:10px}.ecosel :is(select,input){flex:1 1 150px;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .sopts{display:grid;gap:6px;margin-top:10px}.sopt{display:block;text-align:left;font:inherit;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.sopt b{display:block;font-size:14px}.sopt span{font-size:13px;color:var(--muted)}.sopt[aria-pressed="true"]{border-color:var(--lapis);box-shadow:inset 3px 0 0 var(--lapis)}
 .seqbox .row{margin-top:8px;align-items:center}
 #p-rep textarea{width:100%;margin-top:6px;font:inherit;font-size:14px}#rep-out{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px}#rep-msg{align-self:center}
@@ -7400,8 +7400,33 @@ function ecoHTML(q){
 }
 function ecoGo(pr){
   const q = SEQ, e = q && q.eco; if (!e || !e.b || e.raw!==q.raw) return; const s = SHCSIM.ecoPut(e.b.s, e.l.filter(c=>e.b.s.gy.includes(c)).concat(pr), pr), nm = pr.map(SHCSIM.sh).join(" y ");
-  Z().pb = {t:`el rival te dejó ${nm}`, eco:1}; S.log.push({r:S.round, s:S.active, t:`${ECO}: te dejaron ${nm}`, sys:true}); renderLog();
+  Z().pb = {t:`el rival te dejó ${nm}`, lb:ECO}; S.log.push({r:S.round, s:S.active, t:`${ECO}: te dejaron ${nm}`, sys:true}); renderLog();
   SEQ.ex = null; SEQ.pick = s; ecoHint = 1; FOL = null; seqKey = ""; seqApply(undefined, 1); const b = $("#seq"); if (b) b.scrollIntoView({block:"start"});
+}
+// ---- Once Upon a Time y Duskwatch Recruiter: escribes lo que viste y te digo cuál tomar ----
+let LK = null;
+const LOOK_RE = /^(Once Upon a Time( gratis)?: mira cinco|Duskwatch Recruiter: mira tres)/;
+const lookIdx = (q, ei) => { const i = q && q.mine && !q.win && q.ex ? q.ex.steps.findIndex((x,j)=>j>=(q.skip||0) && LOOK_RE.test(x.t)) : -1; return i>=0 && (ei<0 || i<ei) ? i : -1; };
+const lookNm = t => t.startsWith("Once") ? "Once Upon a Time" : "Duskwatch Recruiter";
+function lookState(q, i, c){ const x = q.ex.steps[i], C = q.ex.at(x.i).s, k = x.t.startsWith("Once") ? 5 : 3, dg = (C.dg||[]).slice(), j = dg.indexOf(k); if (j>=0) dg.splice(j,1); return {...C, h:C.h.concat(c||[]), dg:dg.length?dg:null, top:null, not:[]}; }
+const lookFor = (q,i) => { if (!LK || LK.raw!==q.raw || LK.i!==i) LK = {raw:q.raw, i, seen:[], v:{}, txt:"", bad:[]}; return LK; };
+function lookHTML(q, i){
+  const l = lookFor(q,i), nm = lookNm(q.ex.steps[i].t), n = nm[0]==="O" ? 5 : 3, P = c => l.v[c||""], o = l.opt ? l.opt.concat("").sort((a,b)=>(P(b)===undefined?-1:P(b))-(P(a)===undefined?-1:P(a))) : [];
+  return `<div class="ecobox"><p><b>¿Qué viste con ${nm}?</b> Escribe las ${n} con 3 letras y te digo cuál tomar.</p><div class="ecosel"><input id="look-q" value="${esc(l.txt)}" placeholder="pri mys fin 2 for" aria-label="Cartas que viste" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="btn sm" id="look-go">Comparar</button></div>${l.seen.length?`<p class="small">Viste: ${esc(l.seen.map(SHCSIM.sh).join(", "))}.${l.bad.length?` No reconocí: ${esc(l.bad.join(", "))}.`:""}${l.run?" Comparando…":""}</p>`:l.bad.length?`<p class="small">No reconocí: ${esc(l.bad.join(", "))}.</p>`:""}
+    ${l.opt?`<div class="sopts">${o.map((c,k)=>`<button type="button" class="sopt" data-look="${esc(c)}"><b>${c?`${!l.run&&k===0?"Toma ":""}${esc(SHCSIM.sh(c))}`:"No tomar ninguna"}</b><span${P(c)>=2?' class="up"':""}>${P(c)===undefined?"…":ecoOut(P(c))}</span></button>`).join("")}</div>`:""}</div>`;
+}
+function lookRun(){
+  const q = SEQ, i = lookIdx(q, ecoIdx(q)); if (i<0) return; const l = lookFor(q,i), el = $("#look-q"), land = q.ex.steps[i].t.startsWith("Once"), z = q.ex.at(q.ex.steps[i].i).s; l.txt = el.value.trim(); if (!l.txt) return;
+  const a = qAlt; qAlt = {}; const r = qParse(l.txt); qAlt = a; l.bad = r.filter(x=>!x.c).map(x=>x.t); l.seen = []; r.filter(x=>x.c).forEach(x=>{ for (let k=0;k<x.n;k++) l.seen.push(x.c); });
+  l.opt = [...new Set(l.seen)].filter(c=>SHCSIM.inLib(z,c) && ((SHC_DATA[c]||[])[0]==="c" || (land && SHCSIM.isL(c)))); l.v = {}; l.run = 1; const run = seqRun, alive = () => run===seqRun && SEQ===q && LK===l && l.run;
+  const js = l.opt.concat("").map(c => SHCSIM.job("eco", () => ({s:lookState(q,i,c||null), n:poolOn()?99:24}), v => { if (v!==undefined) l.v[c] = v; })), end = () => { if (!alive()) return; l.run = 0; if (!BRK) seqRender(); }; let k = 0; seqRender();
+  if (poolOn() && !POOL.cur) { poolRun(q.hate, alive, () => js[k++]||null, end); return; }
+  (function st(){ if (!alive()) return; SHCSIM.setHate(q.hate); if (k<js.length) { js[k++](); setTimeout(st,5); return; } end(); })();
+}
+function lookGo(c){
+  const q = SEQ, i = lookIdx(q, ecoIdx(q)); if (i<0) return; const l = lookFor(q,i), s = lookState(q,i,c||null), nm = lookNm(q.ex.steps[i].t), rest = l.seen.slice(); if (c) rest.splice(rest.indexOf(c),1); Z().bott = (Z().bott||[]).concat(rest);
+  Z().pb = {t:c?`tomaste ${SHCSIM.sh(c)}`:"no tomaste ninguna", lb:nm}; S.log.push({r:S.round, s:S.active, t:`${nm}: ${c?"tomaste "+SHCSIM.sh(c):"no tomaste ninguna"}`, sys:true}); renderLog();
+  LK = null; SEQ.ex = null; SEQ.pick = s; ecoHint = 1; FOL = null; seqKey = ""; seqApply(undefined, 1); const b = $("#seq"); if (b) b.scrollIntoView({block:"start"});
 }
 function seqDone(){ if (!SEQ) return; if (ecoIdx(SEQ)>=0 && !(SEQ.eco && SEQ.eco.raw===SEQ.raw)) { ecoStart(seqDone); return; }
   // Si el plan elegido no la usa, igual mira si Ecological Appreciation da maná infinito con cualquier par: eso gana a cualquier desarrollo
@@ -7543,7 +7568,7 @@ const fmtLeft = l => [l.g?`${l.g} verde`:"", l.c?`${l.c} incoloro`:"", l.r?`${l.
 function stepLi(x){ return `<li>${x.pre?`<span class="pay">Antes gira ${esc(x.pre)}: después ya no podrás usarlo.</span>`:""}<b>${esc(x.t)}</b>${x.pay.length?`<span class="pay">Paga con ${esc(x.pay.join(" + "))}</span>`:""}${(x.why||[]).map(w=>`<span class="pay">↳ ${esc(w)}</span>`).join("")}${fmtLeft(x.left)?`<span class="pay fl">Te queda flotando: ${esc(fmtLeft(x.left))}</span>`:""}</li>`; }
 const stepTx = x => `${x.pre?`(antes gira ${x.pre}) `:""}${x.t}${x.pay.length?` [paga con ${x.pay.join(" + ")}]`:""}`;
 function solLi(raw){ const e = SHCSIM.explain(raw); return e ? e.steps.map(stepLi).join("") : SHCSIM.steps(raw).map(x=>`<li>${esc(x)}</li>`).join(""); }
-const seqName = c => { const p = (c.ex?c.ex.steps:[]).map(x=>x.t.startsWith("Ecological Appreciation")?{...x,t:"Lanza Ecological Appreciation"}:x).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
+const seqName = c => { const p = (c.ex?c.ex.steps:[]).map(x=>x.t.startsWith("Ecological Appreciation")?{...x,t:"Lanza Ecological Appreciation"}:LOOK_RE.test(x.t)?{...x,t:"Lanza "+lookNm(x.t)}:x).filter(x=>/^(Lanza|Chrome|.* (pone|busca) |.*al tope|.*a la mano)/.test(x.t)).map(x=>x.t.replace(/^Lanza /,"").replace(/ X=\d+/,"").replace(/^(.*?): pone (.*)$/,"$1 por $2").replace(/^(.*?): (.*) a la mano$/,"$1 por $2")); const hi = p.findIndex(t=>/^Elvish Harbinger entra: busca /.test(t)), hb = hi>=0 ? p.splice(hi,1)[0].replace(/^Elvish Harbinger entra: busca (.*) y déjalo al tope$/," · busca $1") : ""; return p.length ? p.slice(0,4).join(", ")+(p.length>4?"…":"")+hb : "Solo tierra o pasar"; };
 // ---- "Me frenaron aquí": counter, removal o robo en un paso, y a calcular el plan B ----
 let BRK = null;
 const isMine = () => S.active===S.seat;
@@ -7764,7 +7789,7 @@ function rhysNote(q){
   return h+"</p>";
 }
 function pbHTML(){
-  const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>${p.eco?ECO:"Plan B"}:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
+  const z = Z(), p = z.pb; return (p ? `<p class="xtra"><b>${p.lb||"Plan B"}:</b> ${esc(p.t)}. Ya actualicé tu mesa. <button type="button" class="btn sm" id="pb-undo">Deshacer</button></p>` : "")
     + (z.pact ? `<p class="xtra"><b>Summoner's Pact:</b> debes pagar {2}{G}{G} en tu próximo upkeep o pierdes. <button type="button" class="btn sm" id="pact-ok">Ya lo pagué</button></p>` : "");
 }
 // ---- Reporte de errores: lo que hay en la mesa y los últimos planes, listo para pegar en el chat ----
@@ -7810,8 +7835,8 @@ function seqRender(pending){
   if (q.win) h = `<div class="seqbox win"><b class="st">${q.win.ou?"✓ Puedes ganar":"✓ Maná infinito"} ${when}</b>${extra}<ol>${li}${brkLi(`<li><b>${esc(q.win.inf.t)}.</b></li>`, bk && q.win.inf.id!=="x", "s", "loop")}</ol>${rest}<p><b>Remate:</b> ${q.win.ou?esc(q.win.ou):q.deep?"buscando uno a fondo…":`no hay uno este turno con estas cartas.${q.nx?` Si pasas el turno así, el próximo rematas con <b>${q.nx[0]} de las ${q.nx[1]}</b> cartas que puedes robar.`:""} Mientras tanto quedas expuesto: vale la pena solo si nadie puede castigarlo.`}</p>${bk?brkHTML("s","ou"):""}`;
   else {
     const same = q.opts && q.opts.every(x => Math.abs(x.p1-q.opts[0].p1)<.01 && Math.abs((x.p2||0)-(q.opts[0].p2||0))<.03 && Math.abs((x.r2||0)-(q.opts[0].r2||0))<.03), c = q.cur, o = q.opts && q.opts.length>1 && !same ? q.opts : null, ix = o ? o.indexOf(c) : 0;
-    h = `<div class="seqbox"><b class="st">${n?`${ix>0?`Opción ${ix+1}`:ei>=0&&q.eco&&q.eco.pr&&q.eco.pr[5].v>=2?(q.eco.pr[5].v===3?"✓ Ganas te deje lo que te deje,":"✓ Maná infinito te deje lo que te deje,"):"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${pending||ei>=0?"":coverNote(c)}${n?`<ol>${li}</ol>`:""}${ei>=0?ecoHTML(q):""}${rest}`;
-    if (q.mine && !pending && ei<0 && c && (c.s.dr || c.s.dg)) h += `<p class="xtra">Este turno robas o miras cartas nuevas: hazlo apenas puedas, agrégalas a tu mano y el plan se recalcula con lo que encontraste.</p>`;
+    h = `<div class="seqbox"><b class="st">${n?`${ix>0?`Opción ${ix+1}`:ei>=0&&q.eco&&q.eco.pr&&q.eco.pr[5].v>=2?(q.eco.pr[5].v===3?"✓ Ganas te deje lo que te deje,":"✓ Maná infinito te deje lo que te deje,"):"Mejor desarrollo"} ${when}`:`Nada mejor que hacer ${when}`}</b>${extra}${pending||ei>=0?"":coverNote(c)}${n?`<ol>${li}</ol>`:""}${!pending&&q.fin&&lookIdx(q,ei)>=0?lookHTML(q,lookIdx(q,ei)):""}${ei>=0?ecoHTML(q):""}${rest}`;
+    if (q.mine && !pending && ei<0 && c && (c.s.dr || (c.s.dg && lookIdx(q,ei)<0))) h += `<p class="xtra">Este turno robas o miras cartas nuevas: hazlo apenas puedas, agrégalas a tu mano y el plan se recalcula con lo que encontraste.</p>`;
     if (pending) h += `<p class="small">${q.deep?`Buscando a fondo si puedes ganar ${when}…`:"Comparando con otras formas de jugar el turno…"}</p>`;
     else if (stuckH(q.hate)) h += `<p>Con ${esc((q.hate.nm||["Cursed Totem"]).join(" y "))} en mesa no hay combo: sácalo primero.</p>`;
     else {
@@ -7836,6 +7861,8 @@ function seqRender(pending){
   const x = $("#seq-clr"); if (x) x.addEventListener("click", () => { S.mana = ""; TRN().inf = 0; renderMana(); renderManaSum(); update(); });
   box.querySelectorAll("[data-eco]").forEach(b => b.addEventListener("click", () => ecoGo(SEQ.eco.pr[+b.dataset.eco].p)));
   { const g = $("#eco-go"); if (g) g.addEventListener("click", () => { const a = $("#eco-a").value, c = $("#eco-b").value; if (a && c && a!==c) ecoGo([a,c]); }); }
+  box.querySelectorAll("[data-look]").forEach(b => b.addEventListener("click", () => lookGo(b.dataset.look)));
+  { const i = $("#look-q"), g = $("#look-go"); if (g) g.addEventListener("click", lookRun); if (i) { i.addEventListener("input", () => { if (LK) LK.txt = i.value; }); i.addEventListener("keydown", e => { if (e.key==="Enter") { e.preventDefault(); lookRun(); const x = $("#look-q"); if (x) x.blur(); } }); } }
   box.querySelectorAll(".sopt[data-o]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.o; SEQ.sel = 1; SEQ.skip = 0; seqSet(SEQ.opts[+k]); folSet(); seqRender(); const f = $(`#seq .sopt[data-o="${k}"]`); if (f) f.focus(); if ($("#p-odds").open) { oddsRun++; ODDS = null; oddsStart(); } }));
   const tb = $("#tb-best"); if (tb && q.win) { tb.className = "tb-best go"; tb.textContent = `✓ ${q.win.ou?"Puedes ganar":"Maná infinito"} ${when}: ${n+1} pasos`; }
   if (!pending && !BRK) repPlan();
