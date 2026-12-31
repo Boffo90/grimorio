@@ -6546,11 +6546,11 @@ const SHCSIM = (() => {
     if (a) { const x = Math.min(s[a],G); s[a]-=x; G-=x; }
     if (s.g < G) return false; s.g -= G;
     if (a) { const x = Math.min(s[a],gen); s[a]-=x; gen-=x; }
-    { const x = Math.min(s.c,gen); s.c-=x; gen-=x; }
+    { const x = Math.min(s.c,gen); s.c-=x; gen-=x; if (s.c<1) s.hf = 0; } // sin incoloro flotando, el de Halfling ya se gastó
     if (s.g < gen) return false; s.g -= gen; return true;
   }
-  // Delighted Halfling: su maná puede ser verde si es para un legendario
-  const payLeg = (x, G, gen) => { if (x.hf && x.g+x.cr<G && x.c>0) { x.c--; x.hf = 0; if (x.ev) x.ev.push({k:"pay", n:[0,1,0,0]}); G--; } return pay(x,G,gen,"cre"); };
+  // Delighted Halfling: su maná puede ser verde si es para un legendario. hf: ese maná sigue flotando (el otro incoloro se gasta antes)
+  const payLeg = (x, G, gen) => { if (x.hf && x.g+x.cr<G && x.c>0) { x.c--; x.hf = 0; if (x.ev) x.ev.push({k:"pay", n:[0,1,0,0], hf:1}); G--; } return pay(x,G,gen,"cre"); };
   const total = (s,kind) => s.g + s.c + (kind==="cre"?s.cr:0) + (kind==="abi"?s.r:0);
   const drw = (s,n) => { if (H.nodr) return; if (n && s.top) { s.h.push(s.top); s.top = null; n--; } s.dr = (s.dr||0)+n; }; // si conoces el tope, el primer robo es esa carta
   // Criaturas que destruyen el obstáculo al entrar
@@ -7106,9 +7106,12 @@ const SHCSIM = (() => {
           if (KS.some(k=>dem[k]>sup[k] && src.u.includes(k))) return true; if (v.k==="conv") sup.g += v.n; } }
       return false; };
     const dl = (src,i) => { if (src.vol) return 0; for (let j=i;j<ch.length;j++) { const a = ch[j-1], b = ch[j]; if (!a) continue; const pa = a.f.find(p=>p.id===src.id), pb = b.f.find(p=>p.id===src.id); if (pa && (!pb || (pa.t && !pb.t))) return j; } return 999; };
-    const take = (k,i,used) => {
-      let f = fl.findIndex(x=>x.k===k && x.src.c!=="extra"); if (f<0) f = fl.findIndex(x=>x.k===k);
-      if (f<0) { const c = srcs.filter(q=>!q.on && !q.dead && q.u.includes(k)).sort((a,b)=>(vds.has(a.id)?1:0)-(vds.has(b.id)?1:0) || dl(a,i)-dl(b,i) || (a.c==="Lotus Petal"||!a.id?1:0)-(b.c==="Lotus Petal"||!b.id?1:0) || a.u.length-b.u.length || (a.cre?1:0)-(b.cre?1:0))[0]; if (!c) { bad = true; return; } act(c); c.nw = i; f = fl.findIndex(x=>x.k===k && x.src===c); }
+    // hp: este maná tiene que ser el de Delighted Halfling. sv: guárdalo, un legendario lo necesita después
+    const take = (k,i,used,hp) => {
+      const sv = k==="c" && !hp && ch.some((y,j)=>j>=i && (y.ev||[]).some(e=>e.hf)), isH = q => q.c===HALF, okH = q => hp ? isH(q) : !(sv && isH(q));
+      let f = fl.findIndex(x=>x.k===k && x.src.c!=="extra" && okH(x.src)); if (f<0) f = fl.findIndex(x=>x.k===k && okH(x.src));
+      if (f<0 && sv && !srcs.some(q=>!q.on && !q.dead && q.u.includes(k) && !isH(q))) f = fl.findIndex(x=>x.k===k);
+      if (f<0) { const c = srcs.filter(q=>!q.on && !q.dead && q.u.includes(k) && (!hp || isH(q))).sort((a,b)=>(sv?(isH(a)?1:0)-(isH(b)?1:0):0) || (vds.has(a.id)?1:0)-(vds.has(b.id)?1:0) || dl(a,i)-dl(b,i) || (a.c==="Lotus Petal"||!a.id?1:0)-(b.c==="Lotus Petal"||!b.id?1:0) || a.u.length-b.u.length || (a.cre?1:0)-(b.cre?1:0))[0]; if (!c) { bad = true; return; } act(c); c.nw = i; f = fl.findIndex(x=>x.k===k && x.src===c); }
       const u = fl.splice(f,1)[0]; used.push(u.src); };
     ch.forEach((x,i) => {
       if (bad || i>stop) return; const evs = x.ev||[];
@@ -7119,7 +7122,7 @@ const SHCSIM = (() => {
       const prev = ch[i-1], pre = [], used = [];
       const touched = q => { const pa = prev.f.find(p=>p.id===q.id), pb = x.f.find(p=>p.id===q.id); return pa && pa.t && (!pb || !pb.t || B.some(e=>e.k==="tap"&&e.id===q.id)); };
       srcs.forEach(q => { if (!q.on && !q.dead && q.id>0 && touched(q)) { if (needed(q,i)) { act(q); q.nw = i; pre.push(q); } else q.dead = 1; } });
-      A.forEach(e => { if (e.k==="pay") e.n.forEach((n,q) => { for (let j=0;j<n;j++) take(KS[q],i,used); }); else if (e.k==="tap") { addTap(e,i); if (e.on) { const q = srcs[srcs.length-1]; act(q); q.nw = i; } } else if (e.k==="void") { const q = srcs.slice().reverse().find(q=>q.id===e.id); if (!q || q.on) bad = true; else q.dead = q.vd = 1; } });
+      A.forEach(e => { if (e.k==="pay") e.n.forEach((n,q) => { for (let j=0;j<n;j++) take(KS[q],i,used,e.hf); }); else if (e.k==="tap") { addTap(e,i); if (e.on) { const q = srcs[srcs.length-1]; act(q); q.nw = i; } } else if (e.k==="void") { const q = srcs.slice().reverse().find(q=>q.id===e.id); if (!q || q.on) bad = true; else q.dead = q.vd = 1; } });
       // las fuentes que crecen con la mesa se giran en su momento, no después
       srcs.forEach(q => { if (q.vol && !q.on && !q.dead && q.i<i) { if (needed(q,i+1)) { act(q); q.nw = i; pre.push(q); q.late = 1; } } });
       B.forEach(e=>e.k==="tap"&&addTap(e,i));
