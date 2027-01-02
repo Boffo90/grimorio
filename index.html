@@ -8150,11 +8150,11 @@ const MSIM = (() => {
     // Con Tesoros infinitos, primero saca lo que estorba
     const go = (h,t,x) => { if (!h) return; H = h; try { const k = outK0(x||s,inf); if (k && RK[k.k]>(best?RK[best.k]:0)) best = {k:k.k, t:t+k.t}; } finally { H = H1; } };
     const mk = mask(s) || (canPut(s,MASK) && tutOK()), cut = H0.off && !s.hx ? H0.off : null, ph = H0.offp && !s.hp ? H0.offp : null, U = inf.net>=1;
-    const getC = c => tutOK() && mk && inLib(s,c) && !cageOn(s) && !H.cpr, ms = mask(s)?"":W(MASK,"tus criaturas también cuentan como Dragones"), sp = ["Abrade","Untimely Malfunction"].find(c=>s.h.includes(c)), can = sp && U && !nul() && !H.nosp && !(H.rol&&s.sp), ux = [], up = [];
+    const getC = c => tutOK() && mk && inLib(s,c) && !cageOn(s) && !H.cpr, ms = mask(s)?"":W(MASK,"tus criaturas también cuentan como Dragones"), sp = ["Abrade","Untimely Malfunction"].find(c=>s.h.includes(c)), can = sp && U && !nul() && !H.nosp && !(H.rol&&s.sp), ux = [], up = []; let uc = null;
     if (cut && H0.cutA) { if (can) ux.push(`Con ese maná, ${sp} destruye ${H0.cut}. `); if (getC(BAR) && !torp(s)) ux.push(ms+W(BAR,`al entrar destruye ${H0.cut}`)); }
     if (cut && H0.cutE && !nul() && (hasE(s,TOR)||tk(TOR))) { const tq = hasE(s,TOR)?"":`Busca Liquimetal Torque. `; if (can) ux.push(`${tq}Liquimetal Torque convierte a ${H0.cut} en artefacto y ${sp} lo destruye. `); if (getC(BAR) && !torp(s)) ux.push(`${ms}${tq}Liquimetal Torque convierte a ${H0.cut} en artefacto; después busca Plundering Barbarian, que al entrar lo destruye. `); }
-    if (ph && H0.pht) { if (H0.pht<=2 && !torp(s) && tk(SNI)) up.push(W(SNI,`2 de daño a ${H0.ph}`)); if (H0.pht<=2 && !mute() && tk(EXT)) up.push(W(EXT,`2 de daño a ${H0.ph}`)); if (!nul() && (hasE(s,TOR)||tk(TOR)) && getC(BAR) && !torp(s)) up.push(`${ms}${hasE(s,TOR)?"":"Busca Liquimetal Torque. "}Liquimetal Torque convierte a ${H0.ph} en artefacto; después busca Plundering Barbarian, que al entrar lo destruye. `); }
-    if (ux.length) go(s.hp && H0.offb ? H0.offb : cut, ux[0]); if (up.length) go(s.hx && H0.offb ? H0.offb : ph, up[0]); if (ux.length && up.length && H0.offb) go(H0.offb, ux[0]+up[0]);
+    if (ph && H0.pht) { const w0 = c => `Primero mata a ${H0.ph}: busca ${sh(c)}, que al entrar le hace 2 de daño. Sigue solo cuando ya haya muerto. `; if (H0.pht<=2 && !torp(s) && tk(SNI)) { up.push(w0(SNI)); uc = SNI; } if (H0.pht<=2 && !mute() && tk(EXT)) { up.push(w0(EXT)); uc = uc||EXT; } if (!nul() && (hasE(s,TOR)||tk(TOR)) && getC(BAR) && !torp(s)) up.push(`${ms}${hasE(s,TOR)?"":"Busca Liquimetal Torque. "}Liquimetal Torque convierte a ${H0.ph} en artefacto; después busca Plundering Barbarian, que al entrar lo destruye. `); }
+    if (ux.length) go(s.hp && H0.offb ? H0.offb : cut, ux[0]); const sU = uc ? {...s, f:s.f.concat({c:uc, id:-7, t:0, s:1, u:0, v:0})} : s; if (up.length) go(s.hx && H0.offb ? H0.offb : ph, up[0], sU); if (ux.length && up.length && H0.offb) go(H0.offb, ux[0]+up[0], sU);
     // Tu propia Grafdigger's Cage o Torpor Orb se van con Grinding Station
     if (!nul() && (hasE(s,STA)||tk(STA))) { const own = [CAGE,ORB].filter(c=>has(s,c)); if (own.length) go(H,`${hasE(s,STA)?"":W(STA,"te sirve para sacrificar artefactos")}Grinding Station sacrifica tu ${own.join(" y tu ")}. `,{...s, f:s.f.filter(p=>!own.includes(p.c)), gy:s.gy.concat(own)}); }
     return best;
@@ -8250,6 +8250,7 @@ const MSIM = (() => {
       if (c===BLAST) { if (s.tu+s.f.filter(p=>art(p)&&!p.t).length+MX>=5) go(`Lanza Bottle-Cap Blast a una criatura de resistencia 2 o menos: el daño que sobra crea 3 Tesoros girados`, x => { rmH(x,c); if (!payImp(x,1,4+nc)) return false; x.sp++; GY(x).push(c); trea(x,3+nE(x,XOR),1); }); continue; }
       if (c===BAR && H0.off && !s.hx && H0.cutA) go(`Lanza Plundering Barbarian: destruye ${H0.cut}`, x => { if (cast(x)===false) return false; const n = 1+nE(x,XOR); if (!torp(s)) { x.tu = Math.max(0,x.tu-n); } x.hx = 1; });
       const nm = c===MIM||c===THR||c===LIFE ? " (nombra Enano)" : c===CAR ? " con X=0" : c===DAG ? ": crea un Cambiaformas, que es Enano" : c===BAR ? ": crea un Tesoro" : "";
+      if (c===EXT && H0.offp && !s.hp && H0.pht && H0.pht<=2 && !mute()) continue; // abajo entra matando al obstáculo
       go(`Lanza ${sh(c)}${nm}`, x => cast(x));
     }
     // sacar un obstáculo desde la mano. Liquimetal Torque lo vuelve artefacto: así cae cualquier permanente que no sea tierra
